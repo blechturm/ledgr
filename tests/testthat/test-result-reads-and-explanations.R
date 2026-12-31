@@ -499,10 +499,64 @@ test_that("the print headline states an intraday period in full UTC instants and
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
-  printed <- utils::capture.output(print(bt))
-  expect_identical(sub("^Period:\\s+", "", grep("^Period:", printed, value = TRUE)),
-    "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
-  expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
+  for (width in c(48L, 80L, 120L)) {
+    expected <- if (width == 48L) c(
+      "intraday | DONE",
+      "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC",
+      "",
+      "Initial Equity         $100.00",
+      "Final Equity           $102.00",
+      "",
+      "Total Return              2.00%",
+      "Annualized Return       427.73%",
+      "Max Drawdown              0.00%",
+      "Sharpe Ratio             18.33",
+      "",
+      "Closed Trades             1",
+      "",
+      "Data limitations",
+      "  No economic events were supplied.",
+      "  Price adjustments are unknown.",
+      "",
+      "  Check whether your price data captures all",
+      "  relevant economic events before interpreting",
+      "  returns.",
+      "",
+      "Use summary(bt) for metrics and evidence."
+    ) else c(
+      "intraday | DONE",
+      "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC",
+      "",
+      "Initial Equity         $100.00",
+      "Final Equity           $102.00",
+      "",
+      "Total Return              2.00%",
+      "Annualized Return       427.73%",
+      "Max Drawdown              0.00%",
+      "Sharpe Ratio             18.33",
+      "",
+      "Closed Trades             1",
+      "",
+      "Data limitations",
+      "  No economic events were supplied.",
+      "  Price adjustments are unknown.",
+      "",
+      if (width == 80L) c("  Check whether your price data captures all relevant economic events before",
+        "  interpreting returns.") else
+        "  Check whether your price data captures all relevant economic events before interpreting returns.",
+      "",
+      "Use summary(bt) for metrics and evidence."
+    )
+    expect_warning(lines <- withr::with_options(list(width = width), utils::capture.output(print(bt))),
+      class = "ledgr_metric_context_cadence_mismatch")
+    expect_identical(lines, expected)
+    expect_identical(sub("^Closed Trades +", "", grep("^Closed Trades ", lines, value = TRUE)), "1")
+    expect_warning(metrics <- ledgr::ledgr_compute_metrics(bt), class = "ledgr_metric_context_cadence_mismatch")
+    expect_identical(trimws(sub("^Annualized Return +", "", grep("^Annualized Return ", lines, value = TRUE))),
+      sprintf("%.2f%%", metrics$annualized_return * 100))
+    expect_identical(trimws(sub("^Sharpe Ratio +", "", grep("^Sharpe Ratio ", lines, value = TRUE))),
+      sprintf("%.2f", metrics$sharpe_ratio))
+  }
 })
 
 # Routed by LDG-3305: durable completed-result reads need no snapshot content trust.
@@ -703,7 +757,7 @@ test_that("selected display columns preserve order and summary leaves stored evi
   expect_true(any(grepl("[Mm]etrics|[Rr]eturn", output)))
   # Semantic ordering, without fixing whitespace or whole print transcripts.
   metrics <- grep("Metrics|Total Return", output)
-  evidence <- grep("Evidence", output)
+  evidence <- grep("^Further details:", output)
   expect_true(length(metrics) > 0L && length(evidence) > 0L)
   expect_lt(max(metrics), min(evidence))
   expect_identical(ledgr::ledgr_results(bt, "equity"), before)
@@ -720,7 +774,7 @@ test_that("summary returns a visible value whose focused reads are its component
   bt <- ledgr::ledgr_run(exp, run_id = "summary-value")
   on.exit(close(bt), add = TRUE)
   context <- ledgr::ledgr_metric_context(risk_free_rate = 0.04)
-  fields <- c("run_id", "metrics", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
+  fields <- c("run_id", "metrics", "capital", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
     "schedule", "warmup", "execution_timing", "quantity_step", "off_session_bars")
   for (reopen in c(FALSE, TRUE)) {
     if (reopen) {
@@ -757,6 +811,10 @@ test_that("summary returns a visible value whose focused reads are its component
     expect_null(s$schedule)
     expect_null(s$quantity_step)
     expect_identical(s$off_session_bars, 0L)
+    show <- function(width) withr::with_options(list(width = width), list(
+      capture.output(print(bt)), capture.output(print(s)), capture.output(print(s$completion))))
+    displays <- lapply(c(48L, 80L, 120L), show)
+    if (reopen) expect_identical(displays, live_displays) else live_displays <- displays
     capture.output(printed <- withVisible(print(s)))
     expect_false(printed$visible)
     expect_identical(printed$value, s)
@@ -804,15 +862,41 @@ test_that("summary refuses an unknown selector, unused arguments and focused met
 test_that("a saved summary prints offline and unchanged after its store is renamed", {
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   s <- summary(bt)
-  before <- capture.output(print(s))
+  widths <- c(48L, 80L, 120L)
+  display_at <- function(object, width) withr::with_options(list(width = width), capture.output(print(object)))
+  before <- lapply(widths, function(width) display_at(s, width))
   saved <- tempfile(fileext = ".rds")
   saveRDS(s, saved)
+  completion <- summary(bt, what = "completion")
+  completion_before <- lapply(widths, function(width) display_at(completion, width))
+  saved_completion <- tempfile(fileext = ".rds")
+  saveRDS(completion, saved_completion)
   close(bt)
   moved <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, moved))
   expect_error(summary(bt), class = "ledgr_store_rebuild_required")
-  expect_identical(capture.output(print(s)), before)
-  expect_identical(capture.output(print(readRDS(saved))), before)
+  withr::local_options(width = 80L)
+  expect_identical(capture.output(print(s)), before[[2L]])
+  expect_identical(capture.output(print(readRDS(saved))), before[[2L]])
+  calls <- 0L
+  with_mocked_bindings({
+    for (case in list(list(s, before), list(readRDS(saved), before),
+                      list(completion, completion_before), list(readRDS(saved_completion), completion_before))) {
+      for (i in seq_along(widths)) {
+        withr::with_options(list(width = widths[[i]]), {
+          shown <- capture.output(printed <- withVisible(print(case[[1L]])))
+          expect_identical(shown, case[[2L]][[i]])
+          expect_identical(printed, list(value = case[[1L]], visible = FALSE))
+        })
+      }
+    }
+    expect_identical(calls, 0L)
+    expect_error(summary(bt), class = "forbidden_read")
+    expect_identical(calls, 1L)
+  }, ledgr_backtest_read_connection = function(...) {
+    calls <<- calls + 1L
+    rlang::abort("printing must not open the store", class = "forbidden_read")
+  }, .package = "ledgr")
   expect_false(file.exists(bt$db_path))
   expect_true(file.rename(moved, bt$db_path))
 })

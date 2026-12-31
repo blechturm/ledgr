@@ -509,32 +509,14 @@ ledgr_headline_closed_trade_count <- function(events) {
   ))
 }
 
-ledgr_backtest_headline_metrics <- function(con, run_id) {
-  bounds <- DBI::dbGetQuery(
-    con,
-    ledgr_sql(con, "
-    WITH curve AS (
-      SELECT
-        ts_utc,
-        equity,
-        MAX(equity) OVER (
-          ORDER BY ts_utc ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-        ) AS running_max
-      FROM {run}equity_curve
-      WHERE run_id = ?
-    )
-    SELECT
-      MIN(ts_utc) AS start_ts_utc,
-      MAX(ts_utc) AS end_ts_utc,
-      ARG_MIN(equity, ts_utc) AS initial_equity,
-      ARG_MAX(equity, ts_utc) AS final_equity,
-      MIN(equity / NULLIF(running_max, 0) - 1) AS max_drawdown
-    FROM curve
-    "),
-    params = list(run_id)
-  )
-  initial_equity <- as.numeric(bounds$initial_equity[[1]])
-  final_equity <- as.numeric(bounds$final_equity[[1]])
+ledgr_backtest_headline_metrics <- function(con, run_id, completion, metric_context) {
+  equity <- ledgr_backtest_equity(con, run_id)
+  equity$equity <- as.numeric(equity$equity)
+  ledgr_calendar_warn_if_inconsistent(metric_context$calendar,
+    observed_ts_utc = equity$ts_utc, context = "run metrics")
+  kernel <- ledgr_metric_kernel(context = metric_context)
+  initial_equity <- if (nrow(equity)) as.numeric(equity$equity[[1L]]) else NA_real_
+  final_equity <- if (nrow(equity)) as.numeric(utils::tail(equity$equity, 1L)) else NA_real_
   total_return <- if (is.finite(initial_equity) && initial_equity != 0 &&
       is.finite(final_equity)) {
     final_equity / initial_equity - 1
@@ -552,14 +534,18 @@ ledgr_backtest_headline_metrics <- function(con, run_id) {
     "),
     params = list(run_id)
   )
-  list(
-    start_ts_utc = bounds$start_ts_utc[[1]],
-    end_ts_utc = bounds$end_ts_utc[[1]],
+  ledgr_admissible_metrics(list(
+    start_ts_utc = equity$ts_utc[1L],
+    end_ts_utc = utils::tail(equity$ts_utc, 1L),
+    initial_equity = initial_equity,
     final_equity = final_equity,
     total_return = total_return,
-    max_drawdown = as.numeric(bounds$max_drawdown[[1]]),
+    annualized_return = compute_annualized_return(equity, kernel$bars_per_year),
+    sharpe_ratio = compute_sharpe_ratio(compute_period_returns(as.numeric(equity$equity)),
+      kernel$bars_per_year, rf_period_return = kernel$rf_period_return),
+    max_drawdown = compute_max_drawdown(equity$equity),
     n_trades = ledgr_headline_closed_trade_count(events)
-  )
+  ), completion)
 }
 
 ledgr_run_schedule_evidence <- function(con, run_id) {
@@ -589,37 +575,22 @@ ledgr_run_schedule_evidence <- function(con, run_id) {
   )
 }
 
-ledgr_print_run_schedule_evidence <- function(evidence, indent = "") {
-  if (is.null(evidence)) return(invisible(FALSE))
-  cat(indent, "Strategy schedule: ", evidence$label, "\n", sep = "")
-  cat(
-    indent,
-    "Decision pulses: ", evidence$decision_pulse_count,
-    "; scheduled skips: ", evidence$scheduled_skip_count,
-    "\n",
-    sep = ""
-  )
-  invisible(TRUE)
-}
-
 #' Print a backtest result
 #'
 #' @param x A `ledgr_backtest` object.
 #' @param ... Unused.
 #' @return The input object, invisibly.
-#' @details The ordinary print includes the headline corporate-action fidelity
-#'   and declares when the execution-bar price basis was not supplied.
-#'   The status line and the cash refusal count come from
-#'   `summary(bt, what = "completion")`; a positive count adds a
-#'   [ledgr_run_explain()] call for the first refusal. A run whose status is
-#'   not `DONE` names that `summary()` call below its status line. The status line
-#'   carries the stop reason, which the valuation headline then omits; without
-#'   completion evidence it shows the completion value's status, which is
-#'   then the run's persisted status, and says the evidence is unavailable.
-#'   Availability-aware runs add one valuation headline: current, stale or
-#'   frozen. When any holding froze or any terminal outcome rested on an
-#'   assumption rather than settlement evidence, one warning precedes the
-#'   metrics; it has no materiality threshold.
+#' @details After any assumption warning and its declaring arguments, the
+#'   overview shows the run ID, status and valued period, then headline
+#'   metrics, run outcomes and a separate Data limitations block when applicable.
+#'   Initial equity is portfolio equity at the first recorded valuation and the
+#'   denominator of total return. It can differ from wealth immediately before
+#'   execution begins. Opening cash is shown separately when it differs.
+#'   Annualized return and Sharpe use the same defaults and admissibility as
+#'   [ledgr_compute_metrics()].
+#'   A positive cash-refusal count includes an executable [ledgr_run_explain()]
+#'   call and a diagnostics route. Incomplete runs name the focused completion
+#'   view. Missing completion evidence is stated with the recorded status.
 #' @examples
 #' bars <- data.frame(
 #'   ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2,
@@ -655,101 +626,104 @@ print.ledgr_backtest <- function(x, ...) {
   con <- opened$con
   on.exit(opened$close(), add = TRUE)
   con <- ledgr_backtest_ensure_snapshot(con)
-  headline <- ledgr_backtest_headline_metrics(con, x$run_id)
+  if (!is.null(cfg$strategy_schedule)) ledgr_run_schedule_evidence(con, x$run_id)
+  completion <- ledgr_completion_details(con, x$run_id)
   metric_context <- ledgr_run_metric_context_from_db(con, x$run_id)
+  headline <- ledgr_backtest_headline_metrics(con, x$run_id, completion, metric_context)
   corporate_actions <- ledgr_backtest_corporate_actions(x)
   valuation <- ledgr_backtest_valuation(x)
-  sizing <- ledgr_run_sizing_summary(x, con = con)
-  completion <- ledgr_completion_details(con, x$run_id)
-  schedule_evidence <- if (!is.null(cfg$strategy_schedule)) {
-    ledgr_run_schedule_evidence(con, x$run_id)
-  } else {
-    NULL
+  # Completion and applicable valuation both validate the diagnostic summary.
+  if (!isTRUE(completion$completion_evidence_available) &&
+      identical(valuation$valuation_state, "not_applicable")) {
+    ledgr_diagnostic_summary_read(con, x$run_id)
   }
-  prefix_only <- ledgr_summary_prefix_only(completion)
-  period <- ledgr_result_period_label(
-    headline$start_ts_utc,
-    headline$end_ts_utc
-  )
-  return_label <- if (prefix_only) "Total Return (achieved prefix):" else "Total Return:"
-  drawdown_label <- if (prefix_only) "Max Drawdown (achieved prefix):" else "Max Drawdown:"
+  width <- ledgr_display_width()
+  prefix <- ledgr_summary_prefix_only(completion)
 
-  cat("ledgr Backtest Results\n")
-  cat("======================\n\n")
-  ledgr_print_result_assumption_warning(valuation, corporate_actions)
-  cat(sprintf("%-34s %s\n", "Run ID:", x$run_id))
-  cat(sprintf("%-34s %s\n", "Status:", ledgr_backtest_status_label(completion)))
-  # A run that did not finish names the route to its completion evidence.
-  if (!identical(completion$completion_status, "DONE")) {
-    cat(sprintf("%-34s %s\n", "Completion Evidence:", "summary(bt, what = \"completion\")"))
-  }
-  cat(sprintf("%-34s %s\n", "Period:", period))
-  cat(sprintf(
-    "%-34s %s\n",
-    "Execution Clock:",
-    ledgr_execution_clock_kind_from_config(cfg)
-  ))
-  cat(sprintf("%-34s $%.2f\n", "Opening Cash:", initial_cash))
-  cat(sprintf("%-34s $%.2f\n", "Final Equity:", headline$final_equity))
-  cat(sprintf("%-34s %.2f%%\n", return_label, headline$total_return * 100))
-  cat(sprintf("%-34s %.2f%%\n", drawdown_label, headline$max_drawdown * 100))
-  cat(sprintf("%-34s %d\n", "Closed Trades:", headline$n_trades))
-  ledgr_print_cash_refusals(completion)
-  # The economic-event, valuation and point-in-time headlines come before the
-  # sizing, schedule and calendar lines.
-  ledgr_print_corporate_action_headline(corporate_actions)
-  valuation_headline <- ledgr_valuation_headline(valuation, stop_reason_shown = ledgr_summary_stop_reason(completion))
-  if (!is.null(valuation_headline)) cat(valuation_headline, "\n", sep = "")
-  point_in_time <- ledgr_point_in_time_line(valuation)
-  if (!is.null(point_in_time)) cat(paste0(point_in_time, "\n"), sep = "")
-  ledgr_print_sizing_summary(sizing, compact = TRUE)
-  ledgr_print_run_schedule_evidence(schedule_evidence)
-  cat(sprintf(
-    "%-34s %s\n\n",
-    "Metric Calendar:",
-    ledgr_calendar_display(metric_context$calendar)
-  ))
-  cat("Use summary(bt) for metrics and evidence\n")
-
+  warnings <- ledgr_result_warnings(completion, valuation, corporate_actions, width)
+  ledgr_print_result_assumption_warning(valuation, corporate_actions, width)
+  cat(c(ledgr_backtest_overview_header(x$run_id, completion, width),
+    ledgr_result_window(completion, headline$start_ts_utc, headline$end_ts_utc, width),
+    ledgr_result_stop_block(completion, width, valuation), "",
+    if (prefix && !is.na(headline$start_ts_utc)) c("Performance through last valuation", ""),
+    ledgr_print_capital(c(list(opening_cash = initial_cash), headline)),
+    "", ledgr_financial_rows(c("Total Return" = headline$total_return,
+      "Annualized Return" = headline$annualized_return, "Max Drawdown" = headline$max_drawdown,
+      "Sharpe Ratio" = headline$sharpe_ratio), c("%", "%", "%", "ratio"),
+      withheld = if (prefix) c("Annualized Return", "Sharpe Ratio")),
+    "", ledgr_financial_rows(c("Closed Trades" = headline$n_trades), "count"),
+    if (length(warnings)) c("", warnings),
+    ledgr_cash_refusal_routes(completion, width),
+    ledgr_result_data_limitations(completion, valuation, corporate_actions, width), "",
+    if (!identical(completion$completion_status, "DONE")) {
+      ledgr_wrap_text('Use summary(bt, what = "completion") for details.', indent = "  ", width = width)
+    } else "Use summary(bt) for metrics and evidence."
+  ), sep = "\n")
   invisible(x)
 }
 
-# The recorded stop reason, NULL when the run did not stop or completion
-# evidence is unavailable. The status line is its one place in a print.
-ledgr_summary_stop_reason <- function(completion) {
-  stop_reason <- completion$stop_reason
-  if (!isTRUE(completion$completion_evidence_available) || length(stop_reason) != 1L ||
-      is.na(stop_reason) || !nzchar(stop_reason)) {
-    return(NULL)
-  }
-  stop_reason
+ledgr_backtest_overview_header <- function(run_id, completion, width) {
+  status <- paste0(" | ", ledgr_backtest_status_label(completion))
+  id <- encodeString(run_id)
+  room <- width - ledgr_text_width(status)
+  if (ledgr_text_width(id) <= room) return(paste0(id, status))
+  c(paste0(strtrim(id, room - 3L), "...", status),
+    ledgr_wrap_identifier(paste("Run ID:", id), width = width))
 }
 
-# One status for every run: the recorded terminal status with its stop
-# reason; without completion evidence, the completion value's status (the
-# run's persisted status) with the evidence reported unavailable.
-ledgr_backtest_status_label <- function(completion) {
-  if (!isTRUE(completion$completion_evidence_available)) {
-    status <- completion$completion_status
-    if (length(status) != 1L || is.na(status)) status <- "unknown"
-    return(sprintf("%s (completion evidence unavailable)", status))
+ledgr_backtest_overview_disclosures <- function(entries, width) {
+  lines <- ledgr_wrap_text(entries, indent = "  ", width = width)
+  long <- ledgr_text_width(lines) > width
+  if (!any(long)) return(lines)
+  chunks <- as.list(lines)
+  chunks[long] <- lapply(sub("^  ", "", lines[long]), function(line) {
+    paste0("  ", ledgr_wrap_identifier(line, width = width - 2L))
+  })
+  unlist(chunks, use.names = FALSE)
+}
+
+ledgr_backtest_action_refusals <- function(actions) {
+  sealed <- actions$sealed_refusal_counts
+  held <- actions$refusal_counts
+  if (!length(sealed) && !length(held)) return(NULL)
+  c(
+    "Refusal reasons:",
+    if (length(held)) sprintf("  %s: %s", names(held), ledgr_display_quantity(held)) else "  none declared: 0",
+    "Sealed refusal reasons:",
+    sprintf("  %s: %s", names(sealed), ledgr_display_quantity(sealed))
+  )
+}
+
+ledgr_result_stop <- function(completion, ids = NULL) {
+  reason <- completion$stop_reason
+  if (length(reason) != 1L || is.na(reason) || !nzchar(reason)) return(NULL)
+  valuation <- reason %in% c("valuation_horizon_exhausted", "terminal_mark_unavailable",
+    "terminal_settlement_unsupported")
+  sentence <- function(without_ids, with_ids) {
+    if (is.null(ids)) without_ids else sprintf(with_ids, ids)
   }
-  stop_reason <- ledgr_summary_stop_reason(completion)
-  if (!is.null(stop_reason)) return(sprintf("%s (%s)", completion$completion_status, stop_reason))
-  completion$completion_status
+  list(heading = if (valuation) "Valuation stopped" else "Run stopped",
+    sentence = switch(reason,
+      valuation_horizon_exhausted = sentence("No permissible price available", "No permissible price for %s"),
+      terminal_mark_unavailable = sentence("The price needed for settlement was unavailable", "The price needed to settle %s was unavailable"),
+      terminal_settlement_unsupported = sentence("No supported settlement applied", "No supported settlement applied to %s"),
+      corporate_action_cash_refused = sentence("The corporate-action policy blocked a cash settlement", "The corporate-action policy blocked a cash settlement for %s"),
+      corporate_action_quantity_refused = sentence("The corporate-action policy blocked an action", "The corporate-action policy blocked an action on %s"),
+      risk_mark_unavailable = sentence("Risk checks found no permitted price for a new or larger position", "Risk checks found no permitted price for a new or larger position in %s"),
+      affordability_reconciliation_failed = "Recorded cash differed from the expected balance by more than allowed",
+      "The run stopped before completion"))
+}
+
+ledgr_backtest_status_label <- function(completion) {
+  status <- completion$completion_status
+  if (length(status) != 1L || is.na(status)) "unknown" else status
 }
 
 ledgr_result_period_label <- function(start, end) {
   values <- as.POSIXct(c(start, end), tz = "UTC")
   # A run that stopped on its first pulse valued nothing.
-  if (length(values) != 2L || anyNA(values)) return("no valued pulse")
-  midnight <- format(values, "%H:%M:%S", tz = "UTC") == "00:00:00"
-  labels <- if (all(midnight)) {
-    format(values, "%Y-%m-%d", tz = "UTC")
-  } else {
-    format(values, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  }
-  paste(labels, collapse = " to ")
+  if (length(values) != 2L || anyNA(values)) return("No portfolio valuation was possible.")
+  paste(paste(ledgr_display_time(values), collapse = " to "), "UTC")
 }
 
 # Sealed bars of the run's snapshot that fall on no declared open-session
@@ -793,7 +767,8 @@ ledgr_summary_prefix_only <- function(completion) {
 #' @param x A `ledgr_backtest_summary` or `ledgr_sizing_summary` value.
 #' @return With `what = "overview"`, a `ledgr_backtest_summary` list with
 #'   `run_id`; `metrics`, the value [ledgr_compute_metrics()] returns for the
-#'   same arguments, with its attributes; `withheld` and `withheld_reason`,
+#'   same arguments, with its attributes; `capital` (opening cash, initial
+#'   equity and final equity); `withheld` and `withheld_reason`,
 #'   the two metric attributes repeated as fields (`character(0)` and
 #'   `NA_character_` when nothing is withheld), so subsetting or flattening the
 #'   metrics loses nothing; `completion`, `valuation`, `actions` and `sizing`,
@@ -831,17 +806,13 @@ ledgr_summary_prefix_only <- function(completion) {
 #' every component inside one held connection. [ledgr_compute_metrics()] keeps
 #' its own local evidence boundary.
 #'
-#' The print leads with at most eight lines of at most 80 characters: the run,
-#' its status with any stop reason, the achieved against the requested window,
-#' a one-line warning when the result rests on frozen marks or assumed
-#' terminal outcomes, the total return with its basis, withheld metrics, the
-#' cash refusal count and the economic-event fidelity. An executable
-#' [ledgr_run_explain()] call for the first refusal and the warning's details
-#' follow the lead, then the detailed sections. The stop reason appears once,
-#' in the status line. Without completion evidence the status line shows the
-#' completion value's status (the run's persisted status) and says the
-#' evidence is unavailable. A run ID longer than the lead line is clipped there
-#' and printed in full after the lead. The standard summary displays:
+#' The print groups performance, risk, trading and exposure. It shows the
+#' execution clock, quantity-step policy, annualization, warnings and a separate
+#' Data limitations block when applicable.
+#' Initial equity is portfolio equity at the first recorded valuation and the
+#' denominator of total return. It can differ from wealth immediately before
+#' execution begins. Opening cash is shown separately when it differs.
+#' The standard summary displays:
 #' - total return: last public equity row divided by the first public equity
 #'   row minus 1;
 #' - annualized return: geometric annualized return from the first and last
@@ -860,29 +831,17 @@ ledgr_summary_prefix_only <- function(completion) {
 #'   `positions_value > 1e-6`.
 #'
 #' If there are no closed trade rows, Closed Trades is zero and win rate and
-#' average trade are printed as not available. If registered features cannot
+#' average trade print as unavailable (no closed trades). If registered features cannot
 #' become usable because an instrument has fewer bars than the feature contract
 #' requires, the summary prints a compact Warmup Diagnostics section naming the
 #' feature ID, instrument ID, required bars, and available bars.
 #' The cash refusal count comes from `summary(bt, what = "completion")`.
-#' Runs also print their recorded completion evidence:
-#' requested and achieved windows, stop reason, last fully valued and executed
-#' times, complete or incomplete performance, and affected identifiers.
-#' When that evidence says performance is incomplete, the achieved-window block
-#' keeps prefix total return and maximum drawdown visible, but withholds
-#' annualized return, annualized volatility, and Sharpe ratio with an explicit
-#' explanation.
-#' The summary also prints the corporate-action fidelity, selected versioned
-#' policy identities, exercised-choice and refusal counts, and explicit zeros
-#' for settlement fields that were not exercised, and lists each terminal
-#' outcome with its assumption: evidence, declared by an exact label, or
-#' default (for example `default: assumed worthless`).
-#' Availability-aware runs also print the valuation evidence from
-#' `summary(bt, what = "valuation")`. When any holding froze or any terminal outcome
-#' rested on an assumption, one warning precedes the metrics, names the
-#' argument that produced it and whether it is the default, and gives the
-#' frozen-at-end value with `total_return_if_frozen_worthless`. That bound
-#' never changes the metrics shown.
+#' The print reports the requested and valued coverage and any recorded stop.
+#' For explicitly incomplete performance it keeps return and drawdown through
+#' the last valuation and withholds annualized return, volatility and Sharpe.
+#' It names the focused completion, valuation (when applicable), actions,
+#' sizing and diagnostics routes. A warning with declaring arguments and
+#' any frozen-at-end return bound precedes the metrics.
 #'
 #' @section Articles:
 #' Metrics and accounting:
@@ -994,6 +953,10 @@ ledgr_backtest_overview <- function(object, metric_context = NULL, risk_free_rat
     metric_context = metric_context,
     risk_free_rate = risk_free_rate
   )
+  capital <- DBI::dbGetQuery(con, ledgr_sql(con, "
+    SELECT FIRST(equity ORDER BY ts_utc) AS initial_equity, LAST(equity ORDER BY ts_utc) AS final_equity
+    FROM {run}equity_curve WHERE run_id = ?"), params = list(object$run_id))
+  capital <- c(list(opening_cash = cfg$backtest$initial_cash), as.list(capital))
   schedule <- if (!is.null(cfg$strategy_schedule)) ledgr_run_schedule_evidence(con, object$run_id) else NULL
   actions <- ledgr_backtest_corporate_actions(object)
   valuation <- ledgr_backtest_valuation(object)
@@ -1017,6 +980,7 @@ ledgr_backtest_overview <- function(object, metric_context = NULL, risk_free_rat
     list(
       run_id = object$run_id,
       metrics = metrics,
+      capital = capital,
       withheld = attr(metrics, "withheld", exact = TRUE) %||% character(),
       withheld_reason = attr(metrics, "withheld_reason", exact = TRUE) %||% NA_character_,
       completion = completion,
@@ -1033,71 +997,127 @@ ledgr_backtest_overview <- function(object, metric_context = NULL, risk_free_rat
   )
 }
 
-# Print times compactly: a date at UTC midnight, otherwise minutes or
-# seconds; the caller states UTC once.
-ledgr_summary_time_label <- function(x) {
-  if (length(x) != 1L || is.na(x)) return("unknown")
-  clock <- format(x, "%H:%M:%S", tz = "UTC")
-  format(x, if (identical(clock, "00:00:00")) "%Y-%m-%d" else if (endsWith(clock, ":00")) "%Y-%m-%d %H:%M" else "%Y-%m-%d %H:%M:%S", tz = "UTC")
+ledgr_result_window <- function(completion, start, end, width) {
+  if (!isTRUE(completion$completion_evidence_available)) {
+    return(c("", "Completion evidence unavailable.",
+      ledgr_wrap_text("Coverage of the requested period cannot be verified.", indent = "  ", width = width),
+      if (length(start) && length(end) && !anyNA(c(start, end))) {
+        ledgr_wrap_text(paste("Recorded valuations:", ledgr_result_period_label(start, end)), indent = "  ", width = width)
+      }))
+  }
+  valued <- ledgr_result_period_label(start, end)
+  requested <- ledgr_result_period_label(completion$requested_start_utc, completion$requested_end_utc)
+  ledgr_wrap_text(if (identical(valued, requested)) valued else c("", paste("Requested   ", requested),
+    if (anyNA(c(start, end)) || !length(end)) valued else paste("Valued      ", valued)),
+    indent = "  ", width = width)
 }
 
-ledgr_summary_window_line <- function(completion) {
-  if (!isTRUE(completion$completion_evidence_available)) return(NULL)
-  label <- ledgr_summary_time_label
-  same <- function(a, b) identical(as.numeric(a), as.numeric(b))
-  achieved <- sprintf("%s to %s UTC", label(completion$achieved_start_utc), label(completion$achieved_end_utc))
-  if (same(completion$achieved_start_utc, completion$requested_start_utc) &&
-      same(completion$achieved_end_utc, completion$requested_end_utc)) {
-    return(sprintf("Window: %s, as requested", achieved))
+ledgr_result_stop_block <- function(completion, width, valuation = NULL) {
+  reason <- valuation$valuation_stop_reason
+  if (isFALSE(completion$completion_evidence_available) && length(reason) == 1L && !is.na(reason)) {
+    completion$stop_reason <- reason
+    completion$affected_exposure_ts_utc <- valuation$valuation_stop_ts_utc
+    completion$affected_instrument_ids <- valuation$valuation_stop_instruments
   }
-  if (same(completion$achieved_start_utc, completion$requested_start_utc)) {
-    return(sprintf("Window: %s; requested to %s", achieved, label(completion$requested_end_utc)))
-  }
-  line <- sprintf("Window: %s; requested %s to %s", achieved, label(completion$requested_start_utc),
-                  label(completion$requested_end_utc))
-  # The completion section below states both windows in full.
-  if (nchar(line) > ledgr_summary_lead_width) line <- sprintf("Window: %s; requested window differs", achieved)
-  line
+  ids <- completion$affected_instrument_ids
+  ids <- ids[!is.na(ids)]
+  shown <- ledgr_clip_text(ledgr_result_id_labels(utils::head(ids, 3L)), max(10L, width - 18L))
+  shown <- paste(shown, collapse = ", ")
+  if (length(ids) > 3L) shown <- sprintf("%s and %d more", shown, length(ids) - 3L)
+  stop <- ledgr_result_stop(completion, shown)
+  if (is.null(stop)) return(NULL)
+  at <- completion$affected_exposure_ts_utc
+  timed <- length(at) == 1L && !is.na(at) && !identical(stop$sentence, "The run stopped before completion")
+  c("", if (timed) sprintf("%s on %s.", stop$heading, ledgr_display_time(at)),
+    ledgr_wrap_text(sprintf("%s (%s).", stop$sentence, completion$stop_reason), indent = "  ", width = width),
+    if (identical(completion$stop_reason, "affordability_reconciliation_failed")) "Time not recorded.")
 }
 
-# The first screen is at most eight lines of at most 80 characters.
-ledgr_summary_lead_width <- 80L
+ledgr_financial_rows <- function(values, units, indent = "", withheld = NULL, sharpe_digits = 2L,
+                                 unavailable = "unavailable") {
+  units <- rep_len(units, length(values))
+  shown <- vapply(seq_along(values), function(i) {
+    value <- values[[i]]
+    if (names(values)[i] %in% withheld) return("withheld")
+    if (!is.finite(value)) return(if (units[i] == "ratio") "N/A" else unavailable)
+    unit <- units[i]
+    limit <- switch(unit, "%" = 1e10, "$" = 1e12, count = Inf, ratio = 1e8)
+    if (abs(value) >= limit) {
+      parts <- strsplit(sprintf("%.2e", value), "e", fixed = TRUE)[[1L]]
+      exponent <- as.integer(parts[[2L]]) + if (unit == "%") 2L else 0L
+      return(sprintf("%s%se%+03d%s", if (unit == "$") "$" else "", parts[[1L]],
+        exponent, if (unit == "%") "%" else ""))
+    }
+    switch(unit,
+      "$" = paste0("$", formatC(value, format = "f", digits = 2L, big.mark = ",", decimal.mark = ".")),
+      "%" = sprintf("%.2f%%", value * 100),
+      ratio = sprintf("%.*f", sharpe_digits, value),
+      count = ledgr_display_quantity(value))
+  }, character(1))
+  before <- sub("\\..*$", "", shown)
+  position <- max(7L, nchar(before[is.finite(values)]))
+  padding <- pmax(0L, position - nchar(before))
+  missing <- grepl("^(withheld|unavailable|N/A)($| )", shown)
+  labels <- sub(" .*", "", shown[missing])
+  padding[missing] <- pmax(0L, position + nchar(".00%") - nchar(labels))
+  label_width <- if (nzchar(indent)) 25L else 19L
+  if (any(missing)) label_width <- max(label_width, ledgr_text_width(names(values)))
+  paste0(indent, ledgr_pad_text(names(values), label_width),
+    strrep(" ", padding + 1L), shown)
+}
 
-# The first screen: the run, its status (with any stop, ahead of every mark
-# state), the windows, a one-line assumption warning before any metric, the
-# return and its basis, withheld metrics, the cash refusal count and the
-# economic-event fidelity. A line that would pass 80 characters is shortened;
-# its detail stays in its section. Each disclosure appears once in the print.
-ledgr_summary_lead_lines <- function(x, assumption_headline) {
-  completion <- x$completion
-  basis <- if (!isTRUE(completion$completion_evidence_available)) {
-    "persisted equity; completion evidence unavailable"
-  } else if (ledgr_summary_prefix_only(completion)) {
-    "achieved prefix"
-  } else {
-    "requested window"
+ledgr_print_capital <- function(capital, indent = "") {
+  ledgr_financial_rows(c(
+    if (!isTRUE(capital$opening_cash == capital$initial_equity)) c("Opening Cash" = capital$opening_cash),
+    "Initial Equity" = capital$initial_equity, "Final Equity" = capital$final_equity
+  ), "$", indent)
+}
+
+ledgr_result_economic_lines <- function(actions) {
+  c(switch(actions$corporate_action_fidelity,
+      none = "Corporate actions supplied. None affected a held instrument.",
+      modeled = "Economic events modeled. Configured settlement conventions were exercised.",
+      unsupported = ledgr_corporate_action_unsupported_line),
+    if (!identical(actions$price_basis, "undeclared")) sprintf("Price basis %s.",
+      ledgr_price_basis_display(actions$price_basis, actions$price_basis_default)))
+}
+
+ledgr_result_data_limitations <- function(completion, valuation, actions, width) {
+  supplied <- !identical(actions$corporate_action_fidelity, "not_supplied")
+  adjustments <- ledgr_unknown_price_adjustment_lines(actions)
+  basis <- ledgr_point_in_time_basis(valuation)
+  terminal_stop <- any(c(completion$stop_reason, valuation$valuation_stop_reason) %in%
+    c("terminal_mark_unavailable", "terminal_settlement_unsupported"))
+  lines <- c(if (!supplied) ledgr_no_economic_events_line(terminal_stop), adjustments,
+    if (identical(valuation$valuation_state, "not_applicable")) ledgr_corporate_action_knowledge_line(actions),
+    if (!is.null(basis$assumed)) paste("Assumption-backed facts:", basis$assumed),
+    if (!supplied || length(adjustments)) c("", ledgr_price_data_reminder))
+  if (length(lines)) {
+    c("", "Data limitations", ledgr_wrap_text(ifelse(nzchar(lines), paste0("  ", lines), ""),
+      indent = "  ", width = width))
   }
-  total <- x$metrics$total_return
-  withheld <- if (length(x$withheld) > 0L) {
-    line <- sprintf("Withheld: %s (%s)", paste(x$withheld, collapse = ", "), x$withheld_reason)
-    # The metric sections state the reason beside each withheld value.
-    if (nchar(line) > ledgr_summary_lead_width) line <- paste("Withheld:", paste(x$withheld, collapse = ", "))
-    line
-  }
-  c(
-    paste0("ledgr Backtest Summary: ", encodeString(x$run_id)),
-    paste0("Status: ", ledgr_backtest_status_label(completion)),
-    ledgr_summary_window_line(completion),
-    assumption_headline,
-    sprintf("Total Return: %s (%s)", if (length(total) == 1L && is.finite(total)) {
-      sprintf("%.2f%%", total * 100)
-    } else {
-      "N/A"
-    }, basis),
-    withheld,
+}
+
+ledgr_result_warnings <- function(completion, valuation, actions, width, indent = "",
+                                  economic = ledgr_result_economic_lines(actions)) {
+  ledgr_backtest_overview_disclosures(paste0(indent, c(
+    if (ledgr_summary_prefix_only(completion)) "Annualized metrics withheld because the run is incomplete.",
     ledgr_cash_refusal_line(completion),
-    ledgr_corporate_action_headline(x$actions)
-  )
+    economic,
+    ledgr_backtest_action_refusals(actions),
+    if (isTRUE(valuation$stale_instruments > 0L)) {
+      marks <- valuation
+      marks$valuation_state <- "stale"
+      marks$valuation_stop_reason <- NA_character_
+      ledgr_valuation_headline(marks)
+    },
+    if (isTRUE(valuation$frozen_instruments > 0L)) {
+      marks <- valuation
+      marks$valuation_state <- "frozen"
+      marks$valuation_stop_reason <- NA_character_
+      ledgr_valuation_headline(marks)
+    }
+  ), recycle0 = TRUE), width)
 }
 
 #' @rdname summary.ledgr_backtest
@@ -1108,100 +1128,65 @@ print.ledgr_backtest_summary <- function(x, ...) {
   completion <- x$completion
   valuation <- x$valuation
   corporate_actions <- x$actions
+  width <- ledgr_display_width()
+  prefix <- ledgr_summary_prefix_only(completion)
   assumptions <- ledgr_result_assumption_report(valuation, corporate_actions)
-  lead <- ledgr_summary_lead_lines(x, ledgr_result_assumption_headline(assumptions$kinds))
-  run_line <- lead[[1L]]
-  long_run <- max(nchar(run_line), nchar(run_line, type = "width")) > ledgr_summary_lead_width
-  if (long_run) {
-    limit <- ledgr_summary_lead_width - 3L
-    lead[[1L]] <- paste0(strtrim(substr(run_line, 1L, limit), limit), "...")
+  economic <- ledgr_result_economic_lines(corporate_actions)
+  economic_warning <- economic == ledgr_corporate_action_unsupported_line
+  warnings <- ledgr_result_warnings(completion, valuation, corporate_actions, width, "  ",
+    economic[economic_warning])
+  annualization <- sub(" [(]default[)][)]$", ", default)", ledgr_metric_summary_annualization_display(computed_context))
+  rows <- function(values, units, withheld = NULL, unavailable = "unavailable") {
+    ledgr_wrap_text(ledgr_financial_rows(values, units, "  ", withheld, sharpe_digits = 3L,
+      unavailable = unavailable), indent = "    ", width = width)
   }
-  cat(lead, sep = "\n")
-  cat("\n")
-  # After the lead: the point hint for the first cash refusal and the
-  # assumption details the lead's one-line warning names.
-  hint <- ledgr_cash_refusal_hint(completion)
-  if (!is.null(hint)) cat("First cash refusal: ", hint, "\n", sep = "")
-  details <- assumptions$details
-  if (length(details) > 0L) cat(c("Assumption details:", details), sep = "\n")
-  if (long_run) cat("Run ID: ", encodeString(x$run_id), "\n", sep = "")
-  if (!is.null(hint) || length(details) > 0L || long_run) cat("\n")
-  ledgr_print_run_schedule_evidence(x$schedule)
-  prefix_only <- ledgr_summary_prefix_only(completion)
-  withheld_reason <- "withheld (achieved window is shorter than requested)"
-  if (prefix_only) {
-    achieved_window <- sprintf(
-      "%s to %s",
-      ledgr_completion_time_label(completion$achieved_start_utc),
-      ledgr_completion_time_label(completion$achieved_end_utc)
-    )
-    cat(sprintf("Achieved-Prefix Metrics (%s):\n", achieved_window))
-    cat(sprintf("  Total Return (prefix):    %.2f%%\n", computed$total_return * 100))
-    cat(sprintf("  Annualized Return:        %s\n", withheld_reason))
-    cat(sprintf("  Max Drawdown (prefix):    %.2f%%\n", computed$max_drawdown * 100))
-  } else {
-    cat("Performance Metrics:\n")
-    cat(sprintf("  Total Return:        %.2f%%\n", computed$total_return * 100))
-    cat(sprintf("  Annualized Return:   %.2f%%\n", computed$annualized_return * 100))
-    cat(sprintf("  Max Drawdown:        %.2f%%\n", computed$max_drawdown * 100))
-  }
-
-  cat("\nRisk Metrics:\n")
-  cat(sprintf("  Risk-Free Rate:      %s\n", ledgr_metric_summary_risk_free_display(computed_context)))
-  cat(sprintf("  Annualization:       %s\n", ledgr_metric_summary_annualization_display(computed_context)))
-  if (prefix_only) {
-    cat(sprintf("  Volatility (annual): %s\n", withheld_reason))
-    cat(sprintf("  Sharpe Ratio:        %s\n", withheld_reason))
-  } else {
-    cat(sprintf("  Volatility (annual): %.2f%%\n", computed$volatility * 100))
-    sharpe_label <- if (is.finite(computed$sharpe_ratio)) {
-      sprintf("%.3f", computed$sharpe_ratio)
-    } else {
-      "N/A"
-    }
-    cat(sprintf("  Sharpe Ratio:        %s\n", sharpe_label))
-  }
-
-  cat("\nTrade Statistics:\n")
-  cat(sprintf("  Closed Trades:       %d\n", computed$n_trades))
-  if (computed$n_trades > 0) {
-    cat(sprintf("  Win Rate:            %.2f%%\n", computed$win_rate * 100))
-    cat(sprintf("  Avg Trade:           $%.2f\n", computed$avg_trade))
-  } else {
-    cat("  Win Rate:            N/A (no trades)\n")
-    cat("  Avg Trade:           N/A (no trades)\n")
-  }
-
-  cat("\nExposure:\n")
-  cat(sprintf("  Time in Market:      %.2f%%\n", computed$time_in_market * 100))
-  ledgr_print_sizing_summary(x$sizing)
-
+  cat(c(ledgr_backtest_overview_header(x$run_id, completion, width),
+    ledgr_result_window(completion, completion$achieved_start_utc, completion$achieved_end_utc, width),
+    ledgr_result_stop_block(completion, width, valuation),
+    ledgr_wrap_text(ledgr_result_assumption_headline(assumptions$kinds), indent = "  ", width = width),
+    if (length(assumptions$details)) c("Assumption details:",
+      ledgr_wrap_text(assumptions$details, indent = "    ", width = width)),
+    "", if (prefix && !is.na(completion$achieved_end_utc)) "Performance through last valuation" else "Performance",
+    ledgr_print_capital(x$capital, "  "), "",
+    rows(c("Total Return" = computed$total_return, "Annualized Return" = computed$annualized_return,
+      "Max Drawdown" = computed$max_drawdown), "%", if (prefix) "Annualized Return"),
+    "", "Risk",
+    rows(c("Annualized Volatility" = computed$volatility, "Sharpe Ratio" = computed$sharpe_ratio,
+      "Risk-Free Rate" = computed_context$risk_free_rate$annual_rate),
+      c("%", "ratio", "%"), if (prefix) c("Annualized Volatility", "Sharpe Ratio")),
+    if (!is.null(computed_context$risk_free_rate$label)) {
+      ledgr_wrap_text(paste("  Risk-free rate basis:", computed_context$risk_free_rate$label),
+        indent = "    ", width = width)
+    },
+    "", "Trading", rows(c("Closed Trades" = computed$n_trades, "Win Rate" = computed$win_rate,
+      "Average Trade" = computed$avg_trade), c("count", "%", "$"),
+      unavailable = if (computed$n_trades == 0L) "unavailable (no closed trades)" else "unavailable"),
+    "", "Exposure", rows(c("Time in Market" = computed$time_in_market,
+      "Final Invested Exposure" = x$sizing$final_actual_invested_exposure), "%"),
+    "", "Execution", paste("  Execution Clock:", x$execution_timing$execution_clock),
+    ledgr_wrap_text(paste0("  ", ledgr_quantity_step_describe(x$quantity_step)), indent = "    ", width = width),
+    "", ledgr_wrap_text(paste("Annualization:", annualization), indent = "  ", width = width),
+    ledgr_wrap_text(economic[!economic_warning], indent = "  ", width = width),
+    if (length(warnings) || nrow(x$warmup) || x$off_session_bars > 0L) c("", "Warnings", warnings)
+  ), sep = "\n")
   ledgr_print_warmup_diagnostics(x$warmup)
-
-  timing <- x$execution_timing
-  cat("\nExecution Evidence:\n")
-  cat(sprintf("  Execution Clock:      %s\n", timing$execution_clock))
-  cat(sprintf("  Fill Timing:         %s\n", timing$execution_timing_convention))
-  timing_version <- timing$execution_timing_version
-  if (!is.null(timing_version) && !is.na(timing_version)) {
-    cat(sprintf("  Timing Version:      %s\n", as.character(timing_version)))
-  }
-  cat(paste0("  ", ledgr_quantity_step_lines(x$quantity_step)), sep = "\n")
-
-  # The status line states the stop reason; the sections keep its details.
-  ledgr_print_valuation_summary(valuation, stop_reason_shown = ledgr_summary_stop_reason(completion))
   off_session <- x$off_session_bars
   if (off_session > 0L) {
-    cat(sprintf(
+    cat(ledgr_wrap_text(sprintf(
       "Off-session bars: %d sealed bar%s in the snapshot on no declared session close, not a pulse of this run; see ledgr_snapshot_quarantine().\n",
       off_session, if (off_session == 1L) "" else "s"
-    ))
+    ), indent = "    ", width = width), sep = "\n")
   }
-  if (isTRUE(completion$completion_evidence_available)) cat("\n")
-  ledgr_print_completion_info(completion, trailing_blank = FALSE, stop_reason = FALSE)
-  # The economic-event fidelity line led the print; the section keeps the rest.
-  ledgr_print_corporate_action_summary_compact(corporate_actions, fidelity = FALSE)
-
+  cat(c(ledgr_cash_refusal_hint(completion, width),
+    ledgr_result_data_limitations(completion, valuation, corporate_actions, width), "", "Further details:",
+    '  summary(bt, what = "completion")',
+    if (!identical(valuation$valuation_state, "not_applicable")) ledgr_wrap_text(
+      '  summary(bt, what = "valuation") - prices and history policy', indent = "    ", width = width),
+    '  summary(bt, what = "actions")', '  summary(bt, what = "sizing")',
+    '  ledgr_results(bt, "diagnostics")',
+    ledgr_wrap_text("  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule",
+      indent = "    ", width = width)
+  ), sep = "\n")
   invisible(x)
 }
 

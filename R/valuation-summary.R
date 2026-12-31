@@ -28,14 +28,11 @@
 #' sealed corporate-action knowledge time was filled known-when-effective),
 #' and `max_sessions_default`, `TRUE` when the
 #' stale-mark horizon (`max_sessions`) is the `ledgr_valuation_stale()` default
-#' of 5 sessions. `print()` of a result shows these on one `Point in time:`
-#' line that names the valuation stale-mark horizon as such, followed by a
-#' `History policy:` line with the experiment's [ledgr_history_policy()]
-#' (price carry, output carry and segment limit, each marked `default` or
-#' `declared`); the stale-mark horizon is a valuation setting, not the history
-#' policy's price carry. `history_policy` holds those three fields as a tibble
-#' (`setting`, `label`, `value`, `default`). `summary()` lists the same fields
-#' with the valuation evidence and a `History Policy` section.
+#' of 5 sessions. The focused print shows the stale-mark horizon, universe,
+#' assumption-backed families and History Policy. The stale-mark horizon
+#' limits valuation marks. The history policy covers price carry, output carry
+#' and segment limit. `history_policy` holds those fields in a tibble with
+#' `setting`, `label`, `value` and `default`.
 #'
 #' A run that stopped `INCOMPLETE` because a holding had no permissible mark
 #' (`valuation_horizon_exhausted`: a holding never priced or, under
@@ -44,8 +41,9 @@
 #' needs a mark it lacks) records the stop
 #' in `valuation_stop_reason`, `valuation_stop_ts_utc` and
 #' `valuation_stop_instruments` (`NA`, `NA` and empty otherwise), and the
-#' valuation headline of `print()` and `summary()` reads `STOPPED` with the
-#' stop pulse, the holdings and the reason. `valuation_state` still describes
+#' focused valuation print shows `STOPPED` with the stop pulse, the holdings
+#' and the reason. The overview and financial summary show the stop in their
+#' stop block. `valuation_state` still describes
 #' the marks of the pulses before the stop.
 #'
 #' The print method returns `x` invisibly.
@@ -480,10 +478,11 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
   c("WARNING: this result relies on declared valuation or terminal assumptions.", report$details)
 }
 
-ledgr_print_result_assumption_warning <- function(valuation, corporate) {
+ledgr_print_result_assumption_warning <- function(valuation, corporate, width) {
   lines <- ledgr_result_assumption_warning(valuation, corporate)
   if (length(lines) == 0L) return(invisible(lines))
-  cat(lines, sep = "\n")
+  cat(c(ledgr_wrap_text(lines[[1L]], indent = "  ", width = width),
+    ledgr_wrap_text(lines[-1L], indent = "      ", width = width)), sep = "\n")
   cat("\n")
   invisible(lines)
 }

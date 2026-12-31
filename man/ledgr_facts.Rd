@@ -145,8 +145,7 @@ and no \code{knowledge_time} is known when that event becomes effective: a
 POSIXct event at its instant, a Date event at the declared open of its venue
 session, while the event itself stays at that session's close. Such a
 row's knowledge provenance reads \code{assumed}, with reason
-\code{knowledge_assume_effective}, and results of an availability-aware run list
-\code{equity_corporate_actions} among their assumption-backed families. A supplied
+\code{knowledge_assume_effective}, and the results disclose the assumption on both clocks. A supplied
 \code{knowledge_time} is never replaced and reads \code{evidenced}. A row with no event or knowledge clock is
 audit-only. A knowable row with neither an entitlement nor effective clock
 refuses only once its knowledge cutoff is reached during execution. A

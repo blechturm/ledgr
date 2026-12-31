@@ -1,0 +1,5 @@
+"role","case","control","clean","planted"
+"candidate","Stopped prefix, long run ID and quoted refusal instrument","move cash count below its explanation","PASS","FAIL"
+"candidate","Held-only stopped prefix, no execution","move return before its performance block","PASS","FAIL"
+"candidate","Held-only stopped prefix, no execution","remove prefix heading and coverage","PASS","FAIL"
+"candidate","Held-only stopped prefix, no execution","move status below return","PASS","FAIL"

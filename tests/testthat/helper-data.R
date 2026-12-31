@@ -357,3 +357,11 @@ basis_book <- function(geometry, absent_sale_bar = FALSE) {
   list(snapshot = snapshot, opening = ledgr::ledgr_opening(cash = cash, positions = positions,
     cost_basis = positions * 0 + 100))
 }
+
+ws136_display <- function(case) {
+  lines <- readLines(test_path("fixtures", "result-displays", "displays.txt"), encoding = "UTF-8")
+  start <- match(paste("@@", case), lines)
+  stopifnot(!is.na(start))
+  end <- match(TRUE, startsWith(lines[(start + 1L):length(lines)], "@@ "))
+  lines[seq.int(start + 1L, start + end - 1L)]
+}

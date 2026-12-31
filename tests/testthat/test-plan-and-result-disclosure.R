@@ -60,11 +60,8 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_match(paste(v$assumption_reasons, collapse = " "), "knowledge_assume_effective", fixed = TRUE)
   expect_true(v$max_sessions_default)
   expect_true(all(v$history_policy$default))
-  expect_output(print(bt), "Point in time:", fixed = TRUE)
-  expect_output(print(bt), "valuation stale-mark horizon 5 sessions (default)", fixed = TRUE)
-  expect_output(print(bt), "History policy:", fixed = TRUE)
-  expect_output(print(summary(bt)), "History Policy", fixed = TRUE)
-  expect_output(print(summary(bt)), "Stale-mark horizon:", fixed = TRUE)
+  expect_output(print(bt), "Assumption-backed facts: sessions (knowledge assumed effective)", fixed = TRUE)
+  expect_identical(capture.output(print(v)), ws136_display("valuation-assumed"))
   # The marker follows the value: a declared two-session horizon is not the default.
   declared <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
@@ -74,7 +71,23 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   two <- ledgr::ledgr_run(declared, run_id = "declared-horizon")
   on.exit(close(two), add = TRUE)
   expect_false(summary(two, what = "valuation")$max_sessions_default)
-  expect_output(print(two), "valuation stale-mark horizon 2 sessions (declared)", fixed = TRUE)
+  expect_identical(capture.output(print(summary(two, what = "valuation"))), ws136_display("valuation-declared"))
+  for (width in c(48L, 80L, 120L)) {
+    for (run in list(bt, two)) {
+      valuation <- summary(run, what = "valuation")
+      focused <- withr::with_options(list(width = width), capture.output(print(valuation)))
+      expect_identical(focused, ws136_display(if (identical(run$run_id, two$run_id)) {
+        "valuation-declared"
+      } else "valuation-assumed"))
+      shown <- withr::with_options(list(width = width), capture.output(print(run)))
+      at <- grep("^  Assumption-backed facts:", shown)
+      expect_length(at, 1L)
+      through <- at - 2L + match("", shown[at:length(shown)])
+      expect_identical(paste(trimws(shown[at:through]), collapse = " "),
+        "Assumption-backed facts: sessions (knowledge assumed effective)")
+      expect_lt(match("Data limitations", shown), at)
+    }
+  }
 })
 
 test_that("results name a membership universe and show no assumption label when every applied fact is evidenced", {
@@ -83,25 +96,79 @@ test_that("results name a membership universe and show no assumption label when 
   for (universe in list(ledgr::ledgr_universe_members("U"), "AAA")) {
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = universe,
       opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-    bt <- ledgr::ledgr_run(exp, run_id = if (is.character(universe)) "fixed" else "members")
+    run_id <- if (is.character(universe)) "fixed" else "members"
+    bt <- ledgr::ledgr_run(exp, run_id = run_id)
     v <- summary(bt, what = "valuation")
-    printed <- utils::capture.output(print(bt))
-    summarized <- utils::capture.output(summary(bt))
+    summarized <- utils::capture.output(print(v))
+    expect_identical(summarized, ws136_display(paste0("valuation-", run_id)))
+    expect_match(grep("^  Universe:", summarized, value = TRUE),
+      if (is.character(universe)) "fixed basket (the snapshot\u0027s membership facts are not applied)" else "membership rule \u0027U\u0027", fixed = TRUE)
+    for (width in c(48L, 80L, 120L)) {
+      expected <- c(paste(run_id, "| DONE"), if (width == 48L) c(
+        "2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC",
+        "",
+        "Initial Equity         $100.00",
+        "Final Equity           $100.00",
+        "",
+        "Total Return              0.00%",
+        "Annualized Return         0.00%",
+        "Max Drawdown              0.00%",
+        "Sharpe Ratio                N/A",
+        "",
+        "Closed Trades             0",
+        "",
+        "Price basis split_adjusted (declared).",
+        "",
+        "Data limitations",
+        "  No economic events were supplied.",
+        "",
+        "  Check whether your price data captures all",
+        "  relevant economic events before interpreting",
+        "  returns.",
+        "",
+        "Use summary(bt) for metrics and evidence."
+      ) else c(
+        "2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC",
+        "",
+        "Initial Equity         $100.00",
+        "Final Equity           $100.00",
+        "",
+        "Total Return              0.00%",
+        "Annualized Return         0.00%",
+        "Max Drawdown              0.00%",
+        "Sharpe Ratio                N/A",
+        "",
+        "Closed Trades             0",
+        "",
+        "Price basis split_adjusted (declared).",
+        "",
+        "Data limitations",
+        "  No economic events were supplied.",
+        "",
+        if (width == 80L) c("  Check whether your price data captures all relevant economic events before",
+          "  interpreting returns.") else
+          "  Check whether your price data captures all relevant economic events before interpreting returns.",
+        "",
+        "Use summary(bt) for metrics and evidence."
+      ))
+      wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+      expect_identical(wrapped, expected)
+      expect_false(any(grepl("assumption", wrapped, ignore.case = TRUE)))
+      expect_false(any(grepl("assumption-backed", wrapped, ignore.case = TRUE)))
+    }
     close(bt)
     if (is.character(universe)) {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "fixed", universe_id = NA_character_))
-      expect_true(paste("Point in time: fixed basket (the snapshot's membership facts are not applied);",
-        "valuation stale-mark horizon 5 sessions (default)") %in% printed)
     } else {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "membership", universe_id = "U"))
-      expect_true("Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)" %in% printed)
     }
     expect_true(v$membership_declared)
     # Sessions and membership both carry supplied knowledge times.
     expect_identical(v$assumption_backed_families, character())
     expect_identical(v$assumption_reasons, character())
-    expect_false(any(grepl("assumption-backed", printed, ignore.case = TRUE)))
     expect_false(any(grepl("assumption-backed", summarized, ignore.case = TRUE)))
+    financial <- capture.output(print(summary(bt)))
+    expect_identical(grep("assumption-backed", financial, ignore.case = TRUE, value = TRUE), character())
   }
 })
 
@@ -114,12 +181,17 @@ test_that("bar-native results, experiments and plans disclose their clock and no
   expect_false(any(startsWith(plan$assumptions$setting, "history.")))
   bt <- ledgr::ledgr_run(exp, run_id = "bar-native")
   on.exit(close(bt), add = TRUE)
+  expect_identical(capture.output(print(summary(bt, what = "sizing"))), ws136_display("sizing-raw"))
   outputs <- list(experiment = utils::capture.output(print(exp)), plan = utils::capture.output(print(plan)),
     print = utils::capture.output(print(bt)), summary = trimws(utils::capture.output(summary(bt))))
   clock <- c(experiment = "^Clock:\\s+bar_native$", plan = "^Execution clock: bar_native$",
-    print = "^Execution Clock:\\s+bar_native$", summary = "^Execution Clock:\\s+bar_native$")
+    summary = "^Execution Clock:\\s+bar_native$")
   for (surface in names(outputs)) {
-    expect_true(any(grepl(clock[[surface]], outputs[[surface]])), label = surface)
+    if (surface == "print") {
+      expect_false(any(grepl("^Execution Clock:", outputs[[surface]])))
+    } else {
+      expect_true(any(grepl(clock[[surface]], outputs[[surface]])), label = surface)
+    }
     expect_false(any(grepl("^History( policy| Policy)?:?", outputs[[surface]])), label = surface)
     expect_false(any(grepl("Price carry|Output carry|Segment limit", outputs[[surface]])), label = surface)
   }
@@ -139,11 +211,26 @@ test_that("outer schedules disclose decision and skip counts while inner due que
   bt <- ledgr::ledgr_run(outer)
   on.exit(close(bt), add = TRUE)
   # Two declared dates are due, including the terminal callback.
-  expect_output(print(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
-  expect_output(print(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
-  expect_output(print(summary(bt)), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
-  expect_output(print(summary(bt)), "Strategy schedule: explicit dates (2)", fixed = TRUE)
-  expect_output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)), "Strategy schedule:", fixed = TRUE)
+  for (width in c(48L, 80L, 120L)) {
+    for (shown in withr::with_options(list(width = width),
+      list(capture.output(print(bt)), capture.output(print(summary(bt)))))) {
+      expect_length(grep("^(Strategy schedule:|Decision pulses:)", shown), 0L)
+    }
+  }
+  info <- capture.output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)))
+  expect_identical(grep("^(Strategy schedule:|Decision pulses:)", info, value = TRUE),
+    c("Strategy schedule: explicit dates (2)", "Decision pulses: 2; scheduled skips: 2"))
+  con <- ledgr:::get_connection(snapshot)
+  corrupt_schedule <- function(table, field, damage) {
+    query <- paste("SELECT", field, "FROM", table, "WHERE run_id = ?")
+    original <- DBI::dbGetQuery(con, query, params = list(bt$run_id))[[field]][[1L]]
+    update <- paste("UPDATE", table, "SET", field, "= ? WHERE run_id = ?")
+    DBI::dbExecute(con, update, params = list(damage, bt$run_id))
+    on.exit(DBI::dbExecute(con, update, params = list(original, bt$run_id)))
+    expect_error(print(bt), class = "ledgr_schedule_identity_mismatch")
+  }
+  corrupt_schedule("run_telemetry", "scheduled_skip_count", -1L)
+  corrupt_schedule("run_provenance", "schedule_hash", "damaged")
   inner <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     schedule <- ledgr::ledgr_schedule_dates(params$dates)
     # Querying twice cannot consume a schedule event.

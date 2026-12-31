@@ -106,6 +106,15 @@
   target when they differ. Histories and column selections keep their fields at
   narrow widths.
 - Snapshot and pulse prints show readable UTC bounds and instants.
+- The backtest overview shows initial and final equity, annualized return
+  and Sharpe ratio. Both financial displays separate data limitations from
+  run outcomes and align missing-value labels with percentages. Initial
+  equity comes from the first recorded valuation.
+- The summary groups performance, risk, trading and exposure and links to
+  the focused evidence. Focused completion shows requested and valued
+  periods, last execution, a plain stop reason with its code, and the run ID.
+  Cash-refusal counts use singular or
+  plural wording. Zero cash refusals are silent.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 
@@ -168,12 +177,10 @@
 - `summary(bt)` returns a `ledgr_backtest_summary` value. It prints at top
   level and no longer prints when assigned or called inside a function or
   loop; use `print(summary(bt))` there. The printed value reads nothing from
-  the store. Its first lines give the status, window, return basis, withheld
-  metrics, cash refusals with a `ledgr_run_explain()` call for the first
-  refusal, and the economic-event fidelity. `print(bt)` states every run's
-  status; a run that did not finish also names
-  `summary(bt, what = "completion")`. In both prints the stop reason
-  appears once, in the status line.
+  the store. The summary and overview show status, valued coverage
+  and any recorded stop before returns. Both offer a `ledgr_run_explain()`
+  call for a first cash refusal. A run that did not finish names the focused
+  completion view.
 - `summary(bt)` refuses unused arguments that it used to ignore.
 - `summary(bt, what = "sizing")` exposes sizing evidence as a documented
   value. `what = "completion"`, `"valuation"` and `"actions"` read the other
@@ -333,7 +340,11 @@
 - A run can finish with `DONE` even when the account could not fund a
   purchase. Print and summary now show the number of fills refused primarily
   for `insufficient_cash`. Read it with
-  `ledgr_run_completion(bt)$insufficient_cash_count`.
+  `summary(bt, what = "completion")$insufficient_cash_count`.
+- Printing `summary(bt, what = "actions")` shows the full policy record,
+  including each terminal outcome, proceeds and label. Corporate-action
+  knowledge times assumed from event dates are disclosed on bar-native runs
+  and in the focused actions print.
 - The run list prints its achieved-prefix footer only when the listed
   runs include a status of `INCOMPLETE`, even if that row is beyond the
   display limit.

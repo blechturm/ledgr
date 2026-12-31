@@ -130,11 +130,12 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #'
 #' The `ledgr_run_completion` value that `summary(bt, what = "completion")`
 #' returns and `summary(bt)$completion` holds: the persisted answer to whether
-#' a run covered its requested window, including the achieved window, stop
+#' a run covered its requested window, including the valued window, stop
 #' reason, and affected exposure recorded at an incomplete boundary. Reading it
 #' performs no new completion judgement.
 #'
 #' @section Fields:
+#' The value includes the run's `run_id`.
 #' When the run has no completion row, `completion_evidence_available` is
 #' `FALSE`, `completion_status` is the run's persisted status (as
 #' [ledgr_run_info()] reports it) and every evidence field carries a typed
@@ -153,7 +154,10 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #' by decision time and then diagnostic sequence, from the same rows. They
 #' are `NA_character_` and a missing UTC time when the count is `0L` or
 #' unavailable. The print offers `ledgr_run_explain()` with both keys and
-#' returns `x` invisibly.
+#' returns `x` invisibly. With completion evidence, the print shows requested
+#' and valued periods, the last execution or `none recorded`, and any stop in
+#' plain language with its reason code. Zero cash refusals
+#' are silent. A missing count prints `Cash refusal count unavailable.`
 #' @seealso [summary.ledgr_backtest()]
 #' @name ledgr_run_completion
 NULL
@@ -212,34 +216,91 @@ ledgr_completion_details <- function(con, run_id) {
   }
   info$first_insufficient_cash_instrument_id <- first_id
   info$first_insufficient_cash_decision_ts_utc <- first_ts
-  structure(info, class = c("ledgr_run_completion", "list"))
+  structure(c(list(run_id = run_id), info), class = c("ledgr_run_completion", "list"))
 }
 
 # The executable point hint for the first counted cash refusal: an
 # explanation call keyed by its instrument and decision time, or NULL.
-ledgr_cash_refusal_hint <- function(completion) {
+ledgr_cash_refusal_hint <- function(completion, width) {
   id <- completion$first_insufficient_cash_instrument_id
   at <- completion$first_insufficient_cash_decision_ts_utc
   if (!isTRUE(completion$insufficient_cash_count > 0L) || length(id) != 1L || is.na(id) ||
       length(at) != 1L || is.na(at)) {
     return(NULL)
   }
-  midnight <- identical(format(at, "%H:%M:%S", tz = "UTC"), "00:00:00")
-  time <- format(at, if (midnight) "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S", tz = "UTC")
-  sprintf("ledgr_run_explain(bt, %s, \"%s\")", encodeString(id, quote = "\""), time)
+  first <- "  ledgr_run_explain(bt,"
+  instrument <- paste0(encodeString(id, quote = "\""), ",")
+  time <- sprintf('"%s")', ledgr_display_time(at))
+  line <- paste(first, instrument, time)
+  if (ledgr_text_width(line) <= width) return(c("", "First cash refusal:", line))
+  with_instrument <- paste(first, instrument)
+  if (ledgr_text_width(with_instrument) <= width) {
+    return(c("", "First cash refusal:", with_instrument, paste0("    ", time)))
+  }
+  c("", "First cash refusal:", first, paste0("    ", instrument), paste0("    ", time))
 }
 
 ledgr_cash_refusal_line <- function(completion) {
   count <- completion$insufficient_cash_count
-  paste0("Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
-         if (isTRUE(count > 0L)) '  See ledgr_results(bt, "diagnostics").' else "")
+  if (isTRUE(count == 0L)) return(NULL)
+  if (is.na(count)) return("Cash refusal count unavailable.")
+  paste0(ledgr_display_quantity(count), " cash refusal",
+    if (count == 1L) "" else "s", " (insufficient_cash)")
 }
 
-ledgr_print_cash_refusals <- function(completion, indent = "  ") {
-  cat(indent, ledgr_cash_refusal_line(completion), "\n", sep = "")
-  hint <- ledgr_cash_refusal_hint(completion)
-  if (!is.null(hint)) cat(indent, "  First refusal: ", hint, "\n", sep = "")
-  invisible(completion)
+ledgr_cash_refusal_routes <- function(completion, width) {
+  if (!isTRUE(completion$insufficient_cash_count > 0L)) return(NULL)
+  c(ledgr_cash_refusal_hint(completion, width), 'See ledgr_results(bt, "diagnostics").')
+}
+
+ledgr_result_id_labels <- function(ids) {
+  quoted <- grepl('[,"\\\\]|[[:cntrl:]]|^ | $', ids)
+  ids[quoted] <- encodeString(ids[quoted], quote = '"')
+  ids
+}
+
+ledgr_focused_affected_ids <- function(ids, width) {
+  label <- "Affected IDs"
+  ids <- ids[!is.na(ids) & nzchar(ids)]
+  ids <- if (length(ids)) ledgr_result_id_labels(ids) else "none recorded"
+  tokens <- paste0(ids, c(rep(",", length(ids) - 1L), ""))
+  sizes <- ledgr_text_width(tokens)
+  if (nchar(label) + sum(sizes + 1L) <= width) {
+    return(ledgr_display_entry(label, paste(tokens, collapse = " "), width,
+                               label_width = 18L, indent = "", wrap = FALSE))
+  }
+
+  room <- width - 2L
+  # Reserve slots once. Each pass splits one prefix from every remaining long ID.
+  slots <- ifelse(sizes > room, ceiling(sizes / (room - 1L)), 1L)
+  ends <- cumsum(slots)
+  starts <- ends - slots + 1L
+  pieces <- character(sum(slots))
+  pieces[starts] <- tokens
+  long <- starts[sizes > room]
+  while (length(long)) {
+    prefix <- strtrim(pieces[long], room)
+    next_slot <- long + 1L
+    pieces[next_slot] <- substring(pieces[long], nchar(prefix) + 1L)
+    pieces[long] <- prefix
+    long <- next_slot[ledgr_text_width(pieces[next_slot]) > room]
+  }
+  used <- nzchar(pieces)
+  continuation <- rep(TRUE, length(pieces))
+  continuation[starts] <- FALSE
+  pieces <- pieces[used]
+
+  # Batch adjacent pieces in fixed-width buckets. A piece crossing a bucket
+  # boundary takes its own line, so every line fits without padding the IDs.
+  sizes <- ledgr_text_width(pieces) + 1L
+  ends <- cumsum(sizes)
+  bucket <- (ends - sizes) %/% (room + 1L)
+  crosses <- bucket != (ends - 1L) %/% (room + 1L)
+  last <- length(pieces)
+  breaks <- diff(bucket) != 0L | crosses[-1L] | crosses[-last] | continuation[used][-1L]
+  gaps <- c(ifelse(breaks, "\n  ", " "), "")
+  lines <- paste0("  ", paste0(pieces, gaps, collapse = ""))
+  c(label, strsplit(lines, "\n", fixed = TRUE)[[1L]])
 }
 
 #' @rdname ledgr_run_completion
@@ -250,24 +311,65 @@ print.ledgr_run_completion <- function(x, ...) {
   if (!inherits(x, "ledgr_run_completion")) {
     rlang::abort("`x` must be a ledgr_run_completion object.", class = "ledgr_invalid_args")
   }
+  width <- ledgr_display_width()
+  status <- ledgr_backtest_status_label(x)
+  cat(ledgr_backtest_overview_header(x$run_id, x, width), sep = "\n")
   if (!isTRUE(x$completion_evidence_available)) {
-    cat("Completion evidence is not available for this run.\n")
+    cat(c(ledgr_result_window(x, NULL, NULL, width), ledgr_cash_refusal_line(x)), sep = "\n")
     return(invisible(x))
   }
-  ledgr_print_completion_info(x)
-  ledgr_print_cash_refusals(x)
-  exposure <- if (is.finite(x$affected_exposure)) {
-    format(x$affected_exposure, scientific = FALSE, trim = TRUE)
+
+  instants <- c(x$requested_start_utc, x$requested_end_utc, x$achieved_start_utc,
+                x$achieved_end_utc, x$last_executed_ts_utc)
+  labels <- ledgr_display_time(instants)
+  labels[is.na(instants)] <- "unknown"
+  date_width <- max(7L, ledgr_text_width(labels[1:4]))
+  if (11L + 2L * date_width <= width) {
+    gap <- if (15L + 2L * date_width <= width) "   " else " "
+    windows <- paste(ledgr_pad_text(c("UTC", "Requested", "Valued"), 9L),
+      ledgr_pad_text(c("From", labels[1L], labels[3L]), date_width),
+      c("Through", labels[2L], labels[4L]), sep = gap)
+  } else if (9L + 2L * date_width <= width) {
+    windows <- paste(ledgr_pad_text(c("UTC", "From", "Through"), 7L),
+      ledgr_pad_text(c("Requested", labels[1L], labels[2L]), date_width),
+      if (!anyNA(instants[3:4])) c("Valued", labels[3L], labels[4L]) else c("", "", ""), sep = " ")
+    windows <- trimws(windows, which = "right")
   } else {
-    "unknown"
+    windows <- c("UTC", ledgr_display_entry("Requested From:", labels[1L], width, indent = ""),
+      ledgr_display_entry("Requested Through:", labels[2L], width, indent = ""),
+      if (!anyNA(instants[3:4])) c(ledgr_display_entry("Valued From:", labels[3L], width, indent = ""),
+        ledgr_display_entry("Valued Through:", labels[4L], width, indent = "")))
   }
-  basis <- if (is.na(x$affected_exposure_basis) || !nzchar(x$affected_exposure_basis)) {
-    "unknown"
-  } else {
-    x$affected_exposure_basis
+  valued <- !anyNA(instants[3:4])
+  if (!valued) windows <- c(windows[!grepl("^Valued ", windows)], "No portfolio valuation was possible.")
+  entry <- function(label, value, indent = "") {
+    ledgr_display_entry(label, value, width, label_width = 18L, indent = indent)
   }
-  cat("  Affected Exposure: ", exposure, "\n", sep = "")
-  cat("  Exposure Basis:    ", basis, "\n", sep = "")
+  execution <- if (is.na(x$last_executed_ts_utc)) "none recorded" else labels[5L]
+  cat(c("", windows, "", entry("Last Execution", execution)), sep = "\n")
+  if (!identical(status, "DONE")) {
+    stop <- ledgr_result_stop(x)
+    reason_prefix <- paste0("  ", ledgr_pad_text("Reason", 18L), " ")
+    at <- x$affected_exposure_ts_utc
+    basis <- x$affected_exposure_basis
+    cat(c("", stop$heading %||% "Run stopped",
+      entry("Time", if (is.na(at)) "not recorded" else paste(ledgr_display_time(at), "UTC"), "  "),
+      ledgr_wrap_text(stop$sentence %||% "not recorded", prefix = reason_prefix,
+        indent = strrep(" ", nchar(reason_prefix)), width = width),
+      entry("Reason Code", if (is.null(stop)) "not recorded" else x$stop_reason, "  "),
+      paste0("  ", ledgr_focused_affected_ids(x$affected_instrument_ids, width - 2L)),
+      entry("Affected Exposure", if (is.finite(x$affected_exposure)) {
+        paste0("$", formatC(x$affected_exposure, format = "f", digits = 2L, big.mark = ",", decimal.mark = "."))
+      } else if (is.na(basis)) "N/A" else "unknown", "  "),
+      entry("Exposure Basis", if (is.na(basis)) "N/A" else "Last accepted close (gross)", "  "),
+      if (ledgr_summary_prefix_only(x)) c("", ledgr_wrap_text(
+        "Annualized return, volatility and Sharpe ratio withheld.", indent = "  ", width = width))
+    ), sep = "\n")
+  }
+  cash <- ledgr_cash_refusal_line(x)
+  if (length(cash)) cat(c("", cash), sep = "\n")
+  cat(c(ledgr_cash_refusal_hint(x, width), "",
+    ledgr_wrap_text('See ledgr_results(bt, "diagnostics") for details.', indent = "  ", width = width)), sep = "\n")
   invisible(x)
 }
 
