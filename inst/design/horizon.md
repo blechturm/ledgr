@@ -84,7 +84,8 @@ already computed summary took 1 to 3 ms.
 - **Latency users feel.** Should the consolidated benchmark infrastructure
   include common interactive result operations?
 
-**Fold-derived aggregate trade statistics.** A sweep candidate already
+**Fold-derived aggregate trade statistics: the preferred direction to
+investigate first (maintainer, 2026-12-31).** A sweep candidate already
 keeps what the fold computed for each fill: closing quantity, opening
 quantity and realized closing P&L. An ordinary durable run stores its
 ledger events without those aggregates, so every later reader replays the
@@ -106,6 +107,24 @@ change. The ledger and the canonical accounting semantics stay
 authoritative: no second accounting implementation and no independently
 maintained economic authority. On the 9,997-fill run above the replay is
 about 250 ms of a 390 ms print, and the summary and metrics repeat it.
+
+This direction follows the compute-once principle and should stay valid if
+the accounting is extended to short selling and other transaction types.
+
+Evidence from the [v0.3.0 feasibility check](https://github.com/blechturm/ledgr/blob/fix/ws136-amendment/dev/audit/ws136/print_cost.md),
+for the closed-trade count without replay:
+
+- **Counting sell fills** was exact on the runs tried, but only because
+  short positions are refused today. The maintainer does not want an
+  economic rule that depends on that.
+- **Fill direction against a position rebuilt by summing recorded position
+  changes** fails: with fractional quantities, rounding leftovers look like
+  open positions (260 counted instead of 213 in one run).
+- **Fill direction against the recorded `position_before` values** in
+  explicit and compact execution diagnostics was not tested. It remains an
+  unverified alternative. Those are positions recorded by the planner; the
+  authoritative quantities are the lots the accounting applied. Keep the
+  two apart in any assessment.
 
 Weigh these by measured cost, researcher impact and maintenance burden,
 next to the [v0.3.1 review](ledgr_roadmap.md#safeguard-proportionality) of redundant
