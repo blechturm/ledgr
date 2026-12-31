@@ -244,5 +244,8 @@ CHANGES_REQUIRED
 
 ### Disposition
 
-Open. The one-line test correction goes to the maintainer with the expectation
-table.
+Closed. The maintainer approved the 39 rows of the expectation table and the
+reviewer's one-line test correction together on 2026-12-31. The line is applied
+as written. The release lead reran the topic file (645 checks pass) and planted
+both wrong orders on copies: details below opening cash and details above the
+warning each fail six checks.

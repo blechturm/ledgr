@@ -2876,7 +2876,7 @@ index 24cfe8cad..8ff4872eb 100644
 +      expect_lt(details, returns)
 +      expect_match(paste(trimws(shown[warning:(details - 1L)]), collapse = " "),
 +        "frozen marks, assumed terminal outcomes", fixed = TRUE)
-+      declarations <- paste(trimws(shown[seq_len(opening_cash - 1L)]), collapse = " ")
++      declarations <- paste(trimws(shown[seq.int(details + 1L, opening_cash - 1L)]), collapse = " ")
 +      expect_match(declarations, 'exhausted = "freeze"', fixed = TRUE)
 +      expect_match(declarations, 'frozen_terminal_position = "write_off"', fixed = TRUE)
      })
