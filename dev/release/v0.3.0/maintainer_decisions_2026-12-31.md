@@ -1136,3 +1136,93 @@ Incorporate the identified editorial adjustments, preserve genuine package outpu
 Scope and governance
 This acceptance closes the outstanding maintainer visual decision. It does not waive any technical qualification, authorize unrelated product changes or alter the scope freeze, resource budget or agent responsibilities.
 Please record this decision and proceed.
+
+## Forty-fourth message to the release lead: bounded reassessment of Cut 74 and the rehearsal (recorded 19:03)
+
+Before we invest further in Cut 74 and the disposable rehearsal, I would like one bounded reassessment of the architecture and remaining implementation.
+
+We already have an established release playbook and a coordinator capable of following documented procedures, collecting evidence, interpreting failures and escalating decisions. I want us to make deliberate use of that capability.
+
+The governing principle should be:
+
+Automate deterministic invariants. Document procedures. Delegate orchestration. Reserve consequential decisions for the maintainer.
+
+ledgr is the product. Release infrastructure should remain proportionate to a single-maintainer open-source R package.
+
+1. Move orchestration back into the release playbook
+
+Use the existing Markdown release playbook as the primary procedural specification for the coordinator.
+
+Where compatible with our accepted requirements, this should cover:
+
+- Release preparation and sequencing.
+- Collecting and reviewing qualification evidence.
+- Initiating and monitoring certification workflows.
+- Failure classification and permitted retries.
+- Preparing the maintainer's publication decision.
+- Post-publication verification.
+- Interruption handling and recovery procedures.
+- Recording completion and outstanding obligations.
+
+Prefer documented commands and existing tools over additional orchestration software.
+
+2. Retain automated certification and a minimal protected publisher
+
+Keep the substantive safeguards we have established, including:
+
+- Building the release archive once and qualifying that exact archive.
+- All existing platform, dependency-floor, economic identity and certification completeness checks.
+- Exact candidate, artifact, evidence and publisher identity.
+- Explicit maintainer approval before publication.
+- Verification after approval and before any publication write.
+- Fast-forward-only promotion, immutable release tags and effective repository protections.
+- Publication of the certified archive and website contents unchanged.
+- Durable evidence of completed and outstanding publication steps.
+
+The protected publisher should remain a small GitHub Actions workflow using existing tools and straightforward steps.
+
+Please identify any remaining custom machinery whose purpose could be served equally well by the coordinator following the playbook.
+
+3. Reassess the disposable rehearsal
+
+The current proposal of up to 20 manual dispatches and 18 maintainer approvals appears disproportionate.
+
+Please distinguish three categories of evidence:
+
+- Deterministic verification logic that can be exercised against controlled fixtures using the actual production verification code.
+- GitHub-specific behaviour that genuinely requires a hosted execution.
+- End-to-end publication behaviour that requires real writes in the disposable repository.
+
+I expect the live rehearsal to retain genuine evidence of approval protection, permissions, workflow provenance, all six ruleset outcomes, actual publication, interruption, controlled recovery and final verification.
+
+For individual refusal cases, investigate whether exercising the actual verification code against fixtures can establish the same substantive guarantee without repeatedly passing through the entire protected publication workflow.
+
+Explore whether approximately four to six protected approvals are achievable. This is a working objective, not a binding limit. Retain additional executions wherever necessary and explain why.
+
+Do not build a new rehearsal framework merely to reduce the number of manual approvals. Consider the engineering cost against the actual saving in maintainer time, particularly for one-time exercises.
+
+4. Assessment requested
+
+Please return one consolidated assessment covering:
+
+1. What is already implemented, what remains and what can be eliminated.
+2. Which responsibilities move into the release playbook.
+3. A mapping of every existing rehearsal obligation to its proposed evidence, identifying unchanged, replaced and genuinely lost guarantees.
+4. The revised number of dispatches, approvals, hosted runs and estimated maintainer involvement.
+5. Remaining implementation and review effort, recurring release effort and ongoing maintenance.
+6. The effect on the critical path to freeze and publication.
+7. Any exact amendments to accepted decisions that would require my approval.
+
+Base the comparison on the current implementation and remaining work. Avoid restarting the architecture from scratch or discarding functioning code without a concrete benefit.
+
+5. Boundaries
+
+All substantive qualification requirements remain in force. Existing governance, agent responsibilities, independent review requirements, publication authority and the v0.3.0 product scope remain unchanged.
+
+This is authorization for the reassessment. It does not authorize amendments to accepted requirements, creation of a disposable repository, publication writes or relaxation of any existing safeguard.
+
+Continue unaffected work in parallel. Hold further investment in machinery whose necessity is being reassessed until I have seen the result.
+
+The objective is a release process that is trustworthy, repeatable and inexpensive to operate and maintain across future ledgr releases.
+
+**Release lead's note.** Publisher and rehearsal implementation is held. Answer: `cut74_reassessment_2026-12-31.md`, submitted after an independent check.
