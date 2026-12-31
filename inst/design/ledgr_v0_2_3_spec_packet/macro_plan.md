@@ -592,7 +592,9 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
 - Keep the 2026-10-31 parameter-grid commitment. On one prepared experiment
   run 10, 100 and 1,000 candidates with 1, 2 and 4 workers where admissible.
   [Revision 68](#revision-68-grids) amends the Sharadar cells for v0.3.0.
-  Record dispatch, computation, collection and retained output separately.
+  Record computation and retained output separately with the existing
+  public clocks, and separate dispatch and collection only where existing
+  telemetry credibly permits ([revision 69](#revision-69-workers)).
   Preserve strategy-first execution. Repeated one-candidate sessions answer
   a different question from a grid.
 - On representative cells of those grids, profile one worker to separate
@@ -1069,8 +1071,10 @@ belong here.
   identical economics. If the cost is negligible, leave the path alone.
 - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
   concurrent workers, including private commit and working set. Verify
-  chunk-bounded result reconstruction, large cold reads, worker parity,
-  RNG equivalence and the supported worker envelope. Record admissible
+  reconstruction correctness and large cold reads at two realistic sizes,
+  worker parity, RNG equivalence and the supported worker envelope. Record
+  output sizes and lifetime process peaks; [revision 69](#revision-69-workspace)
+  withholds the chunk-bounded workspace claim. Record admissible
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
@@ -1173,11 +1177,11 @@ belong here.
   original gap persists. Report isolated fold and full run separately for
   each comparison. Route any confirmed regression for correction before
   release. The Cut 52 exception does not carry forward.
-- Separate worker start-up across folds (H9, daemon reuse), replication
-  of immutable inputs at staging (H1) and dispatch per job. If dispatch
-  has no material effect on WS3 wall time, record that finding and skip
-  the job-size comparison.
-- Where dispatch is material, compare the current one-candidate job with
+- Separate worker start-up, staging of immutable inputs and dispatch where
+  existing credible evidence allows it. [Revision 69](#revision-69-workers)
+  defers dedicated isolated measurement. The maintainer alone judges
+  whether dispatch is material; an unmeasured cost stays unresolved.
+- Where dispatch is judged material, compare the current one-candidate job with
   4 and 16 candidates per `mirai` job. Include 64 only where enough jobs
   remain to use the workers. Hold the grid, worker count, staging and
   retention fixed. Within each job call the existing candidate evaluator
@@ -3958,6 +3962,49 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-69"></a>
+
+### Revision 69, 2026-12-31
+
+The maintainer decided the campaign's budget questions. Sources: the
+[decision record](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/maintainer_decisions_2026-12-31.md)
+(thirty-second and thirty-third messages), the
+[budget paper](https://github.com/blechturm/ledgr/blob/637519b0a/dev/audit/ws3_ws9/night/budget_2026-12-31.md)
+and its [amendment texts](https://github.com/blechturm/ledgr/blob/637519b0a/dev/audit/ws3_ws9/night/budget_amendment_references.md).
+No binding gate or threshold changes, and no campaign night is authorized.
+
+<a id="revision-69-workers"></a>
+**Worker phases** ([WS9b](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)).
+Dedicated isolated measurements of worker start-up, staging and dispatch,
+their confirmation and the associated optimization investigations move to
+[Horizon](../horizon.md#h117). End-to-end worker scaling, profiles,
+economic and RNG equivalence, concurrent memory, overlap, the staged-copy
+measurement with its referral rule, worker guidance and the materiality
+investigations stay. An unmeasured dispatch cost is unresolved, never
+immaterial by default, and supports no change to dispatcher defaults. If
+retained evidence establishes a dispatch cost the maintainer judges
+material, the job-size comparison is mandatory, with confirmation at both
+worker settings where the first evidence is insufficient.
+
+<a id="revision-69-workspace"></a>
+**Reconstruction workspace** ([WS9b](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)).
+Both realistic ledger sizes, both workflows, the repetitions, exact
+reconstruction checks, large cold reads, lifetime process peaks and
+retained output sizes stay. Independent proof that reconstruction
+workspace is bounded by chunks is not required for v0.3.0, and the release
+makes no such claim. The question moves to [Horizon](../horizon.md#h128).
+
+**Noise in ungated cells.** For calibrated, ungated cells with a baseline
+median of at least 1.5 s, the margin is twice the absolute deviation of
+that night's same-build calibration ratio from one, and at least 2.1%.
+Report the ratio, the spread and the applied margin, and write "difference
+within the measurement resolution". This establishes no statistical
+equivalence and never applies to a gate. Other cells report numbers only.
+
+**Schur comparison.** The isolated clock is the fold-only `t_engine` time.
+The full-run measurement stays separate. Reports disclose the clock's
+resolution and its difference from the historical wrapper.
 
 <a id="revision-68"></a>
 

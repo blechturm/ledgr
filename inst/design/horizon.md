@@ -426,6 +426,11 @@ one operation while preserving independent integrity checks, exact
 answers and refusals? How would retaining additional facts affect
 publication time, store size and peak memory?
 
+**2026-12-31.** Does reconstruction workspace stay bounded by the chunk
+size as a ledger grows? v0.3.0 measures lifetime process peaks and output
+sizes at two ledger sizes, which cannot separate workspace from retained
+output. An answer needs native and R workspace observed on its own.
+
 <a id="h127"></a>
 ### 2026-12-23 [execution] Pulse context and strategy calls
 
@@ -633,6 +638,11 @@ and [H104](#h104) for incremental stage results. Use a prepared grid to
 assess batching. [H007](#h007) covers repeated independent calls and
 the extra evidence a durable book retains. [H126](#h126) asks what one
 book could prepare more cheaply before considering reuse across books.
+
+**2026-12-31.** What do worker start-up, staging of inputs, dispatch, and
+the first against later jobs each cost? v0.3.0 measures workers end to end
+only, so the dispatch cost is unresolved rather than small. Would jobs of
+4 or 16 candidates recover it without losing memory or idle time?
 
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
