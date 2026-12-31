@@ -1,3 +1,11 @@
+ws136_display <- function(case) {
+  lines <- readLines(test_path("fixtures", "ws136-displays.txt"), encoding = "UTF-8")
+  start <- match(paste("@@", case), lines)
+  stopifnot(!is.na(start))
+  end <- match(TRUE, startsWith(lines[(start + 1L):length(lines)], "@@ "))
+  lines[seq.int(start + 1L, start + end - 1L)]
+}
+
 # contracts.md#contract-result-completion-and-valuation, and the comparison
 # clause of contracts.md#contract-persistence-run-discovery (no execution mode)
 # Stored DONE selection, economic execution times and print-only formatting.
@@ -89,15 +97,10 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
     execution_timing_convention = "dense_bar_timestamp"))
   expect_identical(declared_info[timing], list(execution_timing_version = 2L,
     execution_timing_convention = "availability_open_v2"))
-  summary_lines <- function(snapshot, run_id) {
-    reopened <- ledgr::ledgr_run_open(snapshot, run_id)
-    on.exit(close(reopened), add = TRUE)
-    trimws(utils::capture.output(summary(reopened)))
-  }
-  bar_summary <- summary_lines(bar_snapshot, "result")
+  bar_summary <- capture.output(print(ledgr::ledgr_run_info(bar_snapshot, "result")))
   expect_true(any(grepl("^Fill Timing:\\s+dense_bar_timestamp$", bar_summary)))
-  expect_false(any(startsWith(bar_summary, "Timing Version:")))
-  declared_summary <- summary_lines(declared_snapshot, "declared")
+  expect_true(any(grepl("^Timing Version:\\s+N/A$", bar_summary)))
+  declared_summary <- capture.output(print(ledgr::ledgr_run_info(declared_snapshot, "declared")))
   expect_true(any(grepl("^Fill Timing:\\s+availability_open_v2$", declared_summary)))
   expect_true(any(grepl("^Timing Version:\\s+2$", declared_summary)))
   bar_cmp <- ledgr::ledgr_run_compare(bar_snapshot)
@@ -185,126 +188,12 @@ test_that("both first screens lead with the run status and show each contracted 
   on.exit(close(bt), add = TRUE)
   withr::local_options(width = 80L)
   shown <- capture.output(print(summary(bt)))
-  expect_identical(shown, c(
-    "first-screen | INCOMPLETE (valuation_horizon_exhausted)",
-    "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs",
-    "Total Return: 0.00% (achieved prefix)",
-    "Withheld: annualized_return, volatility, sharpe_ratio",
-    "2 cash refusals (insufficient_cash)",
-    "Economic events: NOT SUPPLIED - returns may omit distributions",
-    "",
-    "First cash refusal: ledgr_run_explain(bt, \"BBB\", \"2020-01-01 16:00:00\")",
-    "See ledgr_results(bt, \"diagnostics\").",
-    "",
-    "Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):",
-    "  Total Return (prefix):    0.00%",
-    "  Annualized Return:        withheld (achieved window is shorter than requested)",
-    "  Max Drawdown (prefix):    0.00%",
-    "",
-    "Risk Metrics:",
-    "  Risk-Free Rate:      0.00% annual",
-    "  Annualization:       252 periods/year (US equity daily (default))",
-    "  Volatility (annual): withheld (achieved window is shorter than requested)",
-    "  Sharpe Ratio:        withheld (achieved window is shorter than requested)",
-    "",
-    "Trade Statistics:",
-    "  Closed Trades:       0",
-    "  Win Rate:            N/A (no trades)",
-    "  Avg Trade:           N/A (no trades)",
-    "",
-    "Exposure:",
-    "  Time in Market:      100.00%",
-    "",
-    "Sizing Evidence:",
-    "  Decision clock:                    accepted decision mark",
-    "  Currency:                          USD",
-    "  Aggregation:                       exposure-weighted across priced sizing rows",
-    "  Evidenced decisions (may overlap): 0",
-    "  Decisions with unavailable intent: 2",
-    "  Decisions with no sizing instruction: 0",
-    "  Rounded-to-zero instructions:      0",
-    "  Coverage (pooled):                 N/A",
-    "  Coverage (minimum decision):       N/A",
-    "  Coverage (last decision):          N/A",
-    "  Final actual invested exposure:    28.57% (final valued pulse)",
-    "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-    "    Requested value:                 NA",
-    "    Post-guard pre-floor value:       NA",
-    "    Rounded value:                   NA",
-    "    Rounding difference:             NA",
-    "",
-    "Execution Evidence:",
-    "  Execution Clock:      declared_sessions",
-    "  Fill Timing:         availability_open_v2",
-    "  Timing Version:      2",
-    "  Quantity steps: whole units (default).",
-    "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-    "",
-    "Valuation Evidence:",
-    "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)",
-    "  Universe:                    fixed basket",
-    "  Stale-mark horizon:          0 sessions (declared)",
-    "  Exhausted marks:             refuse",
-    "  Stale instrument-sessions:   0",
-    "  Frozen instrument-sessions:  0",
-    "  Longest freeze:              0 sessions",
-    "  Max frozen value:            0",
-    "  Max frozen weight:           0.00%",
-    "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-    "  Return if frozen worthless:  not applicable",
-    "",
-    "History Policy:",
-    "  Price carry:                 5 sessions (default)",
-    "  Output carry:                off (default)",
-    "  Segment limit:               4 per fact, at least 16 (default)",
-    "",
-    "Completion Evidence:",
-    "  Status:           INCOMPLETE",
-    "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z",
-    "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-    "  Last Fully Valued: 2020-01-02T16:00:00Z",
-    "  Last Executed:    unknown",
-    "  Performance:       incomplete",
-    "  Affected IDs:      AAA",
-    "",
-    "Corporate-Action Evidence:",
-    "Price basis: split_adjusted (declared)",
-    "  Full policy record: summary(bt, what = \"actions\")"
-  ))
+  expect_identical(shown, ws136_display("first-summary"))
+  expect_identical(summary(bt)$capital, list(opening_cash = 50, initial_equity = 70, final_equity = 70))
   printed <- capture.output(print(bt))
-  expect_identical(printed, c(
-    "first-screen",
-    "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02",
-    "  16:00:00 UTC",
-    "summary(bt, what = \"completion\")",
-    "2 cash refusals (insufficient_cash)",
-    "",
-    "Opening Cash: $50.00",
-    "Final Equity: $70.00",
-    "Total Return (achieved prefix): 0.00%",
-    "Max Drawdown (achieved prefix): 0.00%",
-    "Closed Trades: 0",
-    "First cash refusal: ledgr_run_explain(bt, \"BBB\", \"2020-01-01 16:00:00\")",
-    "See ledgr_results(bt, \"diagnostics\").",
-    "",
-    "Economic events: NOT SUPPLIED - returns may omit distributions",
-    "Price basis: split_adjusted (declared)",
-    "Valuation: STOPPED - 1 holding without a permissible mark at",
-    "  2020-01-03T16:00:00Z (AAA)",
-    "Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)",
-    "History policy: price carry 5 sessions (default); output carry off (default);",
-    "  segment limit 4 per fact, at least 16 (default)",
-    "",
-    "Execution Clock: declared_sessions",
-    "Sizing coverage (pooled): N/A",
-    "Final actual invested exposure: 28.57%",
-    "Sizing intent coverage: unavailable (raw quantity targets)",
-    "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-    "  bars/year)",
-    "",
-    "Use summary(bt) for metrics and evidence"
-  ))
-  route <- printed[[which(printed == 'summary(bt, what = "completion")')]]
+  expect_identical(printed, ws136_display("first-overview"))
+  route <- sub("^Use (summary.*[)]).*$", "\\1",
+    grep('^Use summary[(]bt, what = "completion"', printed, value = TRUE))
   expect_identical(eval(parse(text = route)), summary(bt, what = "completion"))
   # A frozen holding written off by assumption: the warning keeps one lead
   # line before the return, and its details follow the lead.
@@ -318,158 +207,12 @@ test_that("both first screens lead with the run status and show each contracted 
     run_id = long_id)
   on.exit(close(frozen), add = TRUE)
   shown <- capture.output(print(summary(frozen)))
-  expect_identical(shown, c(
-    paste(long_id, "| DONE"),
-    "Window: 2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC, as requested",
-    "WARNING: assumption-backed: frozen marks, assumed terminal outcomes; see below.",
-    "Total Return: -16.67% (requested window)",
-    "0 cash refusals (insufficient_cash)",
-    "Economic events: MODELED - configured settlement conventions were exercised",
-    "",
-    "Assumption details:",
-    "  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = \"freeze\", the default).",
-    "  Assumed terminal outcomes: 1.",
-    "    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = \"write_off\", the research default).",
-    "",
-    "Performance Metrics:",
-    "  Total Return:        -16.67%",
-    "  Annualized Return:   -100.00%",
-    "  Max Drawdown:        -16.67%",
-    "",
-    "Risk Metrics:",
-    "  Risk-Free Rate:      0.00% annual",
-    "  Annualization:       252 periods/year (US equity daily (default))",
-    "  Volatility (annual): 132.29%",
-    "  Sharpe Ratio:        -7.937",
-    "",
-    "Trade Statistics:",
-    "  Closed Trades:       0",
-    "  Win Rate:            N/A (no trades)",
-    "  Avg Trade:           N/A (no trades)",
-    "",
-    "Exposure:",
-    "  Time in Market:      60.00%",
-    "",
-    "Sizing Evidence:",
-    "  Decision clock:                    accepted decision mark",
-    "  Currency:                          USD",
-    "  Aggregation:                       exposure-weighted across priced sizing rows",
-    "  Evidenced decisions (may overlap): 0",
-    "  Decisions with unavailable intent: 5",
-    "  Decisions with no sizing instruction: 0",
-    "  Rounded-to-zero instructions:      0",
-    "  Coverage (pooled):                 N/A",
-    "  Coverage (minimum decision):       N/A",
-    "  Coverage (last decision):          N/A",
-    "  Final actual invested exposure:    0.00% (final valued pulse)",
-    "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-    "    Requested value:                 NA",
-    "    Post-guard pre-floor value:       NA",
-    "    Rounded value:                   NA",
-    "    Rounding difference:             NA",
-    "",
-    "Execution Evidence:",
-    "  Execution Clock:      declared_sessions",
-    "  Fill Timing:         availability_open_v2",
-    "  Timing Version:      2",
-    "  Quantity steps: whole units (default).",
-    "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-    "",
-    "Valuation Evidence:",
-    "Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of equity)",
-    "  Universe:                    fixed basket",
-    "  Stale-mark horizon:          0 sessions (declared)",
-    "  Exhausted marks:             freeze",
-    "  Stale instrument-sessions:   0",
-    "  Frozen instrument-sessions:  2",
-    "  Longest freeze:              2 sessions",
-    "  Max frozen value:            20",
-    "  Max frozen weight:           16.67%",
-    "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-    "  Return if frozen worthless:  not applicable",
-    "",
-    "History Policy:",
-    "  Price carry:                 5 sessions (default)",
-    "  Output carry:                off (default)",
-    "  Segment limit:               4 per fact, at least 16 (default)",
-    "",
-    "Completion Evidence:",
-    "  Status:           DONE",
-    "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z",
-    "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z",
-    "  Last Fully Valued: 2020-01-05T16:00:00Z",
-    "  Last Executed:    unknown",
-    "  Performance:       complete",
-    "  Affected IDs:      none recorded",
-    "",
-    "Corporate-Action Evidence:",
-    "Price basis: split_adjusted (declared)",
-    "  Setting cash_amount:               gross",
-    "  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001",
-    "  Setting cash_posting:              effective_close",
-    "  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001",
-    "  Setting held_terminal_position:    last_permissible",
-    "  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002",
-    "  Setting unsupported_quantity:      report_only",
-    "  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002",
-    "  Setting frozen_terminal_position:  write_off",
-    "  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001",
-    "  Exercised choices:",
-    "    cash_amount.gross: 0",
-    "    cash_amount.refuse: 0",
-    "    cash_posting.effective_close: 0",
-    "    cash_posting.next_open: 0",
-    "    cash_posting.refuse: 0",
-    "    held_terminal_position.last_permissible: 0",
-    "    held_terminal_position.last_mark: 0",
-    "    held_terminal_position.haircut: 0",
-    "    held_terminal_position.write_off: 0",
-    "    held_terminal_position.refuse: 0",
-    "    unsupported_quantity.report_only: 0",
-    "    unsupported_quantity.refuse: 0",
-    "    frozen_terminal_position.write_off: 1",
-    "    frozen_terminal_position.last_mark: 0",
-    "    frozen_terminal_position.refuse: 0",
-    "  Terminal outcomes:",
-    "    AAA 2020-01-04: default: assumed worthless, proceeds 0 (label bankruptcy)",
-    "  Refusal reasons:",
-    "    none declared: 0",
-    "  Sealed refusal reasons:",
-    "    none declared: 0",
-    "  Late arrivals:               0",
-    "  Affected marked exposure:    0",
-    "  Gross cash posted:           0",
-    "  Modeled terminal proceeds:   0",
-    "  Positions disposed:          1",
-    "  Realized model P&L:          -20",
-    "  Unsupported facts:           0"
-  ))
+  expect_identical(shown, ws136_display("first-frozen"))
   # print(bt) states every status, DONE included, and puts the economic-event
   # headline above the sizing, schedule and calendar lines.
   done <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   printed <- capture.output(print(done))
-  expect_identical(printed, c(
-    "result | DONE 2020-01-01 to 2020-01-03 UTC",
-    "0 cash refusals (insufficient_cash)",
-    "",
-    "Opening Cash: $1,000.00",
-    "Final Equity: $1,001.00",
-    "Total Return: 0.10%",
-    "Max Drawdown: 0.00%",
-    "Closed Trades: 0",
-    "",
-    "Economic events: NOT SUPPLIED - returns may omit distributions",
-    "Price basis: UNDECLARED - distribution double counting cannot be ruled out",
-    "",
-    "Execution Clock: bar_native",
-    "Sizing coverage (pooled): N/A",
-    "Final actual invested exposure: 1.20%",
-    "Sizing intent coverage: unavailable (raw quantity targets)",
-    "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-    "  bars/year)",
-    "",
-    "Use summary(bt) for metrics and evidence"
-  ))
+  expect_identical(printed, ws136_display("first-done"))
 })
 
 test_that("the overview keeps the valued period, stop and cash evidence in their own entries", {
@@ -501,255 +244,31 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
   time <- format(first$decision_ts_utc, "%Y-%m-%d %H:%M:%S", tz = "UTC")
   entry <- sprintf('First cash refusal: ledgr_run_explain(bt, %s "%s")', argument, time)
 
+  objects <- list(bt, overview, completion)
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
-      expected_overview <- c(
-        switch(as.character(width),
-          "48" = c(
-            substr(run_id, 1L, 48L),
-            substr(run_id, 49L, 64L),
-            "INCOMPLETE (valuation_horizon_exhausted)",
-            "  2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"
-          ),
-          "80" = c(
-            run_id,
-            "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02",
-            "  16:00:00 UTC"
-          ),
-          "120" = c(
-            run_id,
-            "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"
-          )
-        ),
-        "summary(bt, what = \"completion\")",
-        "2 cash refusals (insufficient_cash)",
-        "",
-        "Opening Cash: $10,000.00",
-        "Final Equity: $10,020.00",
-        "Total Return (achieved prefix): 0.00%",
-        "Max Drawdown (achieved prefix): 0.00%",
-        "Closed Trades: 0",
-        if (width == 120L) {
-          paste("First cash refusal: ledgr_run_explain(bt,", argument)
-        } else {
-          c(
-            "First cash refusal: ledgr_run_explain(bt,",
-            paste0("  ", argument)
-          )
-        },
-        sprintf('  "%s")', time),
-        "See ledgr_results(bt, \"diagnostics\").",
-        "",
-        if (width == 48L) {
-          c(
-            "Economic events: NOT SUPPLIED - returns may omit",
-            "  distributions"
-          )
-        } else {
-          "Economic events: NOT SUPPLIED - returns may omit distributions"
-        },
-        "Price basis: split_adjusted (declared)",
-        switch(as.character(width),
-          "48" = c(
-            "Valuation: STOPPED - 1 holding without a",
-            "  permissible mark at 2020-01-03T16:00:00Z (AAA)",
-            "Point in time: fixed basket; valuation",
-            "  stale-mark horizon 0 sessions (declared)",
-            "History policy: price carry 5 sessions",
-            "  (default); output carry off (default); segment",
-            "  limit 4 per fact, at least 16 (default)"
-          ),
-          "80" = c(
-            "Valuation: STOPPED - 1 holding without a permissible mark at",
-            "  2020-01-03T16:00:00Z (AAA)",
-            "Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)",
-            "History policy: price carry 5 sessions (default); output carry off (default);",
-            "  segment limit 4 per fact, at least 16 (default)"
-          ),
-          "120" = c(
-            "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)",
-            "Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)",
-            "History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16",
-            "  (default)"
-          )
-        ),
-        "",
-        "Execution Clock: declared_sessions",
-        "Sizing coverage (pooled): N/A",
-        "Final actual invested exposure: 0.20%",
-        switch(as.character(width),
-          "48" = c(
-            "Sizing intent coverage: unavailable (raw",
-            "  quantity targets)",
-            "Metric Calendar: US equity daily (default) (252",
-            "  days/year * 1 bars/day = 252 bars/year)"
-          ),
-          "80" = c(
-            "Sizing intent coverage: unavailable (raw quantity targets)",
-            "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-            "  bars/year)"
-          ),
-          "120" = c(
-            "Sizing intent coverage: unavailable (raw quantity targets)",
-            "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
-          )
-        ),
-        "",
-        "Use summary(bt) for metrics and evidence"
-      )
-      expected_summary <- c(
-        paste0(substr(run_id, 1L, 34L), "... | INCOMPLETE (valuation_horizon_exhausted)"),
-        "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs",
-        "Total Return: 0.00% (achieved prefix)",
-        "Withheld: annualized_return, volatility, sharpe_ratio",
-        "2 cash refusals (insufficient_cash)",
-        "Economic events: NOT SUPPLIED - returns may omit distributions",
-        "",
-        if (width == 120L) {
-          paste("First cash refusal: ledgr_run_explain(bt,", argument)
-        } else {
-          c(
-            "First cash refusal: ledgr_run_explain(bt,",
-            paste0("  ", argument)
-          )
-        },
-        sprintf('  "%s")', time),
-        "See ledgr_results(bt, \"diagnostics\").",
-        paste("Run ID:", run_id),
-        "",
-        "Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):",
-        "  Total Return (prefix):    0.00%",
-        "  Annualized Return:        withheld (achieved window is shorter than requested)",
-        "  Max Drawdown (prefix):    0.00%",
-        "",
-        "Risk Metrics:",
-        "  Risk-Free Rate:      0.00% annual",
-        "  Annualization:       252 periods/year (US equity daily (default))",
-        "  Volatility (annual): withheld (achieved window is shorter than requested)",
-        "  Sharpe Ratio:        withheld (achieved window is shorter than requested)",
-        "",
-        "Trade Statistics:",
-        "  Closed Trades:       0",
-        "  Win Rate:            N/A (no trades)",
-        "  Avg Trade:           N/A (no trades)",
-        "",
-        "Exposure:",
-        "  Time in Market:      100.00%",
-        "",
-        "Sizing Evidence:",
-        "  Decision clock:                    accepted decision mark",
-        "  Currency:                          USD",
-        "  Aggregation:                       exposure-weighted across priced sizing rows",
-        "  Evidenced decisions (may overlap): 0",
-        "  Decisions with unavailable intent: 2",
-        "  Decisions with no sizing instruction: 0",
-        "  Rounded-to-zero instructions:      0",
-        "  Coverage (pooled):                 N/A",
-        "  Coverage (minimum decision):       N/A",
-        "  Coverage (last decision):          N/A",
-        "  Final actual invested exposure:    0.20% (final valued pulse)",
-        "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-        "    Requested value:                 NA",
-        "    Post-guard pre-floor value:       NA",
-        "    Rounded value:                   NA",
-        "    Rounding difference:             NA",
-        "",
-        "Execution Evidence:",
-        "  Execution Clock:      declared_sessions",
-        "  Fill Timing:         availability_open_v2",
-        "  Timing Version:      2",
-        "  Quantity steps: whole units (default).",
-        "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-        "",
-        "Valuation Evidence:",
-        "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)",
-        "  Universe:                    fixed basket",
-        "  Stale-mark horizon:          0 sessions (declared)",
-        "  Exhausted marks:             refuse",
-        "  Stale instrument-sessions:   0",
-        "  Frozen instrument-sessions:  0",
-        "  Longest freeze:              0 sessions",
-        "  Max frozen value:            0",
-        "  Max frozen weight:           0.00%",
-        "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-        "  Return if frozen worthless:  not applicable",
-        "",
-        "History Policy:",
-        "  Price carry:                 5 sessions (default)",
-        "  Output carry:                off (default)",
-        "  Segment limit:               4 per fact, at least 16 (default)",
-        "",
-        "Completion Evidence:",
-        "  Status:           INCOMPLETE",
-        "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z",
-        "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-        "  Last Fully Valued: 2020-01-02T16:00:00Z",
-        "  Last Executed:    unknown",
-        "  Performance:       incomplete",
-        "  Affected IDs:      AAA",
-        "",
-        "Corporate-Action Evidence:",
-        "Price basis: split_adjusted (declared)",
-        "  Full policy record: summary(bt, what = \"actions\")"
-      )
-      expected_completion <- c(
-        "INCOMPLETE | Performance: incomplete",
-        "2 cash refusals (insufficient_cash)",
-        "",
-        if (width == 48L) {
-          c(
-            "UTC     Requested           Achieved",
-            "From    2020-01-01 16:00:00 2020-01-01 16:00:00",
-            "Through 2020-01-04 16:00:00 2020-01-02 16:00:00"
-          )
-        } else {
-          c(
-            "UTC       From                Through",
-            "Requested 2020-01-01 16:00:00 2020-01-04 16:00:00",
-            "Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00"
-          )
-        },
-        "Last Fully Valued: 2020-01-02 16:00:00",
-        "Last Executed:     unknown",
-        "",
-        "Stop Reason:       valuation_horizon_exhausted",
-        "Affected IDs:      AAA",
-        "Affected Exposure: 20",
-        "Exposure Basis:    last_accepted_close_gross",
-        if (width == 120L) {
-          paste("First cash refusal: ledgr_run_explain(bt,", argument)
-        } else {
-          c(
-            "First cash refusal: ledgr_run_explain(bt,",
-            paste0("  ", argument)
-          )
-        },
-        sprintf('  "%s")', time),
-        "See ledgr_results(bt, \"diagnostics\")."
-      )
-      expected_output <- list(expected_overview, expected_summary, expected_completion)
-      objects <- list(bt, overview, completion)
+      expected_output <- lapply(paste0("quoted-", c("overview", "summary", "completion"), "-", width),
+        ws136_display)
       for (i in seq_along(objects)) {
         object <- objects[[i]]
         shown <- capture.output(display <- withVisible(print(object)))
         expect_identical(display, list(value = object, visible = FALSE))
         expect_identical(class(display$value), class(object))
         expect_identical(shown, expected_output[[i]])
-        at <- grep("^First cash refusal:", shown)
-        route <- which(shown == 'See ledgr_results(bt, "diagnostics").')
-        call_lines <- shown[seq.int(at, route - 1L)]
-        expect_identical(paste(trimws(call_lines), collapse = " "), entry)
+        start <- which(shown == "First cash refusal:") + 1L
+        finish <- start - 1L + match(TRUE, endsWith(shown[start:length(shown)], ")"))
+        call_lines <- shown[start:finish]
+        expect_identical(paste(c("First cash refusal:", trimws(call_lines)), collapse = " "), entry)
         # An indivisible quoted instrument argument may exceed the console width.
         over_width <- call_lines[nchar(call_lines, type = "width") > width]
-        allowed <- if (nchar(argument, type = "width") > width) paste0("  ", argument) else character()
-        expect_true(all(over_width %in% allowed))
-        call <- sub("^First cash refusal: ", "", paste(call_lines, collapse = "\n"))
-        expect_identical(eval(parse(text = call)), expected)
+        expect_true(all(trimws(over_width) %in% argument))
+        expect_identical(eval(parse(text = call_lines)), expected)
       }
 
       shown <- capture.output(print(bt))
-      route <- which(shown == 'summary(bt, what = "completion")')
-      expect_identical(eval(parse(text = shown[[route]])), completion)
+      route <- sub("^Use (summary.*[)]).*$", "\\1",
+        grep('^Use summary[(]bt, what = "completion"', shown, value = TRUE))
+      expect_identical(eval(parse(text = route)), completion)
       long <- shown[nchar(shown, type = "width") > width]
       expect_true(all(trimws(long) == paste0(encodeString(id, quote = '"'), ",")))
     })
@@ -762,9 +281,10 @@ test_that("status formatting uses the equity bounds even when completion gives o
   completion <- list(completion_evidence_available = TRUE, completion_status = "INCOMPLETE",
     stop_reason = "recorded_stop", achieved_start_utc = time[3L], achieved_end_utc = time[4L],
     requested_start_utc = time[5L], requested_end_utc = time[6L])
-  line <- ledgr:::ledgr_backtest_overview_header("bounds", headline, completion, 120L)
-  expect_identical(line,
-    "bounds | INCOMPLETE (recorded_stop) 2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC")
+  expect_identical(ledgr:::ledgr_result_window(completion, headline$start_ts_utc, headline$end_ts_utc, 120L),
+    c("", "Requested    2020-01-05 09:30:07 to 2020-01-06 09:30:07 UTC",
+      "Valued       2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC"))
+  expect_identical(ledgr:::ledgr_result_stop(completion, ""), list(heading = "Run stopped", sentence = "Run stopped"))
 })
 
 test_that("a clean overview shows DONE and zero cash refusals without routes", {
@@ -773,17 +293,16 @@ test_that("a clean overview shows DONE and zero cash refusals without routes", {
     withr::with_options(list(width = width), {
       shown <- capture.output(display <- withVisible(print(bt)))
       expect_identical(display, list(value = bt, visible = FALSE))
-      expect_identical(shown[[1L]], "result | DONE 2020-01-01 to 2020-01-03 UTC")
-      expect_identical(shown[[2L]], "0 cash refusals (insufficient_cash)")
+      expect_identical(shown[1:2], c("result | DONE", "2020-01-01 to 2020-01-03 UTC"))
+      expect_length(grep("cash refusals", shown, fixed = TRUE), 0L)
       expect_false(any(grepl('WARNING:|summary\\(bt, what =|ledgr_run_explain\\(|ledgr_results\\(bt,|History policy:', shown)))
       for (object in list(summary(bt), summary(bt, what = "completion"))) {
         output <- capture.output(display <- withVisible(print(object)))
         expect_identical(display, list(value = object, visible = FALSE))
-        expect_identical(grep("cash refusals (insufficient_cash)", output, fixed = TRUE, value = TRUE),
-                         "0 cash refusals (insufficient_cash)")
-        expect_false(any(grepl("WARNING:|ledgr_(run_explain|results)\\(", output)))
+        expect_length(grep("cash refusals (insufficient_cash)", output, fixed = TRUE), 0L)
+        expect_false(any(grepl("WARNING:|ledgr_run_explain", output)))
         if (inherits(object, "ledgr_run_completion")) {
-          expect_match(grep("^Exposure Basis:", output, value = TRUE), "not applicable$")
+          expect_false(any(grepl("^  (Reason|Affected Exposure|Exposure Basis) ", output)))
         }
       }
     })
@@ -805,115 +324,15 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
   expect_lt(as.numeric(co$achieved_end_utc), as.numeric(co$requested_end_utc))
   expect_false(is.na(co$last_fully_valued_ts_utc))
   expect_true(is.na(co$last_executed_ts_utc))
-
-  expected_summary <- c(
-    paste0(substr(id, 1L, 34L), "... | INCOMPLETE (valuation_horizon_exhausted)"),
-    "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs",
-    "Total Return: 0.00% (achieved prefix)",
-    "Withheld: annualized_return, volatility, sharpe_ratio",
-    "0 cash refusals (insufficient_cash)",
-    "Economic events: NOT SUPPLIED - returns may omit distributions",
-    "",
-    paste("Run ID:", id),
-    "",
-    "Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):",
-    "  Total Return (prefix):    0.00%",
-    "  Annualized Return:        withheld (achieved window is shorter than requested)",
-    "  Max Drawdown (prefix):    0.00%",
-    "",
-    "Risk Metrics:",
-    "  Risk-Free Rate:      0.00% annual",
-    "  Annualization:       252 periods/year (US equity daily (default))",
-    "  Volatility (annual): withheld (achieved window is shorter than requested)",
-    "  Sharpe Ratio:        withheld (achieved window is shorter than requested)",
-    "",
-    "Trade Statistics:",
-    "  Closed Trades:       0",
-    "  Win Rate:            N/A (no trades)",
-    "  Avg Trade:           N/A (no trades)",
-    "",
-    "Exposure:",
-    "  Time in Market:      100.00%",
-    "",
-    "Sizing Evidence:",
-    "  Decision clock:                    accepted decision mark",
-    "  Currency:                          USD",
-    "  Aggregation:                       exposure-weighted across priced sizing rows",
-    "  Evidenced decisions (may overlap): 0",
-    "  Decisions with unavailable intent: 2",
-    "  Decisions with no sizing instruction: 0",
-    "  Rounded-to-zero instructions:      0",
-    "  Coverage (pooled):                 N/A",
-    "  Coverage (minimum decision):       N/A",
-    "  Coverage (last decision):          N/A",
-    "  Final actual invested exposure:    16.67% (final valued pulse)",
-    "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-    "    Requested value:                 NA",
-    "    Post-guard pre-floor value:       NA",
-    "    Rounded value:                   NA",
-    "    Rounding difference:             NA",
-    "",
-    "Execution Evidence:",
-    "  Execution Clock:      declared_sessions",
-    "  Fill Timing:         availability_open_v2",
-    "  Timing Version:      2",
-    "  Quantity steps: whole units (default).",
-    "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-    "",
-    "Valuation Evidence:",
-    "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)",
-    "  Universe:                    fixed basket",
-    "  Stale-mark horizon:          0 sessions (declared)",
-    "  Exhausted marks:             refuse",
-    "  Stale instrument-sessions:   0",
-    "  Frozen instrument-sessions:  0",
-    "  Longest freeze:              0 sessions",
-    "  Max frozen value:            0",
-    "  Max frozen weight:           0.00%",
-    "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-    "  Return if frozen worthless:  not applicable",
-    "",
-    "History Policy:",
-    "  Price carry:                 5 sessions (default)",
-    "  Output carry:                off (default)",
-    "  Segment limit:               4 per fact, at least 16 (default)",
-    "",
-    "Completion Evidence:",
-    "  Status:           INCOMPLETE",
-    "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z",
-    "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-    "  Last Fully Valued: 2020-01-02T16:00:00Z",
-    "  Last Executed:    unknown",
-    "  Performance:       incomplete",
-    "  Affected IDs:      AAA",
-    "",
-    "Corporate-Action Evidence:",
-    "Price basis: split_adjusted (declared)",
-    "  Full policy record: summary(bt, what = \"actions\")"
-  )
-
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
       shown <- capture.output(display <- withVisible(print(overview)))
       expect_identical(display, list(value = overview, visible = FALSE))
-      expect_identical(shown, expected_summary)
-      end <- which(startsWith(shown, "Economic events:"))
-      lead <- shown[seq_len(end)]
-      expect_lte(length(lead), 8L)
-      expect_true(all(nzchar(lead)))
-      expect_lte(max(nchar(lead)), 80L)
-      evidence <- shown[seq.int(which(shown == "Completion Evidence:"), length(shown))]
-      for (key in c("requested", "achieved")) {
-        bounds <- c(co[[paste0(key, "_start_utc")]], co[[paste0(key, "_end_utc")]])
-        expected <- paste(format(bounds, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), collapse = " to ")
-        label <- paste0(tools::toTitleCase(key), " Window:")
-        expect_identical(trimws(sub(paste0(".*", label), "", grep(label, evidence, value = TRUE, fixed = TRUE))),
-                         expected)
-      }
-
+      expect_identical(shown, ws136_display(paste0("held-summary-", width)))
       focused <- capture.output(display <- withVisible(print(co)))
       expect_identical(display, list(value = co, visible = FALSE))
-      expect_identical(focused[1:2], c("INCOMPLETE | Performance: incomplete", "0 cash refusals (insufficient_cash)"))
+      expect_identical(focused[1L], shown[1L])
+      expect_identical(co$run_id, bt$run_id)
       stamp <- function(field) format(co[[field]], "%Y-%m-%d %H:%M:%S", tz = "UTC")
       if (width == 48L) {
         for (pair in c("start", "end")) {
@@ -924,19 +343,20 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
         }
       } else {
         for (window in c("requested", "achieved")) {
-          label <- tools::toTitleCase(window)
+          label <- if (window == "achieved") "Valued" else "Requested"
           fields <- paste0(window, c("_start_utc", "_end_utc"))
           expect_identical(sub(paste0("^", label, " +"), "", grep(paste0("^", label, " "), focused, value = TRUE)),
                            paste(vapply(fields, stamp, ""), collapse = " "))
         }
       }
-      expect_match(grep("^Last Fully Valued:", focused, value = TRUE), stamp("last_fully_valued_ts_utc"), fixed = TRUE)
-      expect_match(grep("^Last Executed:", focused, value = TRUE), "unknown$")
-      expect_match(grep("^Stop Reason:", focused, value = TRUE), "valuation_horizon_exhausted$")
-      expect_match(grep("^Affected IDs:", focused, value = TRUE), "AAA$")
-      expect_match(grep("^Exposure Basis:", focused, value = TRUE), "last_accepted_close_gross$")
+      expect_match(grep("^Last Fully Valued ", focused, value = TRUE), stamp("last_fully_valued_ts_utc"), fixed = TRUE)
+      expect_match(grep("^Last Executed ", focused, value = TRUE), "unknown$")
+      expect_match(grep("^  Reason ", focused, value = TRUE), "valuation_horizon_exhausted$")
+      expect_match(grep("^  Affected IDs:", focused, value = TRUE), "AAA$")
+      basis <- grep("^  Exposure Basis", focused)
+      expect_match(paste(trimws(focused[basis:(basis + 1L)]), collapse = " "), "Last accepted close (gross)", fixed = TRUE)
       expect_lte(max(nchar(focused, type = "width")), width)
-      expect_false(any(grepl("ledgr_(run_explain|results)\\(", focused)))
+      expect_false(any(grepl("ledgr_run_explain", focused, fixed = TRUE)))
     })
   }
 
@@ -944,9 +364,9 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
   zero$affected_exposure <- 0
   unknown <- co
   unknown$affected_exposure <- NA_real_
-  for (case in list(list(zero, "0"), list(unknown, "unknown"))) {
+  for (case in list(list(zero, "$0.00"), list(unknown, "unknown"))) {
     shown <- capture.output(print(case[[1L]]))
-    expect_identical(sub("^Affected Exposure: +", "", grep("^Affected Exposure:", shown, value = TRUE)), case[[2L]])
+    expect_identical(sub("^  Affected Exposure +", "", grep("^  Affected Exposure", shown, value = TRUE)), case[[2L]])
   }
 
 })
@@ -971,10 +391,10 @@ test_that("focused completion wraps affected IDs without losing them", {
 
     for (width in c(48L, 80L, 120L)) {
       shown <- withr::with_options(list(width = width), capture.output(print(completion)))
-      at <- grep("^Affected IDs:", shown)
-      end <- grep("^Affected Exposure:", shown)
+      at <- grep("^  Affected IDs:", shown)
+      end <- grep("^  Affected Exposure", shown)
       entry <- shown[seq.int(at, end - 1L)]
-      entry[[1L]] <- sub("^Affected IDs:", "", entry[[1L]])
+      entry[[1L]] <- sub("^  Affected IDs:", "", entry[[1L]])
       recovered <- strsplit(paste0(sub("^ +", "", entry), collapse = ""), ", *")[[1L]]
       expect_identical(recovered, completion$affected_instrument_ids)
       expect_lte(max(nchar(shown, type = "width")), width)
@@ -997,28 +417,25 @@ test_that("the warning names both assumptions before the return and keeps declar
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
       printed <- capture.output(print(bt))
-      first_detail <- grep('exhausted = "freeze"', printed, fixed = TRUE)
+      first_detail <- grep("^  Frozen valuation:", printed)
       headline <- printed[seq_len(first_detail - 1L)]
       expect_identical(paste(trimws(headline), collapse = " "),
                        "WARNING: this result relies on declared valuation or terminal assumptions.")
       expect_lte(max(nchar(headline, type = "width")), width)
       expect_length(grep("^WARNING:", printed), 1L)
-      expect_lt(first_detail, grep("^Opening Cash:", printed))
-      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Opening Cash:", printed))
+      expect_lt(first_detail, grep("^Total Return ", printed))
+      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Total Return ", printed))
       shown <- capture.output(print(summary(bt)))
-      end <- which(startsWith(shown, "Economic events:"))
-      lead <- shown[seq_len(end)]
-      expect_lte(length(lead), 8L)
-      expect_true(all(nzchar(lead)))
-      expect_lte(max(nchar(lead)), 80L)
       warning <- grep("^WARNING:", shown)
+      details <- which(shown == "Assumption details:")
+      returns <- grep("^  Total Return ", shown)
       expect_length(warning, 1L)
-      expect_lt(warning, grep("^Total Return:", shown))
-      expect_match(shown[warning], "frozen marks, assumed terminal outcomes", fixed = TRUE)
-      expect_identical(shown[end + 2L], "Assumption details:")
-      metrics <- grep("^Performance Metrics:", shown)
-      pre_metrics <- shown[seq.int(end + 1L, metrics - 1L)]
-      expect_true(any(grepl('exhausted = "freeze"', pre_metrics, fixed = TRUE)))
+      expect_lt(warning, details)
+      expect_lt(details, returns)
+      expect_match(paste(trimws(shown[warning:(details - 1L)]), collapse = " "),
+        "frozen marks, assumed terminal outcomes", fixed = TRUE)
+      pre_metrics <- shown[seq.int(details + 1L, returns - 1L)]
+      expect_true(grepl('exhausted = "freeze"', paste(trimws(pre_metrics), collapse = " "), fixed = TRUE))
       expect_true(any(grepl("frozen_terminal_position", pre_metrics, fixed = TRUE)))
     })
   }
@@ -1044,159 +461,11 @@ test_that("without completion evidence both prints show the recorded status and 
   expect_identical(s$completion, completion)
   focused <- capture.output(display <- withVisible(print(completion)))
   expect_identical(display, list(value = completion, visible = FALSE))
-  expect_identical(focused, c("DONE | Performance: unavailable", "unavailable cash refusals (insufficient_cash)"))
-  expected_summary <- c(
-    "unevidenced | DONE (completion evidence unavailable)",
-    "Total Return: 2.00% (persisted equity; completion evidence unavailable)",
-    "unavailable cash refusals (insufficient_cash)",
-    "Economic events: NOT SUPPLIED - returns may omit distributions",
-    "",
-    "Performance Metrics:",
-    "  Total Return:        2.00%",
-    "  Annualized Return:   427.73%",
-    "  Max Drawdown:        0.00%",
-    "",
-    "Risk Metrics:",
-    "  Risk-Free Rate:      0.00% annual",
-    "  Annualization:       252 periods/year (US equity daily (default))",
-    "  Volatility (annual): 9.12%",
-    "  Sharpe Ratio:        18.330",
-    "",
-    "Trade Statistics:",
-    "  Closed Trades:       0",
-    "  Win Rate:            N/A (no trades)",
-    "  Avg Trade:           N/A (no trades)",
-    "",
-    "Exposure:",
-    "  Time in Market:      75.00%",
-    "",
-    "Sizing Evidence:",
-    "  Decision clock:                    accepted decision mark",
-    "  Currency:                          USD",
-    "  Aggregation:                       exposure-weighted across priced sizing rows",
-    "  Evidenced decisions (may overlap): 0",
-    "  Decisions with unavailable intent: 4",
-    "  Decisions with no sizing instruction: 0",
-    "  Rounded-to-zero instructions:      0",
-    "  Coverage (pooled):                 N/A",
-    "  Coverage (minimum decision):       N/A",
-    "  Coverage (last decision):          N/A",
-    "  Final actual invested exposure:    12.75% (final valued pulse)",
-    "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-    "    Requested value:                 NA",
-    "    Post-guard pre-floor value:       NA",
-    "    Rounded value:                   NA",
-    "    Rounding difference:             NA",
-    "",
-    "Execution Evidence:",
-    "  Execution Clock:      declared_sessions",
-    "  Fill Timing:         availability_open_v2",
-    "  Timing Version:      2",
-    "  Quantity steps: whole units (default).",
-    "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-    "",
-    "Valuation Evidence:",
-    "Valuation: CURRENT - every held mark was a current close",
-    "  Universe:                    fixed basket",
-    "  Stale-mark horizon:          5 sessions (default)",
-    "  Exhausted marks:             freeze",
-    "  Stale instrument-sessions:   0",
-    "  Frozen instrument-sessions:  0",
-    "  Longest freeze:              0 sessions",
-    "  Max frozen value:            0",
-    "  Max frozen weight:           0.00%",
-    "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-    "  Return if frozen worthless:  not applicable",
-    "",
-    "History Policy:",
-    "  Price carry:                 5 sessions (default)",
-    "  Output carry:                off (default)",
-    "  Segment limit:               4 per fact, at least 16 (default)",
-    "",
-    "Corporate-Action Evidence:",
-    "Price basis: split_adjusted (declared)",
-    "  Full policy record: summary(bt, what = \"actions\")"
-  )
-
+  expect_identical(focused, c("unevidenced | DONE", "", "Completion evidence unavailable.",
+    "Coverage of the requested period cannot be verified.", "unavailable cash refusals (insufficient_cash)"))
   for (width in c(48L, 80L, 120L)) {
-    expected_overview <- c(
-      switch(as.character(width),
-        "48" = c(
-          "unevidenced",
-          "DONE (completion evidence unavailable)",
-          "  2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"
-        ),
-        "80" = c(
-          "unevidenced",
-          "DONE (completion evidence unavailable) 2020-01-01 16:00:00 to 2020-01-04",
-          "  16:00:00 UTC"
-        ),
-        "120" = "unevidenced | DONE (completion evidence unavailable) 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"
-      ),
-      "unavailable cash refusals (insufficient_cash)",
-      "",
-      "Opening Cash: $100.00",
-      "Final Equity: $102.00",
-      "Total Return: 2.00%",
-      "Max Drawdown: 0.00%",
-      "Closed Trades: 0",
-      "",
-      if (width == 48L) {
-        c(
-          "Economic events: NOT SUPPLIED - returns may omit",
-          "  distributions"
-        )
-      } else {
-        "Economic events: NOT SUPPLIED - returns may omit distributions"
-      },
-      "Price basis: split_adjusted (declared)",
-      switch(as.character(width),
-        "48" = c(
-          "Valuation: CURRENT - every held mark was a",
-          "  current close",
-          "Point in time: fixed basket; valuation",
-          "  stale-mark horizon 5 sessions (default)",
-          "History policy: price carry 5 sessions",
-          "  (default); output carry off (default); segment",
-          "  limit 4 per fact, at least 16 (default)"
-        ),
-        "80" = c(
-          "Valuation: CURRENT - every held mark was a current close",
-          "Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)",
-          "History policy: price carry 5 sessions (default); output carry off (default);",
-          "  segment limit 4 per fact, at least 16 (default)"
-        ),
-        "120" = c(
-          "Valuation: CURRENT - every held mark was a current close",
-          "Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)",
-          "History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16",
-          "  (default)"
-        )
-      ),
-      "",
-      "Execution Clock: declared_sessions",
-      "Sizing coverage (pooled): N/A",
-      "Final actual invested exposure: 12.75%",
-      switch(as.character(width),
-        "48" = c(
-          "Sizing intent coverage: unavailable (raw",
-          "  quantity targets)",
-          "Metric Calendar: US equity daily (default) (252",
-          "  days/year * 1 bars/day = 252 bars/year)"
-        ),
-        "80" = c(
-          "Sizing intent coverage: unavailable (raw quantity targets)",
-          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-          "  bars/year)"
-        ),
-        "120" = c(
-          "Sizing intent coverage: unavailable (raw quantity targets)",
-          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
-        )
-      ),
-      "",
-      "Use summary(bt) for metrics and evidence"
-    )
+    expected_overview <- ws136_display(paste0("missing-overview-", width))
+    expected_summary <- ws136_display(paste0("missing-summary-", width))
     withr::with_options(list(width = width), {
       printed <- capture.output(display <- withVisible(print(bt)))
       expect_identical(display, list(value = bt, visible = FALSE))
@@ -1228,331 +497,6 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
     expected <- length(expected_ids)
     # The first refusal is decided on the first session.
     first_time <- as.POSIXct(if (expected > 0L) "2020-01-01 16:00:00" else NA_character_, tz = "UTC")
-    count_line <- sprintf("%d cash refusals (insufficient_cash)", expected)
-    if (expected > 0L) {
-      first_refusal <- sprintf('First cash refusal: ledgr_run_explain(bt, "%s", "%s")',
-        expected_ids[[1L]], format(first_time, "%Y-%m-%d %H:%M:%S", tz = "UTC"))
-      diagnostics <- 'See ledgr_results(bt, "diagnostics").'
-    }
-    expected_overview <- c(
-      switch(id,
-        fee =,
-        halt = paste(id, "| DONE 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"),
-        hold =,
-        repeated =,
-        mixed = paste(id, "| DONE 2020-01-01 16:00:00 to 2020-01-03 16:00:00 UTC"),
-        stop = c(
-          id,
-          "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02",
-          "  16:00:00 UTC",
-          "summary(bt, what = \"completion\")"
-        )
-      ),
-      count_line,
-      "",
-      "Opening Cash: $50.00",
-      if (id == "stop") {
-        c(
-          "Final Equity: $70.00",
-          "Total Return (achieved prefix): 0.00%",
-          "Max Drawdown (achieved prefix): 0.00%"
-        )
-      } else {
-        c(
-          "Final Equity: $50.00",
-          "Total Return: 0.00%",
-          "Max Drawdown: 0.00%"
-        )
-      },
-      "Closed Trades: 0",
-      if (!(id %in% c("hold", "halt"))) c(
-        first_refusal,
-        diagnostics
-      ),
-      "",
-      "Economic events: NOT SUPPLIED - returns may omit distributions",
-      "Price basis: split_adjusted (declared)",
-      if (id == "stop") {
-        c(
-          "Valuation: STOPPED - 1 holding without a permissible mark at",
-          "  2020-01-03T16:00:00Z (AAA)"
-        )
-      } else {
-        "Valuation: CURRENT - every held mark was a current close"
-      },
-      "Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)",
-      "History policy: price carry 5 sessions (default); output carry off (default);",
-      "  segment limit 4 per fact, at least 16 (default)",
-      "",
-      "Execution Clock: declared_sessions",
-      "Sizing coverage (pooled): N/A",
-      switch(id,
-        fee =,
-        hold =,
-        repeated =,
-        halt = "Final actual invested exposure: 0.00%",
-        mixed = "Final actual invested exposure: 80.00%",
-        stop = "Final actual invested exposure: 28.57%"
-      ),
-      "Sizing intent coverage: unavailable (raw quantity targets)",
-      "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-      "  bars/year)",
-      "",
-      "Use summary(bt) for metrics and evidence"
-    )
-    expected_summary <- c(
-      switch(id,
-        fee =,
-        halt = c(
-          paste(id, "| DONE"),
-          "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC, as requested",
-          "Total Return: 0.00% (requested window)"
-        ),
-        hold =,
-        repeated =,
-        mixed = c(
-          paste(id, "| DONE"),
-          "Window: 2020-01-01 16:00:00 to 2020-01-03 16:00:00 UTC, as requested",
-          "Total Return: 0.00% (requested window)"
-        ),
-        stop = c(
-          paste(id, "| INCOMPLETE (valuation_horizon_exhausted)"),
-          "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs",
-          "Total Return: 0.00% (achieved prefix)",
-          "Withheld: annualized_return, volatility, sharpe_ratio"
-        )
-      ),
-      count_line,
-      "Economic events: NOT SUPPLIED - returns may omit distributions",
-      if (!(id %in% c("hold", "halt"))) c(
-        "",
-        first_refusal,
-        diagnostics
-      ),
-      "",
-      if (id == "stop") {
-        c(
-          "Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):",
-          "  Total Return (prefix):    0.00%",
-          "  Annualized Return:        withheld (achieved window is shorter than requested)",
-          "  Max Drawdown (prefix):    0.00%"
-        )
-      } else {
-        c(
-          "Performance Metrics:",
-          "  Total Return:        0.00%",
-          "  Annualized Return:   0.00%",
-          "  Max Drawdown:        0.00%"
-        )
-      },
-      "",
-      "Risk Metrics:",
-      "  Risk-Free Rate:      0.00% annual",
-      "  Annualization:       252 periods/year (US equity daily (default))",
-      switch(id,
-        fee =,
-        halt = c(
-          "  Volatility (annual): NA%",
-          "  Sharpe Ratio:        N/A"
-        ),
-        hold =,
-        repeated =,
-        mixed = c(
-          "  Volatility (annual): 0.00%",
-          "  Sharpe Ratio:        N/A"
-        ),
-        stop = c(
-          "  Volatility (annual): withheld (achieved window is shorter than requested)",
-          "  Sharpe Ratio:        withheld (achieved window is shorter than requested)"
-        )
-      ),
-      "",
-      "Trade Statistics:",
-      "  Closed Trades:       0",
-      "  Win Rate:            N/A (no trades)",
-      "  Avg Trade:           N/A (no trades)",
-      "",
-      "Exposure:",
-      switch(id,
-        fee =,
-        hold =,
-        repeated =,
-        halt = "  Time in Market:      0.00%",
-        mixed = "  Time in Market:      66.67%",
-        stop = "  Time in Market:      100.00%"
-      ),
-      "",
-      "Sizing Evidence:",
-      "  Decision clock:                    accepted decision mark",
-      "  Currency:                          USD",
-      "  Aggregation:                       exposure-weighted across priced sizing rows",
-      "  Evidenced decisions (may overlap): 0",
-      if (id %in% c("fee", "stop", "halt")) {
-        "  Decisions with unavailable intent: 2"
-      } else {
-        "  Decisions with unavailable intent: 3"
-      },
-      "  Decisions with no sizing instruction: 0",
-      "  Rounded-to-zero instructions:      0",
-      "  Coverage (pooled):                 N/A",
-      "  Coverage (minimum decision):       N/A",
-      "  Coverage (last decision):          N/A",
-      switch(id,
-        fee =,
-        hold =,
-        repeated =,
-        halt = "  Final actual invested exposure:    0.00% (final valued pulse)",
-        mixed = "  Final actual invested exposure:    80.00% (final valued pulse)",
-        stop = "  Final actual invested exposure:    28.57% (final valued pulse)"
-      ),
-      "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):",
-      "    Requested value:                 NA",
-      "    Post-guard pre-floor value:       NA",
-      "    Rounded value:                   NA",
-      "    Rounding difference:             NA",
-      "",
-      "Execution Evidence:",
-      "  Execution Clock:      declared_sessions",
-      "  Fill Timing:         availability_open_v2",
-      "  Timing Version:      2",
-      "  Quantity steps: whole units (default).",
-      "  Steps govern the sizing verbs; raw and risk targets stay literal.",
-      "",
-      "Valuation Evidence:",
-      if (id == "stop") {
-        "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)"
-      } else {
-        "Valuation: CURRENT - every held mark was a current close"
-      },
-      "  Universe:                    fixed basket",
-      "  Stale-mark horizon:          0 sessions (declared)",
-      "  Exhausted marks:             refuse",
-      "  Stale instrument-sessions:   0",
-      "  Frozen instrument-sessions:  0",
-      "  Longest freeze:              0 sessions",
-      "  Max frozen value:            0",
-      "  Max frozen weight:           0.00%",
-      "  Frozen at end:               0 holdings, 0 (0.00% of equity)",
-      "  Return if frozen worthless:  not applicable",
-      "",
-      "History Policy:",
-      "  Price carry:                 5 sessions (default)",
-      "  Output carry:                off (default)",
-      "  Segment limit:               4 per fact, at least 16 (default)",
-      "",
-      "Completion Evidence:",
-      switch(id,
-        fee =,
-        halt = c(
-          "  Status:           DONE",
-          "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-          "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-          "  Last Fully Valued: 2020-01-02T16:00:00Z",
-          "  Last Executed:    unknown",
-          "  Performance:       complete",
-          "  Affected IDs:      none recorded"
-        ),
-        hold =,
-        repeated = c(
-          "  Status:           DONE",
-          "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z",
-          "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z",
-          "  Last Fully Valued: 2020-01-03T16:00:00Z",
-          "  Last Executed:    unknown",
-          "  Performance:       complete",
-          "  Affected IDs:      none recorded"
-        ),
-        mixed = c(
-          "  Status:           DONE",
-          "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z",
-          "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z",
-          "  Last Fully Valued: 2020-01-03T16:00:00Z",
-          "  Last Executed:    2020-01-02T09:30:00Z",
-          "  Performance:       complete",
-          "  Affected IDs:      none recorded"
-        ),
-        stop = c(
-          "  Status:           INCOMPLETE",
-          "  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z",
-          "  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z",
-          "  Last Fully Valued: 2020-01-02T16:00:00Z",
-          "  Last Executed:    unknown",
-          "  Performance:       incomplete",
-          "  Affected IDs:      AAA"
-        )
-      ),
-      "",
-      "Corporate-Action Evidence:",
-      "Price basis: split_adjusted (declared)",
-      "  Full policy record: summary(bt, what = \"actions\")"
-    )
-    expected_completion <- c(
-      if (id == "stop") {
-        "INCOMPLETE | Performance: incomplete"
-      } else {
-        "DONE | Performance: complete"
-      },
-      count_line,
-      "",
-      "UTC       From                Through",
-      switch(id,
-        fee =,
-        halt = c(
-          "Requested 2020-01-01 16:00:00 2020-01-02 16:00:00",
-          "Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00",
-          "Last Fully Valued: 2020-01-02 16:00:00",
-          "Last Executed:     unknown"
-        ),
-        hold =,
-        repeated = c(
-          "Requested 2020-01-01 16:00:00 2020-01-03 16:00:00",
-          "Achieved  2020-01-01 16:00:00 2020-01-03 16:00:00",
-          "Last Fully Valued: 2020-01-03 16:00:00",
-          "Last Executed:     unknown"
-        ),
-        mixed = c(
-          "Requested 2020-01-01 16:00:00 2020-01-03 16:00:00",
-          "Achieved  2020-01-01 16:00:00 2020-01-03 16:00:00",
-          "Last Fully Valued: 2020-01-03 16:00:00",
-          "Last Executed:     2020-01-02 09:30:00"
-        ),
-        stop = c(
-          "Requested 2020-01-01 16:00:00 2020-01-04 16:00:00",
-          "Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00",
-          "Last Fully Valued: 2020-01-02 16:00:00",
-          "Last Executed:     unknown"
-        )
-      ),
-      "",
-      switch(id,
-        fee =,
-        repeated =,
-        mixed = c(
-          "Stop Reason:       none",
-          "Affected IDs:      none recorded",
-          "Affected Exposure: not applicable",
-          "Exposure Basis:    not applicable",
-          first_refusal,
-          diagnostics
-        ),
-        hold =,
-        halt = c(
-          "Stop Reason:       none",
-          "Affected IDs:      none recorded",
-          "Affected Exposure: not applicable",
-          "Exposure Basis:    not applicable"
-        ),
-        stop = c(
-          "Stop Reason:       valuation_horizon_exhausted",
-          "Affected IDs:      AAA",
-          "Affected Exposure: 20",
-          "Exposure Basis:    last_accepted_close_gross",
-          first_refusal,
-          diagnostics
-        )
-      )
-    )
-
     for (reopen in c(FALSE, TRUE)) {
       if (reopen) {
         close(bt)
@@ -1576,15 +520,16 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
       expect_identical(co$first_insufficient_cash_decision_ts_utc, first_time)
       s <- summary(bt)
       expect_identical(s$completion, co)
-      check_display <- function(display, object, expected_output) {
+      check_display <- function(display, object, view) {
         lines <- capture.output(result <- withVisible(display))
         expect_false(result$visible)
         expect_identical(result$value, object)
-        expect_identical(lines, expected_output)
+        expect_identical(lines, ws136_display(paste(id, view, sep = "-")))
         if (expected > 0L) {
           # The printed call is executable and explains the first refusal.
-          call_lines <- grep("^First cash refusal: ", lines, value = TRUE)
-          call_lines[[1L]] <- sub("^First cash refusal: ", "", call_lines[[1L]])
+          start <- which(lines == "First cash refusal:") + 1L
+          finish <- start - 1L + match(TRUE, endsWith(lines[start:length(lines)], ")"))
+          call_lines <- lines[start:finish]
           why <- eval(parse(text = call_lines), list(bt = bt))
           expect_identical(why$instrument_id, expected_ids[[1L]])
           expect_identical(why$ts_utc, first_time)
@@ -1592,9 +537,9 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
           expect_identical(why$execution_reason, "insufficient_cash")
         }
       }
-      check_display(print(bt), bt, expected_overview)
-      check_display(print(s), s, expected_summary)
-      check_display(print(co), co, expected_completion)
+      check_display(print(bt), bt, "overview")
+      check_display(print(s), s, "summary")
+      check_display(print(co), co, "completion")
     }
     info <- ledgr::ledgr_run_info(snapshot, id)
     expect_false("insufficient_cash_count" %in% names(info))

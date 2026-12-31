@@ -1695,18 +1695,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   corporate-action facts apply to every run, so `equity_corporate_actions`
   is among them, with reason `knowledge_assume_effective`, whenever its
   family holds a knowledge time filled known-when-effective (Cut 17
-  LDG-3085). `print()` of a result shows one `Point in time:` entry, which may
-  continue on indented lines at the console width, and `summary()` lists the
-  same fields with the valuation evidence. A run whose applied facts are all
-  evidenced shows no assumption label (Cut 12 LDG-3010).
-- The valuation horizon is disclosed under its name: `print()` reads
-  `valuation stale-mark horizon N sessions`, `summary()` reads
-  `Stale-mark horizon`, and the plan and the experiment print a `Valuation:`
-  line, each value marked `default` or `declared`. The experiment's history
-  policy appears on the same surfaces as the price basis: a `History policy:`
-  line in `print()` of a declared-session result, a `History Policy`
-  section in `summary()`, a `History:` line in `print()` of the experiment
-  and of `ledgr_experiment_plan()`, whose `assumptions` table adds
+  LDG-3085). The overview identifies the families of assumption-backed
+  facts when present. The focused valuation summary prints the universe,
+  assumption-backed families and reasons, stale-mark horizon and history
+  policy. A run whose applied facts are all evidenced shows no assumption
+  label (Cut 12 LDG-3010).
+- The focused valuation summary prints `Stale-mark horizon` and marks it
+  `default` or `declared`. The plan and experiment retain their `Valuation:`
+  line and `History:` line. The plan's `assumptions` table adds
   `history.price_carry`, `history.output_carry` and `history.segment_limit`.
   Each field is marked `default` when it equals the `ledgr_history_policy()`
   constructor default (omission and an explicit default share identity) and
@@ -3852,7 +3848,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `metrics`, the `ledgr_compute_metrics()` value for the same arguments
   with its attributes; `withheld` and `withheld_reason`, those attributes
   as fields (`character(0)` and `NA_character_` when nothing is withheld);
-  `completion`, `valuation`, `actions` and `sizing`; and the `schedule`,
+  `capital` (opening cash, initial equity and final equity); `completion`,
+  `valuation`, `actions` and `sizing`; and the `schedule`,
   `warmup`, `execution_timing`, `quantity_step` and `off_session_bars`
   values its print renders. The overview reads inside one held
   connection. Its print performs no I/O and returns its input invisibly.
@@ -3870,25 +3867,29 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   focused read refuse with `ledgr_invalid_args`. Every refusal fires
   before a connection opens; the forwarded defaults pass. A named or
   otherwise attributed selector reads as its bare string.
-- The summary print leads with at most eight lines of at most 80
-  characters, none blank: the run, its status with any stop reason, the
-  achieved against the requested window, a one-line warning naming the
-  assumptions when the result rests on frozen marks or assumed terminal
-  outcomes, the total return with its basis, withheld metrics, the cash
-  refusal count and the economic-event fidelity. A lead line that would pass
-  80 characters is shortened; its detail stays in its section. The point
-  hint and the warning's details, which name each declaring argument,
-  follow the lead, ahead of the metric sections; the existing sections
-  follow. `print(bt)` states the status of every run, `DONE` included; for
-  any other status the next line names `summary(bt, what = "completion")`.
-  It shows the economic-event, valuation and point-in-time headlines above the
-  sizing, schedule and calendar lines. In both prints the stop reason
-  appears once, in the status line; the STOPPED valuation headline keeps
-  its stop pulse and holdings. Without completion evidence the status line
-  shows the completion value's status and says the evidence is
-  unavailable. A run ID longer than the lead line is clipped there and
-  printed in full after the lead. A lead may reorder contracted lines,
-  shorten them and add to them, never omit or repeat one.
+- The overview and summary lead with the run ID and recorded status, then
+  the valued period or the requested and valued windows when they differ.
+  When no portfolio valuation was possible, they say so. Any required
+  assumption warning and its declaring arguments precede the returns.
+  Without completion evidence they report the recorded status and explain
+  that coverage cannot be verified. Metric admissibility is unchanged.
+  The stop reason appears once, in the stop block, or in the Reason row of
+  focused completion. The stop block identifies the recorded stop time
+  and affected holdings when available.
+  The overview groups initial and final equity, total and annualized
+  return, maximum drawdown, Sharpe ratio and closed trades. Initial equity
+  is portfolio equity at the first recorded valuation, the denominator of
+  total return. It can differ from wealth immediately before execution
+  begins. Opening cash is shown separately when it differs from initial
+  equity. The overview uses the default metric context and admissibility
+  and raises the same inconsistent-calendar warning as the summary.
+  It retains economic-event and price-basis disclosures, held and sealed
+  corporate-action refusal counts when facts were refused, and material
+  valuation and point-in-time limitations. A run that did not finish names
+  `summary(bt, what = "completion")`.
+  The summary groups Performance, Risk, Trading and Exposure, followed by
+  execution clock, quantity-step policy, annualization, warnings and routes
+  to further evidence.
 
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
@@ -4021,7 +4022,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   the halt independently prevents the fill. Return a scalar integer,
   `0L` for no matches and `NA_integer_` without completion evidence.
   Corrupt required diagnostics retain their existing refusal. The overview
-  carries the same value in `summary(bt)$completion`. Without completion
+  carries the same value in `summary(bt)$completion`. The focused value
+  includes `run_id`. Without completion
   evidence the value's `completion_status` is the run's persisted status,
   taken from the run row the read already loads; its evidence fields stay
   typed missing.
@@ -4031,9 +4033,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   count, with no further query; they are `NA_character_` and a missing UTC
   time when the count is `0L` or unavailable.
   `print(bt)`, `summary(bt)` and printed completion disclose the count
-  once when available, including zero, and direct positive cases to the
+  once when positive and direct those cases to the
   diagnostics and to an executable `ledgr_run_explain()` call keyed by the
-  first counted row. Keep unavailable evidence explicit. Cash refusals leave
+  first counted row. Zero is silent. Keep unavailable evidence explicit. Cash refusals leave
   window completion, stop evidence and affected IDs unchanged. Run info,
   metrics and inventory do not acquire the count.
 - `ledgr_run_info()` and `summary()` project existing terminal completion
@@ -4139,13 +4141,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   return converges once every freeze resolves, provided the carried marks
   changed no decision in between; path statistics may remain distorted
   because the price move books on the resumption date.
-- `print()` and `summary()` of a declared-session run show one valuation
-  headline (`CURRENT`, `STALE` or `FROZEN`). A run that stopped `INCOMPLETE`
-  because a holding had no permissible mark (`valuation_horizon_exhausted`,
-  or `terminal_mark_unavailable` for a known-inactive holding whose terminal
-  choice needs a mark) shows `STOPPED` instead, with the stop pulse and the
-  unvalued holdings; the reason appears once, in the print's status line
-  (the focused valuation print, which has none, keeps it in the headline).
+- The overview and summary disclose stale and frozen marks when present.
+  A valuation stop identifies the unvalued holdings and stop pulse in
+  the stop block. The focused valuation print retains the detailed mark
+  state and names the reason in its stop headline.
   `summary(bt, what = "valuation")` records them in
   `valuation_stop_reason`, `valuation_stop_ts_utc` and
   `valuation_stop_instruments`. Whenever the run entered frozen

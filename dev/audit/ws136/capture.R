@@ -9,6 +9,15 @@ capture_cases <- function(out) {
   widths <- c(48L, 80L, 120L)
   files <- file.path(out, paste0(widths, "-columns.txt"))
   for (file in files) writeLines(character(), file)
+  replay <- new.env()
+  definitions <- parse(file.path("dev", "audit", "cut58", "ws119", "gallery_replay.R"))
+  for (definition in definitions) {
+    if (is.call(definition) && identical(definition[[1L]], as.name("<-")) &&
+        as.character(definition[[2L]]) %in% c("ws119_run_screen", "ws119_first_screen")) {
+      eval(definition, replay)
+    }
+  }
+  gates <- controls <- list()
   show <- function(case, bt, focused_only = FALSE) {
     if (!focused_only) overview <- summary(bt)
     completion <- summary(bt, what = "completion")
@@ -20,6 +29,36 @@ capture_cases <- function(out) {
         'print(summary(bt, what = "completion"))', capture.output(print(completion)), ""
       ))
       cat(lines, file = files[[i]], append = TRUE, sep = "\n")
+      if (widths[[i]] == 80L && !focused_only) {
+        views <- list(overview = capture.output(print(bt)), summary = capture.output(print(overview)))
+        for (view in names(views)) {
+          summary_view <- view == "summary"
+          assumptions <- ledgr:::ledgr_result_assumption_report(overview$valuation, overview$actions)
+          expected <- list(run_id = bt$run_id, status = completion$completion_status,
+            summary_view = summary_view, refusals = if (is.na(completion$insufficient_cash_count)) 0L else
+              completion$insufficient_cash_count,
+            outcome = paste("Total Return:", if (is.finite(overview$metrics$total_return)) {
+              sprintf("%.2f%%", overview$metrics$total_return * 100)
+            } else "unavailable"),
+            warnings = c(if (length(assumptions$kinds)) {
+              if (summary_view) ledgr:::ledgr_result_assumption_headline(assumptions$kinds) else
+                "WARNING: this result relies on declared valuation or terminal assumptions."
+            }, if (length(overview$withheld)) "Withheld: annualized metrics"))
+          if (!is.na(completion$stop_reason)) {
+            expected$status <- sprintf("%s (%s)", expected$status, completion$stop_reason)
+          }
+          layout <- views[[view]]
+          gate <- replay$ws119_first_screen(layout, expected, role = "candidate")
+          gates[[length(gates) + 1L]] <<- cbind(role = "candidate", case = case, view = view, gate)
+          if (identical(case, "Held-only stopped prefix, no execution") && summary_view) {
+            planted <- append(layout[-gate$outcome_line], layout[gate$outcome_line],
+              after = match("", layout))
+            moved <- replay$ws119_first_screen(planted, expected, role = "candidate")
+            controls[[length(controls) + 1L]] <<- data.frame(role = "candidate", case = case,
+              control = "move return before its performance block", clean = gate$gate, planted = moved$gate)
+          }
+        }
+      }
     }
   }
   open <- function(snapshot, id, strategy = function(ctx, params) ctx$hold(),
@@ -64,11 +103,15 @@ capture_cases <- function(out) {
     availability_snapshot(list(AAA = c(10, 10, NA, 10), CLOCK = rep(1, 4))),
     "held-stopped", opening = held, valuation_policy = refuse
   ))
-  show("Stopped on the first pulse, empty achieved prefix", open(
+  show("Stopped on the first pulse, no portfolio valuation", open(
     availability_snapshot(list(AAA = c(NA, NA, 10, 10), CLOCK = rep(1, 4)),
       venue_id = "V", knowledge_time = NULL),
     "no-valued-pulse", opening = held, valuation_policy = refuse
   ))
+  show("Stale and frozen marks, assumed session knowledge", open(
+    availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
+      sessions = availability_sessions(knowledge = "assume_effective")),
+    "stale-frozen", opening = held, valuation_policy = ledgr_valuation_stale(1, exhausted = "freeze")))
   show("Frozen marks and assumed terminal outcome", open(availability_snapshot(
     list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)), families = list(availability_terminal("AAA", day = 4L))),
     "assumptions", opening = held, valuation_policy = ledgr_valuation_stale(0, exhausted = "freeze")
@@ -103,6 +146,8 @@ capture_cases <- function(out) {
   show_affected("Stopped prefix with one 64-character affected ID", strrep("L", 64L), "long-affected")
   show_affected("Stopped prefix with 97 affected IDs",
                 c(sprintf("HELD-%03d", seq_len(96L)), strrep("M", 60L)), "many-affected")
+  utils::write.csv(do.call(rbind, gates), file.path(out, "gallery-first-screen.csv"), row.names = FALSE)
+  utils::write.csv(do.call(rbind, controls), file.path(out, "gallery-controls.csv"), row.names = FALSE)
 }
 
 capture_cases(file.path("dev", "audit", "ws136", "output"))

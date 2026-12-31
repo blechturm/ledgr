@@ -500,64 +500,54 @@ test_that("the print headline states an intraday period in full UTC instants and
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
   for (width in c(48L, 80L, 120L)) {
-    expected <- c(
-      if (width == 48L) {
-        c(
-          "intraday",
-          "DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00",
-          "  UTC"
-        )
-      } else {
-        "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC"
-      },
-      "0 cash refusals (insufficient_cash)",
+    expected <- if (width == 48L) c(
+      "intraday | DONE",
+      "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC",
       "",
-      "Opening Cash: $100.00",
-      "Final Equity: $102.00",
-      "Total Return: 2.00%",
-      "Max Drawdown: 0.00%",
-      "Closed Trades: 1",
+      "Initial Equity         $100.00",
+      "Final Equity           $102.00",
       "",
-      if (width == 48L) {
-        c(
-          "Economic events: NOT SUPPLIED - returns may omit",
-          "  distributions",
-          "Price basis: UNDECLARED - distribution double",
-          "  counting cannot be ruled out"
-        )
-      } else {
-        c(
-          "Economic events: NOT SUPPLIED - returns may omit distributions",
-          "Price basis: UNDECLARED - distribution double counting cannot be ruled out"
-        )
-      },
+      "Total Return              2.00%",
+      "Annualized Return       427.73%",
+      "Max Drawdown              0.00%",
+      "Sharpe Ratio             18.33",
       "",
-      "Execution Clock: bar_native",
-      "Sizing coverage (pooled): N/A",
-      "Final actual invested exposure: 0.00%",
-      switch(as.character(width),
-        "48" = c(
-          "Sizing intent coverage: unavailable (raw",
-          "  quantity targets)",
-          "Metric Calendar: US equity daily (default) (252",
-          "  days/year * 1 bars/day = 252 bars/year)"
-        ),
-        "80" = c(
-          "Sizing intent coverage: unavailable (raw quantity targets)",
-          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
-          "  bars/year)"
-        ),
-        "120" = c(
-          "Sizing intent coverage: unavailable (raw quantity targets)",
-          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
-        )
-      ),
+      "Closed Trades             1",
       "",
-      "Use summary(bt) for metrics and evidence"
+      "Economic events: NOT SUPPLIED - returns may omit",
+      "  distributions",
+      "Price basis: UNDECLARED - distribution double",
+      "  counting cannot be ruled out",
+      "",
+      "Use summary(bt) for metrics and evidence."
+    ) else c(
+      "intraday | DONE",
+      "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC",
+      "",
+      "Initial Equity         $100.00",
+      "Final Equity           $102.00",
+      "",
+      "Total Return              2.00%",
+      "Annualized Return       427.73%",
+      "Max Drawdown              0.00%",
+      "Sharpe Ratio             18.33",
+      "",
+      "Closed Trades             1",
+      "",
+      "Economic events: NOT SUPPLIED - returns may omit distributions",
+      "Price basis: UNDECLARED - distribution double counting cannot be ruled out",
+      "",
+      "Use summary(bt) for metrics and evidence."
     )
-    lines <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+    expect_warning(lines <- withr::with_options(list(width = width), utils::capture.output(print(bt))),
+      class = "ledgr_metric_context_cadence_mismatch")
     expect_identical(lines, expected)
-    expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", lines, value = TRUE)), "1")
+    expect_identical(sub("^Closed Trades +", "", grep("^Closed Trades ", lines, value = TRUE)), "1")
+    expect_warning(metrics <- ledgr::ledgr_compute_metrics(bt), class = "ledgr_metric_context_cadence_mismatch")
+    expect_identical(trimws(sub("^Annualized Return +", "", grep("^Annualized Return ", lines, value = TRUE))),
+      sprintf("%.2f%%", metrics$annualized_return * 100))
+    expect_identical(trimws(sub("^Sharpe Ratio +", "", grep("^Sharpe Ratio ", lines, value = TRUE))),
+      sprintf("%.2f", metrics$sharpe_ratio))
   }
 })
 
@@ -759,7 +749,7 @@ test_that("selected display columns preserve order and summary leaves stored evi
   expect_true(any(grepl("[Mm]etrics|[Rr]eturn", output)))
   # Semantic ordering, without fixing whitespace or whole print transcripts.
   metrics <- grep("Metrics|Total Return", output)
-  evidence <- grep("Evidence", output)
+  evidence <- grep("^Further details:", output)
   expect_true(length(metrics) > 0L && length(evidence) > 0L)
   expect_lt(max(metrics), min(evidence))
   expect_identical(ledgr::ledgr_results(bt, "equity"), before)
@@ -776,7 +766,7 @@ test_that("summary returns a visible value whose focused reads are its component
   bt <- ledgr::ledgr_run(exp, run_id = "summary-value")
   on.exit(close(bt), add = TRUE)
   context <- ledgr::ledgr_metric_context(risk_free_rate = 0.04)
-  fields <- c("run_id", "metrics", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
+  fields <- c("run_id", "metrics", "capital", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
     "schedule", "warmup", "execution_timing", "quantity_step", "off_session_bars")
   for (reopen in c(FALSE, TRUE)) {
     if (reopen) {
@@ -813,6 +803,10 @@ test_that("summary returns a visible value whose focused reads are its component
     expect_null(s$schedule)
     expect_null(s$quantity_step)
     expect_identical(s$off_session_bars, 0L)
+    show <- function(width) withr::with_options(list(width = width), list(
+      capture.output(print(bt)), capture.output(print(s)), capture.output(print(s$completion))))
+    displays <- lapply(c(48L, 80L, 120L), show)
+    if (reopen) expect_identical(displays, live_displays) else live_displays <- displays
     capture.output(printed <- withVisible(print(s)))
     expect_false(printed$visible)
     expect_identical(printed$value, s)
@@ -860,26 +854,33 @@ test_that("summary refuses an unknown selector, unused arguments and focused met
 test_that("a saved summary prints offline and unchanged after its store is renamed", {
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   s <- summary(bt)
-  before <- capture.output(print(s))
+  widths <- c(48L, 80L, 120L)
+  display_at <- function(object, width) withr::with_options(list(width = width), capture.output(print(object)))
+  before <- lapply(widths, function(width) display_at(s, width))
   saved <- tempfile(fileext = ".rds")
   saveRDS(s, saved)
   completion <- summary(bt, what = "completion")
-  completion_before <- capture.output(print(completion))
+  completion_before <- lapply(widths, function(width) display_at(completion, width))
   saved_completion <- tempfile(fileext = ".rds")
   saveRDS(completion, saved_completion)
   close(bt)
   moved <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, moved))
   expect_error(summary(bt), class = "ledgr_store_rebuild_required")
-  expect_identical(capture.output(print(s)), before)
-  expect_identical(capture.output(print(readRDS(saved))), before)
+  withr::local_options(width = 80L)
+  expect_identical(capture.output(print(s)), before[[2L]])
+  expect_identical(capture.output(print(readRDS(saved))), before[[2L]])
   calls <- 0L
   with_mocked_bindings({
     for (case in list(list(s, before), list(readRDS(saved), before),
                       list(completion, completion_before), list(readRDS(saved_completion), completion_before))) {
-      shown <- capture.output(printed <- withVisible(print(case[[1L]])))
-      expect_identical(shown, case[[2L]])
-      expect_identical(printed, list(value = case[[1L]], visible = FALSE))
+      for (i in seq_along(widths)) {
+        withr::with_options(list(width = widths[[i]]), {
+          shown <- capture.output(printed <- withVisible(print(case[[1L]])))
+          expect_identical(shown, case[[2L]][[i]])
+          expect_identical(printed, list(value = case[[1L]], visible = FALSE))
+        })
+      }
     }
     expect_identical(calls, 0L)
     expect_error(summary(bt), class = "forbidden_read")

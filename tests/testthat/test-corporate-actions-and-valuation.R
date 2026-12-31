@@ -90,6 +90,8 @@ test_that("held refused facts count as unsupported while unheld facts only count
     expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
     if (strict) {
       expect_identical(summary(bt, what = "completion")$stop_reason, "corporate_action_quantity_refused")
+      expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+        "The policy refused a corporate action on A (corporate_action_quantity_refused).", fixed = TRUE)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
       expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
       d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -182,7 +184,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
   text <- capture.output(print(bt))
   warning <- grep("[Ww]arning|[Aa]ssumption", text)
   expect_true(length(warning) > 0L)
-  expect_true(any(grepl("FROZEN", text, fixed = TRUE)))
+  expect_length(grep("^Valuation: FROZEN", text), 1L)
+  expect_length(grep("^Valuation: STALE", text), 1L)
 })
 
 test_that("valuation refusal discloses stopped time and holdings without an assumption warning", {
@@ -198,9 +201,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
   expect_identical(report$valuation_stop_reason, "valuation_horizon_exhausted")
   expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
   expect_identical(report$valuation_stop_instruments, "A")
-  expect_true(any(grepl("STOPPED", capture.output(print(bt)), fixed = TRUE)))
+  expect_output(print(bt), "Valuation stopped on 2020-01-03 16:00:00.", fixed = TRUE)
   for (printer in list(print, summary)) {
-    expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", capture.output(printer(bt)))))
+    output <- capture.output(printer(bt))
+    expect_false(any(grepl("Valuation: (CURRENT|FROZEN)", output)))
+    expect_length(grep("Valuation: STALE", output, fixed = TRUE), 1L)
   }
   expect_length(ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions")), 0L)
 })
@@ -261,6 +266,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
     completion <- summary(bt, what = "completion")
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason, "corporate_action_cash_refused")
+    expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+      "The policy refused a corporate-action cash settlement for", fixed = TRUE)
     expect_identical(completion$affected_instrument_ids, "A")
     expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
@@ -317,7 +324,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn 
     for (printer in list(print, summary)) {
       output <- capture.output(printer(bt))
       if (missing) {
-        expect_equal(sum(grepl("Valuation: STOPPED", output, fixed = TRUE)), 1)
+        expect_length(grep("^Valuation stopped on 2020-01-02 16:00:00[.]$", output), 1L)
+        expect_match(paste(trimws(output), collapse = " "),
+          "The terminal outcome of A needs a permissible price (terminal_mark_unavailable).", fixed = TRUE)
         expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
       } else {
         warning <- grep("[Ww]arning|[Aa]ssumption", output)
@@ -348,7 +357,7 @@ test_that("clean and settlement-only results do not warn and bar-native output o
     expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
     for (printer in list(print, summary)) {
       output <- capture.output(printer(bt))
-      expect_false(any(grepl("WARNING|Warning|Assumption", output)))
+      expect_false(any(grepl("^WARNING:|Assumption details:", output)))
       if (kind == "bar_native") expect_false(any(grepl("[Vv]aluation", output)))
     }
     if (kind == "settlement") {

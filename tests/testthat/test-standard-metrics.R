@@ -83,7 +83,7 @@ test_that("annualized return needs two equity rows, a valid cadence and a nonzer
   expect_equal(ledgr:::compute_annualized_return(data.frame(equity = c(100, 90, 121)), 1), 0.1, tolerance = 1e-15)
 })
 
-test_that("the default calendar marker shows on plan, experiment, run and summary output through reopen", {
+test_that("the default calendar marker shows on plan, experiment and summary output through reopen", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   marked <- function(lines, label) grep(label, lines, value = TRUE, fixed = TRUE)
@@ -95,9 +95,9 @@ test_that("the default calendar marker shows on plan, experiment, run and summar
     reopened <- ledgr::ledgr_run_open(snapshot, run_id)
     outputs <- list(experiment = utils::capture.output(print(exp)),
       plan = utils::capture.output(print(ledgr::ledgr_experiment_plan(exp))),
-      run = utils::capture.output(print(reopened)), summary = utils::capture.output(summary(reopened)))
+      summary = utils::capture.output(summary(reopened)))
     close(reopened)
-    lines <- c(experiment = "Metrics:", plan = "Metrics:", run = "Metric Calendar:", summary = "Annualization:")
+    lines <- c(experiment = "Metrics:", plan = "Metrics:", summary = "Annualization:")
     for (surface in names(outputs)) {
       line <- marked(outputs[[surface]], lines[[surface]])
       expect_length(line, 1L)

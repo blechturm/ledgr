@@ -44,7 +44,8 @@ name only; a misspelt or abbreviated name is refused as unused.}
 \value{
 With \code{what = "overview"}, a \code{ledgr_backtest_summary} list with
 \code{run_id}; \code{metrics}, the value \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} returns for the
-same arguments, with its attributes; \code{withheld} and \code{withheld_reason},
+same arguments, with its attributes; \code{capital} (opening cash, initial
+equity and final equity); \code{withheld} and \code{withheld_reason},
 the two metric attributes repeated as fields (\code{character(0)} and
 \code{NA_character_} when nothing is withheld), so subsetting or flattening the
 metrics loses nothing; \code{completion}, \code{valuation}, \code{actions} and \code{sizing},
@@ -88,17 +89,12 @@ refusals, so it can succeed where the overview refuses. The overview reads
 every component inside one held connection. \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} keeps
 its own local evidence boundary.
 
-The print leads with at most eight lines of at most 80 characters: the run,
-its status with any stop reason, the achieved against the requested window,
-a one-line warning when the result rests on frozen marks or assumed
-terminal outcomes, the total return with its basis, withheld metrics, the
-cash refusal count and the economic-event fidelity. An executable
-\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal and the warning's details
-follow the lead, then the detailed sections. The stop reason appears once,
-in the status line. Without completion evidence the status line shows the
-completion value's status (the run's persisted status) and says the
-evidence is unavailable. A run ID longer than the lead line is clipped there
-and printed in full after the lead. The standard summary displays:
+The print groups performance, risk, trading and exposure. It shows the
+execution clock, quantity-step policy, annualization and material warnings.
+Initial equity is portfolio equity at the first recorded valuation and the
+denominator of total return. It can differ from wealth immediately before
+execution begins. Opening cash is shown separately when it differs.
+The standard summary displays:
 \itemize{
 \item total return: last public equity row divided by the first public equity
 row minus 1;
@@ -124,24 +120,12 @@ become usable because an instrument has fewer bars than the feature contract
 requires, the summary prints a compact Warmup Diagnostics section naming the
 feature ID, instrument ID, required bars, and available bars.
 The cash refusal count comes from \code{summary(bt, what = "completion")}.
-Runs also print their recorded completion evidence:
-requested and achieved windows, stop reason, last fully valued and executed
-times, complete or incomplete performance, and affected identifiers.
-When that evidence says performance is incomplete, the achieved-window block
-keeps prefix total return and maximum drawdown visible, but withholds
-annualized return, annualized volatility, and Sharpe ratio with an explicit
-explanation.
-The summary also prints the corporate-action fidelity, selected versioned
-policy identities, exercised-choice and refusal counts, and explicit zeros
-for settlement fields that were not exercised, and lists each terminal
-outcome with its assumption: evidence, declared by an exact label, or
-default (for example \verb{default: assumed worthless}).
-Availability-aware runs also print the valuation evidence from
-\code{summary(bt, what = "valuation")}. When any holding froze or any terminal outcome
-rested on an assumption, one warning precedes the metrics, names the
-argument that produced it and whether it is the default, and gives the
-frozen-at-end value with \code{total_return_if_frozen_worthless}. That bound
-never changes the metrics shown.
+The print reports the requested and valued coverage and any recorded stop.
+For explicitly incomplete performance it keeps return and drawdown through
+the last valuation and withholds annualized return, volatility and Sharpe.
+It names the focused completion, valuation (when applicable), actions,
+sizing and diagnostics routes. A warning with declaring arguments and
+any frozen-at-end return bound precedes the metrics.
 }
 \section{Articles}{
 

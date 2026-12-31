@@ -13,7 +13,6 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 stopped <- function() {
   db <- file.path(dirname(out), "comparison.duckdb")
   if (!file.exists(db)) {
-    stopifnot(args[[2L]] == "base")
     source("tests/testthat/helper-data.R", local = TRUE)
     snapshot <- availability_snapshot(list(AAA = c(10, 10, NA, 10), CLOCK = rep(1, 4)), db_path = db)
     on.exit(ledgr_snapshot_close(snapshot))
@@ -27,11 +26,8 @@ stopped <- function() {
     bt <- ledgr_run_open(snapshot, "held-stopped")
   }
   on.exit(close(bt), add = TRUE, after = FALSE)
-  shown <- capture.output(print(summary(bt)))
-  start <- which(shown == "Completion Evidence:")
-  stopifnot(length(start) == 1L)
-  end <- start + match("", shown[seq.int(start + 1L, length(shown))])
-  writeLines(shown[start:end], file.path(out, "summary-completion.txt"), useBytes = TRUE)
+  writeLines(capture.output(print(summary(bt, what = "completion"))),
+             file.path(out, "focused-completion.txt"), useBytes = TRUE)
   writeLines(capture.output(print(ledgr_run_info(snapshot, bt$run_id))),
              file.path(out, "run-info.txt"), useBytes = TRUE)
 }
@@ -70,6 +66,8 @@ test_dir <- file.path("tests", "testthat")
 scratch <- tempfile("ws136-cases-")
 dir.create(scratch)
 stopifnot(all(file.copy(list.files(test_dir, "^helper.*\\.R$", full.names = TRUE), scratch)))
+dir.create(file.path(scratch, "fixtures"))
+stopifnot(file.copy(file.path(test_dir, "fixtures", "ws136-displays.txt"), file.path(scratch, "fixtures")))
 presentation <- "completion-and-valuation-disclosure"
 persistence <- "persistence-completion-evidence"
 actions <- "corporate-actions-and-valuation"
@@ -104,12 +102,7 @@ record <- function(...) cat(..., "\n", sep = "", file = log, append = TRUE)
 green <- function(topic, title) {
   results <- case_results(topic, title)
   bad <- failures(results)
-  # This legacy block also pins two superseded spellings for each of two views.
-  if (identical(title, unavailable)) {
-    stopifnot(length(bad) == 4L, all(grepl("Status:|insufficient_cash", bad)))
-  } else {
-    stopifnot(length(bad) == 0L)
-  }
+  stopifnot(length(bad) == 0L)
   stopifnot(!any(vapply(results, inherits, logical(1), c("expectation_warning", "expectation_skip"))))
   record("PASS ", title, " (", length(results) - length(bad), " expectations)")
   bad
@@ -147,8 +140,6 @@ if (args[[2L]] == "base") {
   green(actions, held_counts)
   green(reads, offline)
 
-  red("completion route delayed by a line", presentation, overview, "print.ledgr_backtest",
-      "cat('summary", "cat('\\nsummary", "Expected ")
   red("cash count duplicated", presentation, overview, "ledgr_cash_refusal_line",
       c('  paste(if (is.na(count))', '"cash refusals (insufficient_cash)")'),
       c('  rep(paste(if (is.na(count))', '"cash refusals (insufficient_cash)"), 2L)'),
@@ -156,50 +147,17 @@ if (args[[2L]] == "base") {
   red("quoted instrument broken across lines", presentation, overview, "ledgr_cash_refusal_hint",
       "line <- paste(first, instrument, time)",
       "instrument <- sub('this instrument', 'this\\n  instrument', instrument, fixed = TRUE)\n  line <- paste(first, instrument, time)",
-      "No retained decision trace")
-  sizing <- paste0('  sizing_lines <- utils::capture.output(ledgr_print_sizing_summary(sizing, compact = TRUE))\n',
-                  '  cat(ledgr_wrap_text(sub(": +", ": ", sizing_lines), indent = "  ", width = width), sep = "\\n")\n')
-  red("sizing moved before economic events", presentation, overview, "print.ledgr_backtest",
-      c(sizing, "  actions <-"), c("", paste0(sizing, "  actions <-")), "diff(positions)")
-  headline <- "headline$start_ts_utc, headline$end_ts_utc"
-  red("requested bounds substituted", persistence, first_pulse, "ledgr_backtest_overview_header",
-      headline, "completion$requested_start_utc, completion$requested_end_utc", "no valued pulse")
-  red("achieved bounds substituted", presentation, "status formatting uses the equity bounds",
-      "ledgr_backtest_overview_header", headline,
-      "completion$achieved_start_utc, completion$achieved_end_utc", "2020-01-03")
-  red("diagnostics route emitted for zero", presentation, "a clean overview shows DONE",
-      "ledgr_cash_refusal_routes", "if (!isTRUE(completion$insufficient_cash_count > 0L)) return(NULL)",
-      "if (is.na(completion$insufficient_cash_count)) return(NULL)", "ledgr_")
-  red("blank line inserted in summary lead", presentation, lead, "ledgr_summary_lead_lines",
-      "paste0(id, status),", 'paste0(id, status), "",', "all(nzchar(lead))")
-  red("refusal call inserted in summary lead", presentation, overview, "print.ledgr_backtest_summary",
-      c("  cat(lead, sep", "  routes <- ledgr_cash_refusal_routes(completion, ledgr_display_width())"),
-      c("  lead <- append(lead, ledgr_cash_refusal_hint(completion, ledgr_display_width()), after = length(lead) - 1L)\n  cat(lead, sep",
-        "  routes <- tail(ledgr_cash_refusal_routes(completion, ledgr_display_width()), 1L)"),
-      "end + 2L")
-  red("complete status line clipped", presentation, lead, "ledgr_summary_lead_lines",
-      c("room <- ledgr_summary_lead_width - max(nchar(status), ledgr_text_width(status))", "paste0(id, status),"),
-      c("room <- Inf", 'paste0(strtrim(paste0(id, status), 77L), "..."),'), "valuation_horizon_exhausted")
-  window <- 'sprintf("Window: %s; requested window differs", achieved)'
-  red("nonempty intraday window clipped", presentation, lead, "ledgr_summary_window_line",
-      window, "if (same_start) strtrim(line, 80L) else sprintf('Window: %s; requested window differs', achieved)",
-      "requested window differs")
-  red("empty intraday window clipped", persistence, first_pulse, "ledgr_summary_window_line",
-      window, "if (!same_start) strtrim(line, 80L) else sprintf('Window: %s; requested window differs', achieved)",
-      "requested window differs")
-  red("expanded withheld line printed in lead", presentation, lead, "ledgr_summary_lead_lines",
-      "if (nchar(line) > ledgr_summary_lead_width) line <- paste", "if (FALSE) line <- paste",
-      "nchar(lead)")
+      "instrument")
+  red("requested bounds substituted for valued bounds", presentation, "status formatting uses the equity bounds",
+      "ledgr_result_window", "valued <- ledgr_result_period_label(start, end)",
+      "valued <- ledgr_result_period_label(completion$requested_start_utc, completion$requested_end_utc)", "2020-01-02")
+  red("zero counted as a warning", presentation, "a clean overview shows DONE",
+      "ledgr_cash_refusal_line", "  if (isTRUE(count == 0L)) return(NULL)", "", "cash refusals")
   red("last valuation printed as last execution", presentation, lead, "print.ledgr_run_completion",
-      'entry("Last Executed:", labels[6L])', 'entry("Last Executed:", labels[5L])', "unknown$")
-  red("requested and achieved through times swapped", presentation, lead, "print.ledgr_run_completion",
-      "  labels[is.na(instants)] <- \"unknown\"",
-      "  labels[is.na(instants)] <- \"unknown\"\n  labels[c(2L, 4L)] <- labels[c(4L, 2L)]", "16:00:00")
-  red("unavailable performance presented as incomplete", presentation, unavailable, "print.ledgr_run_completion",
-      '    "unavailable"', '    "incomplete"', "Performance: unavailable")
-  red("warning headline ignores console width", presentation, "the warning names both assumptions",
-      "ledgr_print_result_assumption_warning",
-      'ledgr_wrap_text(lines[[1L]], indent = "  ", width = width)', "lines[[1L]]", "nchar(headline")
+      'entry("Last Executed", labels[6L])', 'entry("Last Executed", labels[5L])', "unknown")
+  red("requested and valued through times swapped", presentation, lead, "print.ledgr_run_completion",
+      'labels[is.na(instants)] <- "unknown"',
+      'labels[is.na(instants)] <- "unknown"\n  labels[c(2L, 4L)] <- labels[c(4L, 2L)]', "16:00:00")
   for (method in c("print.ledgr_backtest_summary", "print.ledgr_run_completion")) {
     red(paste("read attempted by", method), reads, offline, method, "function(x, ...) {",
         "function(x, ...) {\n  tryCatch(ledgr_backtest_read_connection(x), error = function(e) NULL)",

@@ -246,47 +246,52 @@ ws119_explanation_screen <- function(text, expected, role) {
 
 # 2026-12-30, Cut 72 LDG-3467/3468. The base keeps its Status and return
 # entries. The candidate binds the status to its run ID and, for every
-# summary, the return to its basis in the lead.
+# summary, the return to its performance block.
 ws119_run_screen <- function(text, expected, role) {
-  candidate <- identical(role, "candidate")
   summary_view <- isTRUE(expected$summary_view)
   status <- expected$status
   run <- expected$run_id
   outcome <- expected$outcome
-  cash <- if (expected$refusals > 0L) {
-    if (candidate) sprintf("%d cash refusals (insufficient_cash)", expected$refusals) else
-      sprintf("Cash refusals (insufficient_cash): %d", expected$refusals)
+  if (identical(role, "candidate")) {
+    entries <- trimws(text)
+    recorded <- sub(" \\(.*\\)$", "", status)
+    header <- paste(run, "|", recorded)
+    headers <- grep(paste0(" \\| ", recorded, "$"), entries)
+    st <- headers[entries[headers] == header]
+    reason <- if (recorded != status) sub("^.* \\((.*)\\)$", "\\1", status)
+    stop_row <- if (length(reason) && reason != "completion evidence unavailable") {
+      grep(paste0("(", reason, ")."), entries, fixed = TRUE)
+    }
+    if (length(reason) && reason != "completion evidence unavailable" &&
+        (length(stop_row) != 1L || grepl(reason, paste(entries[st], collapse = ""), fixed = TRUE))) st <- integer()
+    shown <- sub("^Total Return( \\(achieved prefix\\))?: ", "Total Return ", outcome)
+    if (identical(shown, "Total Return N/A")) shown <- "Total Return unavailable"
+    oc <- which(entries == shown)
+    performance <- grep("^Performance($| through last valuation$)", entries)
+    boundary <- grep(if (summary_view) "^Risk$" else "^Closed Trades ", entries)
+    if (summary_view && (length(performance) != 1L || length(boundary) != 1L ||
+        length(oc) != 1L || oc <= performance || oc >= boundary)) oc <- integer()
+    if (!summary_view && (length(boundary) != 1L || length(oc) != 1L || oc >= boundary)) oc <- integer()
+    warnings <- as.character(expected$warnings)
+    warnings[startsWith(warnings, "Withheld:")] <- "Annualized metrics withheld because the run stopped early."
+    if (expected$refusals > 0L) warnings <- c(warnings, sprintf("%d cash refusals (insufficient_cash)", expected$refusals))
+    wn <- vapply(warnings, function(line) {
+      at <- which(entries == line)
+      if (length(at) == 1L && length(oc) == 1L &&
+          (if (startsWith(line, "WARNING:")) at < oc else at > oc)) at else NA_integer_
+    }, integer(1))
+    return(list(status = header, outcome = shown, warnings = warnings, st = st, oc = oc, wn = wn))
   }
+  status <- paste("Status:", status)
+  st <- which(text == status)
+  cash <- if (expected$refusals > 0L) sprintf("Cash refusals (insufficient_cash): %d", expected$refusals)
   warnings <- c(expected$warnings, cash)
   lead <- if (summary_view) seq_len(match("", text, nomatch = length(text) + 1L) - 1L) else seq_along(text)
-  if (!candidate) {
-    status <- paste("Status:", status)
-    st <- which(text == status)
-  } else if (summary_view) {
-    header <- paste(run, "|", status)
-    # A clipped summary lead must identify the same run in its full-ID entry.
-    clipped <- sub(" \\| .*", "", text[[1L]])
-    restored <- paste("Run ID:", run) %in% text && endsWith(clipped, "...") &&
-      startsWith(run, substr(clipped, 1L, nchar(clipped) - 3L))
-    st <- if (identical(text[[1L]], header) || (restored && identical(text[[1L]], paste(clipped, "|", status)))) 1L
-    status <- header
-    outcome <- sprintf("%s (%s)", outcome, expected$basis)
-  } else {
-    header <- paste(run, "|", status)
-    st <- which(startsWith(text, paste0(header, " ")) |
-      (c("", head(text, -1L)) == run & startsWith(text, paste0(status, " "))))
-    status <- header
-  }
-  oc <- if (summary_view && !candidate) {
-    lead[startsWith(text[lead], paste0(outcome, " "))]
-  } else {
-    lead[text[lead] == outcome]
-  }
+  oc <- if (summary_view) lead[startsWith(text[lead], paste0(outcome, " "))] else lead[text[lead] == outcome]
   wn <- vapply(warnings, function(line) {
     entries <- text[lead]
-    if (!candidate && startsWith(line, "Cash refusals (")) entries <- trimws(entries)
-    hits <- lead[entries == line | startsWith(entries, paste0(line, " (")) |
-                   (!candidate & startsWith(entries, paste0(line, " See ")))]
+    if (startsWith(line, "Cash refusals (")) entries <- trimws(entries)
+    hits <- lead[entries == line | startsWith(entries, paste0(line, " (")) | startsWith(entries, paste0(line, " See "))]
     if (length(hits)) hits[[1L]] else NA_integer_
   }, integer(1), USE.NAMES = FALSE)
   list(status = status, outcome = outcome, warnings = warnings, st = st, oc = oc, wn = wn)
@@ -294,8 +299,9 @@ ws119_run_screen <- function(text, expected, role) {
 
 # Where each expected text ends in the printed lines (whitespace-normalised,
 # leading comment marks dropped, so a wrapped sentence is found whole). The
-# gate passes when status, every outcome text and every expected warning end
-# by line 20, and the print states no valuation warning it should not.
+# gate checks status and outcome by line 20. The amended run displays also
+# check warning placement relative to the return. Other displays keep the
+# 20-line warning bound.
 ws119_first_screen <- function(text, expected, limit = 20L, role = "base") {
   norm <- gsub("[[:space:]]+", " ", trimws(sub("^#( i| ℹ)?", "", text)))
   joined <- paste(norm, collapse = " ")
@@ -328,8 +334,9 @@ ws119_first_screen <- function(text, expected, limit = 20L, role = "base") {
   }
   shown <- lengths(regmatches(joined, gregexpr("Of the done", joined, fixed = TRUE)))
   wanted <- sum(grepl("^Of the done", expected$warnings))
+  amended_run <- identical(role, "candidate") && !is.null(expected$run_id)
   ok <- length(st) && !anyNA(st) && all(st <= limit) && length(oc) && !anyNA(oc) && all(oc <= limit) &&
-    !anyNA(wn) && all(wn <= limit) && shown == wanted
+    !anyNA(wn) && (amended_run || all(wn <= limit)) && shown == wanted
   data.frame(lines = length(text), expected_status = paste(expected$status, collapse = " | "),
              status_line = if (length(st)) max(st) else NA_integer_,
              expected_outcome = paste(expected$outcome, collapse = " | "),
@@ -643,9 +650,9 @@ ws119_gallery_controls <- function(work, out, historical = NULL) {
     outcome <- ws119_first_screen(run$text, run$expected, role = role)$outcome_line
     stopifnot(!is.na(outcome))
     wrong <- run$text
-    wrong[outcome] <- sub("^Total Return:", "Max Drawdown:", wrong[outcome])
+    wrong[outcome] <- sub("Total Return", "Max Drawdown", wrong[outcome], fixed = TRUE)
     wrong <- append(wrong, run$text[outcome], after = match("", wrong))
-    rows[[length(rows) + 1L]] <- check(role, "incomplete-summary", "move correct return out of lead",
+    rows[[length(rows) + 1L]] <- check(role, "incomplete-summary", "move correct return out of its block",
                                        run$expected, run$text, wrong)
   }
   if (!is.null(historical)) {

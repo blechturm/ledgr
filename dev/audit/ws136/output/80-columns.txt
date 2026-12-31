@@ -1,1175 +1,926 @@
 ## Clean, midnight, zero cash refusals
 
 print(bt)
-clean | DONE 2020-01-01 to 2020-01-03 UTC
-0 cash refusals (insufficient_cash)
+clean | DONE
+2020-01-01 to 2020-01-03 UTC
 
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
 
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: UNDECLARED - distribution double counting cannot be ruled out
 
-Execution Clock: bar_native
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 clean | DONE
-Window: 2020-01-01 to 2020-01-03 UTC, as requested
-Total Return: 0.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+2020-01-01 to 2020-01-03 UTC
 
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      0.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 3
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      bar_native
-  Fill Timing:         dense_bar_timestamp
+Execution
+  Execution Clock: bar_native
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T00:00:00Z to 2020-01-03T00:00:00Z
-  Achieved Window:  2020-01-01T00:00:00Z to 2020-01-03T00:00:00Z
-  Last Fully Valued: 2020-01-03T00:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
+Annualization: 252 periods/year (US equity daily (default))
 
-Corporate-Action Evidence:
-Price basis: UNDECLARED - distribution double counting cannot be ruled out
-  Full policy record: summary(bt, what = "actions")
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: UNDECLARED - distribution double counting cannot be ruled out
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+clean | DONE
 
 UTC       From       Through
 Requested 2020-01-01 2020-01-03
-Achieved  2020-01-01 2020-01-03
-Last Fully Valued: 2020-01-03
-Last Executed:     unknown
+Valued    2020-01-01 2020-01-03
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-03
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Intraday seconds and one closed trade
 
 print(bt)
-intraday | DONE 2020-01-01 09:30:07 to 2020-01-01 12:30:07 UTC
-0 cash refusals (insufficient_cash)
+intraday | DONE
+2020-01-01 09:30:07 to 2020-01-01 12:30:07 UTC
 
-Opening Cash: $100.00
-Final Equity: $102.00
-Total Return: 2.00%
-Max Drawdown: 0.00%
-Closed Trades: 1
+Initial Equity         $100.00
+Final Equity           $102.00
+
+Total Return              2.00%
+Annualized Return     77463.56%
+Max Drawdown              0.00%
+Sharpe Ratio             36.66
+
+Closed Trades             1
 
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: UNDECLARED - distribution double counting cannot be ruled out
 
-Execution Clock: bar_native
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity custom bars (252 days/year * 4 bars/day = 1,008
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 intraday | DONE
-Window: 2020-01-01 09:30:07 to 2020-01-01 12:30:07 UTC, as requested
-Total Return: 2.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+2020-01-01 09:30:07 to 2020-01-01 12:30:07 UTC
 
-Performance Metrics:
-  Total Return:        2.00%
-  Annualized Return:   77463.56%
-  Max Drawdown:        0.00%
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $102.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       1,008 periods/year (US equity custom bars)
-  Volatility (annual): 18.24%
-  Sharpe Ratio:        36.659
+  Total Return                    2.00%
+  Annualized Return           77463.56%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       1
-  Win Rate:            100.00%
-  Avg Trade:           $2.00
+Risk
+  Annualized Volatility          18.24%
+  Sharpe Ratio                   36.659
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      50.00%
+Trading
+  Closed Trades                   1
+  Win Rate                      100.00%
+  Average Trade                  $2.00
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 4
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                 50.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      bar_native
-  Fill Timing:         dense_bar_timestamp
+Execution
+  Execution Clock: bar_native
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T09:30:07Z to 2020-01-01T12:30:07Z
-  Achieved Window:  2020-01-01T09:30:07Z to 2020-01-01T12:30:07Z
-  Last Fully Valued: 2020-01-01T12:30:07Z
-  Last Executed:    2020-01-01T12:30:07Z
-  Performance:       complete
-  Affected IDs:      none recorded
+Annualization: 1,008 periods/year (US equity custom bars)
 
-Corporate-Action Evidence:
-Price basis: UNDECLARED - distribution double counting cannot be ruled out
-  Full policy record: summary(bt, what = "actions")
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: UNDECLARED - distribution double counting cannot be ruled out
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+intraday | DONE
 
 UTC       From                Through
 Requested 2020-01-01 09:30:07 2020-01-01 12:30:07
-Achieved  2020-01-01 09:30:07 2020-01-01 12:30:07
-Last Fully Valued: 2020-01-01 12:30:07
-Last Executed:     2020-01-01 12:30:07
+Valued    2020-01-01 09:30:07 2020-01-01 12:30:07
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-01 12:30:07
+Last Executed      2020-01-01 12:30:07
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Scheduled decisions
 
 print(bt)
-scheduled | DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-0 cash refusals (insufficient_cash)
+scheduled | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
 
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: CURRENT - every held mark was a current close
-Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Strategy schedule: explicit dates (2)
-Decision pulses: 2; scheduled skips: 2
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 scheduled | DONE
-Window: 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC, as requested
-Total Return: 0.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Strategy schedule: explicit dates (2)
-Decision pulses: 2; scheduled skips: 2
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      0.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 2
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: CURRENT - every held mark was a current close
-  Universe:                    fixed basket
-  Stale-mark horizon:          5 sessions (default)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Last Fully Valued: 2020-01-04T16:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+scheduled | DONE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-04 16:00:00
-Last Fully Valued: 2020-01-04 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-04 16:00:00
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Fixed basket and default stale-mark horizon
 
 print(bt)
-fixed | DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-0 cash refusals (insufficient_cash)
+fixed | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
 
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: CURRENT - every held mark was a current close
-Point in time: fixed basket (the snapshot's membership facts are not applied);
-  valuation stale-mark horizon 5 sessions (default)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 fixed | DONE
-Window: 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC, as requested
-Total Return: 0.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      0.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 4
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: CURRENT - every held mark was a current close
-  Universe:                    fixed basket (the snapshot's membership facts are not applied)
-  Stale-mark horizon:          5 sessions (default)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Last Fully Valued: 2020-01-04T16:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+fixed | DONE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-04 16:00:00
-Last Fully Valued: 2020-01-04 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-04 16:00:00
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Membership rule and declared horizon
 
 print(bt)
-members | DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-0 cash refusals (insufficient_cash)
+members | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
 
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: CURRENT - every held mark was a current close
-Point in time: membership rule 'U'; valuation stale-mark horizon 2 sessions
-  (declared)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 members | DONE
-Window: 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC, as requested
-Total Return: 0.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      0.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 4
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: CURRENT - every held mark was a current close
-  Universe:                    membership rule 'U'
-  Stale-mark horizon:          2 sessions (declared)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Last Fully Valued: 2020-01-04T16:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+members | DONE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-04 16:00:00
-Last Fully Valued: 2020-01-04 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-04 16:00:00
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Stopped prefix, long run ID and quoted refusal instrument
 
 print(bt)
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02
-  16:00:00 UTC
-summary(bt, what = "completion")
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
+
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
+
+Valuation stopped on 2020-01-03 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
+
+Performance through last valuation
+
+Opening Cash        $10,000.00
+Initial Equity      $10,020.00
+Final Equity        $10,020.00
+
+Total Return              0.00%
+Annualized Return   withheld
+Max Drawdown              0.00%
+Sharpe Ratio        withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run stopped early.
 2 cash refusals (insufficient_cash)
-
-Opening Cash: $10,000.00
-Final Equity: $10,020.00
-Total Return (achieved prefix): 0.00%
-Max Drawdown (achieved prefix): 0.00%
-Closed Trades: 0
-First cash refusal: ledgr_run_explain(bt,
-  "Buy \"this instrument\" with a deliberately long identifier",
-  "2020-01-01 16:00:00")
-See ledgr_results(bt, "diagnostics").
-
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: STOPPED - 1 holding without a permissible mark at
-  2020-01-03T16:00:00Z (AAA)
-Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.20%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
+First cash refusal:
+  ledgr_run_explain(bt,
+    "Buy \"this instrument\" with a deliberately long identifier",
+    "2020-01-01 16:00:00")
+See ledgr_results(bt, "diagnostics").
 
-Use summary(bt) for metrics and evidence
+Use summary(bt, what = "completion") for details.
 
 print(summary(bt))
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr... | INCOMPLETE (valuation_horizon_exhausted)
-Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs
-Total Return: 0.00% (achieved prefix)
-Withheld: annualized_return, volatility, sharpe_ratio
-2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
-First cash refusal: ledgr_run_explain(bt,
-  "Buy \"this instrument\" with a deliberately long identifier",
-  "2020-01-01 16:00:00")
-See ledgr_results(bt, "diagnostics").
-Run ID: rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
 
-Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):
-  Total Return (prefix):    0.00%
-  Annualized Return:        withheld (achieved window is shorter than requested)
-  Max Drawdown (prefix):    0.00%
+Valuation stopped on 2020-01-03 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): withheld (achieved window is shorter than requested)
-  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+Performance through last valuation
+  Opening Cash              $10,000.00
+  Initial Equity            $10,020.00
+  Final Equity              $10,020.00
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+  Total Return                    0.00%
+  Annualized Return         withheld
+  Max Drawdown                    0.00%
 
-Exposure:
-  Time in Market:      100.00%
+Risk
+  Annualized Volatility     withheld
+  Sharpe Ratio              withheld
+  Risk-Free Rate                  0.00%
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 2
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.20% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure         0.20%
+
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)
-  Universe:                    fixed basket
-  Stale-mark horizon:          0 sessions (declared)
-  Exhausted marks:             refuse
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Annualized metrics withheld because the run stopped early.
+  2 cash refusals (insufficient_cash)
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           INCOMPLETE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
-  Last Fully Valued: 2020-01-02T16:00:00Z
-  Last Executed:    unknown
-  Performance:       incomplete
-  Affected IDs:      AAA
+First cash refusal:
+  ledgr_run_explain(bt,
+    "Buy \"this instrument\" with a deliberately long identifier",
+    "2020-01-01 16:00:00")
 
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-INCOMPLETE | Performance: incomplete
-2 cash refusals (insufficient_cash)
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
-Last Fully Valued: 2020-01-02 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
 
-Stop Reason:       valuation_horizon_exhausted
-Affected IDs:      AAA
-Affected Exposure: 20
-Exposure Basis:    last_accepted_close_gross
-First cash refusal: ledgr_run_explain(bt,
-  "Buy \"this instrument\" with a deliberately long identifier",
-  "2020-01-01 16:00:00")
-See ledgr_results(bt, "diagnostics").
+Last Fully Valued  2020-01-02 16:00:00
+Last Executed      unknown
+
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs:      AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+2 cash refusals (insufficient_cash)
+
+First cash refusal:
+  ledgr_run_explain(bt,
+    "Buy \"this instrument\" with a deliberately long identifier",
+    "2020-01-01 16:00:00")
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Held-only stopped prefix, no execution
 
 print(bt)
-held-stopped
-INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02
-  16:00:00 UTC
-summary(bt, what = "completion")
-0 cash refusals (insufficient_cash)
+held-stopped | INCOMPLETE
 
-Opening Cash: $100.00
-Final Equity: $120.00
-Total Return (achieved prefix): 0.00%
-Max Drawdown (achieved prefix): 0.00%
-Closed Trades: 0
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
 
+Valuation stopped on 2020-01-03 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
+
+Performance through last valuation
+
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return   withheld
+Max Drawdown              0.00%
+Sharpe Ratio        withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run stopped early.
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: STOPPED - 1 holding without a permissible mark at
-  2020-01-03T16:00:00Z (AAA)
-Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 16.67%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt, what = "completion") for details.
 
 print(summary(bt))
-held-stopped | INCOMPLETE (valuation_horizon_exhausted)
-Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs
-Total Return: 0.00% (achieved prefix)
-Withheld: annualized_return, volatility, sharpe_ratio
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+held-stopped | INCOMPLETE
 
-Achieved-Prefix Metrics (2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z):
-  Total Return (prefix):    0.00%
-  Annualized Return:        withheld (achieved window is shorter than requested)
-  Max Drawdown (prefix):    0.00%
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): withheld (achieved window is shorter than requested)
-  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+Valuation stopped on 2020-01-03 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Performance through last valuation
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $120.00
 
-Exposure:
-  Time in Market:      100.00%
+  Total Return                    0.00%
+  Annualized Return         withheld
+  Max Drawdown                    0.00%
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 2
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    16.67% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Risk
+  Annualized Volatility     withheld
+  Sharpe Ratio              withheld
+  Risk-Free Rate                  0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
+
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.67%
+
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)
-  Universe:                    fixed basket
-  Stale-mark horizon:          0 sessions (declared)
-  Exhausted marks:             refuse
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Annualized metrics withheld because the run stopped early.
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           INCOMPLETE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
-  Last Fully Valued: 2020-01-02T16:00:00Z
-  Last Executed:    unknown
-  Performance:       incomplete
-  Affected IDs:      AAA
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-INCOMPLETE | Performance: incomplete
-0 cash refusals (insufficient_cash)
+held-stopped | INCOMPLETE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
-Last Fully Valued: 2020-01-02 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
 
-Stop Reason:       valuation_horizon_exhausted
-Affected IDs:      AAA
-Affected Exposure: 20
-Exposure Basis:    last_accepted_close_gross
+Last Fully Valued  2020-01-02 16:00:00
+Last Executed      unknown
 
-## Stopped on the first pulse, empty achieved prefix
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs:      AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+
+## Stopped on the first pulse, no portfolio valuation
 
 print(bt)
-no-valued-pulse | INCOMPLETE (valuation_horizon_exhausted) no valued pulse
-summary(bt, what = "completion")
-0 cash refusals (insufficient_cash)
+no-valued-pulse | INCOMPLETE
 
-Opening Cash: $100.00
-Final Equity: unavailable
-Total Return (achieved prefix): unavailable
-Max Drawdown (achieved prefix): unavailable
-Closed Trades: 0
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+No portfolio valuation was possible.
 
+Valuation stopped on 2020-01-01 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
+
+Performance through last valuation
+
+Opening Cash           $100.00
+Initial Equity      unavailable
+Final Equity        unavailable
+
+Total Return        unavailable
+Annualized Return   withheld
+Max Drawdown        unavailable
+Sharpe Ratio        withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run stopped early.
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: STOPPED - 1 holding without a permissible mark at
-  2020-01-01T16:00:00Z (AAA)
-Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: N/A
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt, what = "completion") for details.
 
 print(summary(bt))
-no-valued-pulse | INCOMPLETE (valuation_horizon_exhausted)
-Window: unknown to unknown UTC; requested window differs
-Total Return: N/A (achieved prefix)
-Withheld: annualized_return, volatility, sharpe_ratio
-0 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+no-valued-pulse | INCOMPLETE
 
-Achieved-Prefix Metrics (unknown to unknown):
-  Total Return (prefix):    NA%
-  Annualized Return:        withheld (achieved window is shorter than requested)
-  Max Drawdown (prefix):    NA%
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+No portfolio valuation was possible.
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): withheld (achieved window is shorter than requested)
-  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+Valuation stopped on 2020-01-01 16:00:00.
+No permissible price for AAA (valuation_horizon_exhausted).
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Performance through last valuation
+  Opening Cash                 $100.00
+  Initial Equity            unavailable
+  Final Equity              unavailable
 
-Exposure:
-  Time in Market:      NA%
+  Total Return              unavailable
+  Annualized Return         withheld
+  Max Drawdown              unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 0
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    N/A (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Risk
+  Annualized Volatility     withheld
+  Sharpe Ratio              withheld
+  Risk-Free Rate                  0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
+
+Exposure
+  Time in Market            unavailable
+  Final Invested Exposure   unavailable
+
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-01T16:00:00Z (AAA)
-  Universe:                    fixed basket
-  Stale-mark horizon:          0 sessions (declared)
-  Exhausted marks:             refuse
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Annualized metrics withheld because the run stopped early.
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Completion Evidence:
-  Status:           INCOMPLETE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  unknown to unknown
-  Last Fully Valued: unknown
-  Last Executed:    unknown
-  Performance:       incomplete
-  Affected IDs:      AAA
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-INCOMPLETE | Performance: incomplete
-0 cash refusals (insufficient_cash)
+no-valued-pulse | INCOMPLETE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  unknown             unknown
-Last Fully Valued: unknown
-Last Executed:     unknown
+No portfolio valuation was possible.
 
-Stop Reason:       valuation_horizon_exhausted
-Affected IDs:      AAA
-Affected Exposure: unknown
-Exposure Basis:    last_accepted_close_gross
+Last Fully Valued  unknown
+Last Executed      unknown
+
+Valuation stopped
+  Time               2020-01-01 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs:      AAA
+  Affected Exposure  unknown
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+
+## Stale and frozen marks, assumed session knowledge
+
+print(bt)
+WARNING: this result relies on declared valuation or terminal assumptions.
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 1
+  for 2 instrument-sessions (exhausted = "freeze", the default).
+  Still frozen at end: 1 holding worth 20 (16.67% of final equity); total return
+  if worthless: -16.67%.
+
+stale-frozen | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STALE - 1 holding valued at a permitted stale close (longest age 1
+  session)
+Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of
+  equity); 1 still frozen at end worth 20
+Assumption-backed facts: sessions (knowledge assumed effective)
+
+Use summary(bt) for metrics and evidence.
+
+print(summary(bt))
+stale-frozen | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+WARNING: assumption-backed: frozen marks; see below.
+Assumption details:
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 1
+    for 2 instrument-sessions (exhausted = "freeze", the default).
+  Still frozen at end: 1 holding worth 20 (16.67% of final equity); total return
+    if worthless: -16.67%.
+
+Performance
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $120.00
+
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
+
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
+
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
+
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.67%
+
+Execution
+  Execution Clock: declared_sessions
+  Quantity steps: whole units (default).
+
+Annualization: 252 periods/year (US equity daily (default))
+
+Warnings
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
+  Valuation: STALE - 1 holding valued at a permitted stale close (longest age 1
+  session)
+  Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of
+  equity); 1 still frozen at end worth 20
+  Assumption-backed facts: sessions (knowledge assumed effective)
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
+
+print(summary(bt, what = "completion"))
+stale-frozen | DONE
+
+UTC       From                Through
+Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
+Valued    2020-01-01 16:00:00 2020-01-04 16:00:00
+
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Frozen marks and assumed terminal outcome
 
 print(bt)
 WARNING: this result relies on declared valuation or terminal assumptions.
-  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = "freeze", the default).
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0
+  for 2 instrument-sessions (exhausted = "freeze", the default).
   Assumed terminal outcomes: 1.
-    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = "write_off", the research default).
+    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position =
+  "write_off", the research default).
 
-assumptions | DONE 2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC
-0 cash refusals (insufficient_cash)
+assumptions | DONE
+2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC
 
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: -16.67%
-Max Drawdown: -16.67%
-Closed Trades: 0
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $100.00
+
+Total Return            -16.67%
+Annualized Return      -100.00%
+Max Drawdown            -16.67%
+Sharpe Ratio             -7.94
+
+Closed Trades             0
 
 Economic events: MODELED - configured settlement conventions were exercised
 Price basis: split_adjusted (declared)
 Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of
   equity)
-Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 assumptions | DONE
-Window: 2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC, as requested
+2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC
 WARNING: assumption-backed: frozen marks, assumed terminal outcomes; see below.
-Total Return: -16.67% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: MODELED - configured settlement conventions were exercised
-
 Assumption details:
-  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = "freeze", the default).
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0
+    for 2 instrument-sessions (exhausted = "freeze", the default).
   Assumed terminal outcomes: 1.
-    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = "write_off", the research default).
+    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position =
+    "write_off", the research default).
 
-Performance Metrics:
-  Total Return:        -16.67%
-  Annualized Return:   -100.00%
-  Max Drawdown:        -16.67%
+Performance
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $100.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 132.29%
-  Sharpe Ratio:        -7.937
+  Total Return                  -16.67%
+  Annualized Return            -100.00%
+  Max Drawdown                  -16.67%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility         132.29%
+  Sharpe Ratio                   -7.937
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      60.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 5
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                 60.00%
+  Final Invested Exposure         0.00%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of equity)
-  Universe:                    fixed basket
-  Stale-mark horizon:          0 sessions (declared)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  2
-  Longest freeze:              2 sessions
-  Max frozen value:            20
-  Max frozen weight:           16.67%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  Economic events: MODELED - configured settlement conventions were exercised
+  Price basis: split_adjusted (declared)
+  Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of
+  equity)
 
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z
-  Last Fully Valued: 2020-01-05T16:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Setting cash_amount:               gross
-  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
-  Setting cash_posting:              effective_close
-  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001
-  Setting held_terminal_position:    last_permissible
-  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002
-  Setting unsupported_quantity:      report_only
-  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002
-  Setting frozen_terminal_position:  write_off
-  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001
-  Exercised choices:
-    cash_amount.gross: 0
-    cash_amount.refuse: 0
-    cash_posting.effective_close: 0
-    cash_posting.next_open: 0
-    cash_posting.refuse: 0
-    held_terminal_position.last_permissible: 0
-    held_terminal_position.last_mark: 0
-    held_terminal_position.haircut: 0
-    held_terminal_position.write_off: 0
-    held_terminal_position.refuse: 0
-    unsupported_quantity.report_only: 0
-    unsupported_quantity.refuse: 0
-    frozen_terminal_position.write_off: 1
-    frozen_terminal_position.last_mark: 0
-    frozen_terminal_position.refuse: 0
-  Terminal outcomes:
-    AAA 2020-01-04: default: assumed worthless, proceeds 0 (label bankruptcy)
-  Refusal reasons:
-    none declared: 0
-  Sealed refusal reasons:
-    none declared: 0
-  Late arrivals:               0
-  Affected marked exposure:    0
-  Gross cash posted:           0
-  Modeled terminal proceeds:   0
-  Positions disposed:          1
-  Realized model P&L:          -20
-  Unsupported facts:           0
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+assumptions | DONE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-05 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-05 16:00:00
-Last Fully Valued: 2020-01-05 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-05 16:00:00
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-05 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Held and sealed corporate-action refusal counts
 
 print(bt)
-refused-actions | DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-0 cash refusals (insufficient_cash)
+refused-actions | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Opening Cash: $100.00
-Final Equity: $120.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
 
 Economic events: UNSUPPORTED - supplied effects were not represented
 Price basis: split_adjusted (declared)
@@ -1177,314 +928,217 @@ Refusal reasons:
   basis_unverified: 1
 Sealed refusal reasons:
   basis_unverified: 2
-Valuation: CURRENT - every held mark was a current close
-Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 16.67%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
 refused-actions | DONE
-Window: 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC, as requested
-Total Return: 0.00% (requested window)
-0 cash refusals (insufficient_cash)
-Economic events: UNSUPPORTED - supplied effects were not represented
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
 
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Performance
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $120.00
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Exposure:
-  Time in Market:      100.00%
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 4
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    16.67% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.67%
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: CURRENT - every held mark was a current close
-  Universe:                    fixed basket
-  Stale-mark horizon:          5 sessions (default)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
-
-Completion Evidence:
-  Status:           DONE
-  Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-  Last Fully Valued: 2020-01-04T16:00:00Z
-  Last Executed:    unknown
-  Performance:       complete
-  Affected IDs:      none recorded
-
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Setting cash_amount:               gross
-  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
-  Setting cash_posting:              effective_close
-  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001
-  Setting held_terminal_position:    last_permissible
-  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002
-  Setting unsupported_quantity:      report_only
-  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002
-  Setting frozen_terminal_position:  write_off
-  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001
-  Exercised choices:
-    cash_amount.gross: 0
-    cash_amount.refuse: 0
-    cash_posting.effective_close: 0
-    cash_posting.next_open: 0
-    cash_posting.refuse: 0
-    held_terminal_position.last_permissible: 0
-    held_terminal_position.last_mark: 0
-    held_terminal_position.haircut: 0
-    held_terminal_position.write_off: 0
-    held_terminal_position.refuse: 0
-    unsupported_quantity.report_only: 1
-    unsupported_quantity.refuse: 0
-    frozen_terminal_position.write_off: 0
-    frozen_terminal_position.last_mark: 0
-    frozen_terminal_position.refuse: 0
+Warnings
+  Economic events: UNSUPPORTED - supplied effects were not represented
+  Price basis: split_adjusted (declared)
   Refusal reasons:
-    basis_unverified: 1 (entitled quantity 2)
+    basis_unverified: 1
   Sealed refusal reasons:
     basis_unverified: 2
-  Late arrivals:               0
-  Affected marked exposure:    0
-  Gross cash posted:           0
-  Modeled terminal proceeds:   0
-  Positions disposed:          0
-  Realized model P&L:          0
-  Unsupported facts:           1
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: complete
-0 cash refusals (insufficient_cash)
+refused-actions | DONE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-04 16:00:00
-Last Fully Valued: 2020-01-04 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-04 16:00:00
 
-Stop Reason:       none
-Affected IDs:      none recorded
-Affected Exposure: not applicable
-Exposure Basis:    not applicable
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Unavailable completion on a disposable store
 
 print(bt)
-unavailable
-DONE (completion evidence unavailable) 2020-01-01 16:00:00 to 2020-01-04
-  16:00:00 UTC
+unavailable | DONE
+
+Completion evidence unavailable.
+Coverage of the requested period cannot be verified.
+Recorded valuations: 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio            N/A
+
+Closed Trades             0
+
 unavailable cash refusals (insufficient_cash)
-
-Opening Cash: $100.00
-Final Equity: $100.00
-Total Return: 0.00%
-Max Drawdown: 0.00%
-Closed Trades: 0
-
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: CURRENT - every held mark was a current close
-Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)
-History policy: price carry 5 sessions (default); output carry off (default);
-  segment limit 4 per fact, at least 16 (default)
 
-Execution Clock: declared_sessions
-Sizing coverage (pooled): N/A
-Final actual invested exposure: 0.00%
-Sizing intent coverage: unavailable (raw quantity targets)
-Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
-  bars/year)
-
-Use summary(bt) for metrics and evidence
+Use summary(bt) for metrics and evidence.
 
 print(summary(bt))
-unavailable | DONE (completion evidence unavailable)
-Total Return: 0.00% (persisted equity; completion evidence unavailable)
-unavailable cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
+unavailable | DONE
 
-Performance Metrics:
-  Total Return:        0.00%
-  Annualized Return:   0.00%
-  Max Drawdown:        0.00%
+Completion evidence unavailable.
+Coverage of the requested period cannot be verified.
 
-Risk Metrics:
-  Risk-Free Rate:      0.00% annual
-  Annualization:       252 periods/year (US equity daily (default))
-  Volatility (annual): 0.00%
-  Sharpe Ratio:        N/A
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
 
-Trade Statistics:
-  Closed Trades:       0
-  Win Rate:            N/A (no trades)
-  Avg Trade:           N/A (no trades)
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
 
-Exposure:
-  Time in Market:      0.00%
+Risk
+  Annualized Volatility           0.00%
+  Sharpe Ratio                  N/A
+  Risk-Free Rate                  0.00%
 
-Sizing Evidence:
-  Decision clock:                    accepted decision mark
-  Currency:                          USD
-  Aggregation:                       exposure-weighted across priced sizing rows
-  Evidenced decisions (may overlap): 0
-  Decisions with unavailable intent: 4
-  Decisions with no sizing instruction: 0
-  Rounded-to-zero instructions:      0
-  Coverage (pooled):                 N/A
-  Coverage (minimum decision):       N/A
-  Coverage (last decision):          N/A
-  Final actual invested exposure:    0.00% (final valued pulse)
-  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
-    Requested value:                 NA
-    Post-guard pre-floor value:       NA
-    Rounded value:                   NA
-    Rounding difference:             NA
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable
+  Average Trade             unavailable
 
-Execution Evidence:
-  Execution Clock:      declared_sessions
-  Fill Timing:         availability_open_v2
-  Timing Version:      2
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
+
+Execution
+  Execution Clock: declared_sessions
   Quantity steps: whole units (default).
-  Steps govern the sizing verbs; raw and risk targets stay literal.
 
-Valuation Evidence:
-Valuation: CURRENT - every held mark was a current close
-  Universe:                    fixed basket
-  Stale-mark horizon:          5 sessions (default)
-  Exhausted marks:             freeze
-  Stale instrument-sessions:   0
-  Frozen instrument-sessions:  0
-  Longest freeze:              0 sessions
-  Max frozen value:            0
-  Max frozen weight:           0.00%
-  Frozen at end:               0 holdings, 0 (0.00% of equity)
-  Return if frozen worthless:  not applicable
+Annualization: 252 periods/year (US equity daily (default))
 
-History Policy:
-  Price carry:                 5 sessions (default)
-  Output carry:                off (default)
-  Segment limit:               4 per fact, at least 16 (default)
+Warnings
+  unavailable cash refusals (insufficient_cash)
+  Economic events: NOT SUPPLIED - returns may omit distributions
+  Price basis: split_adjusted (declared)
 
-Corporate-Action Evidence:
-Price basis: split_adjusted (declared)
-  Full policy record: summary(bt, what = "actions")
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info() for fill timing and schedules
 
 print(summary(bt, what = "completion"))
-DONE | Performance: unavailable
+unavailable | DONE
+
+Completion evidence unavailable.
+Coverage of the requested period cannot be verified.
 unavailable cash refusals (insufficient_cash)
 
 ## Stopped prefix with one 64-character affected ID
 
 print(summary(bt, what = "completion"))
-INCOMPLETE | Performance: incomplete
-0 cash refusals (insufficient_cash)
+long-affected | INCOMPLETE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
-Last Fully Valued: 2020-01-02 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
 
-Stop Reason:       valuation_horizon_exhausted
-Affected IDs: LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-Affected Exposure: 10
-Exposure Basis:    last_accepted_close_gross
+Last Fully Valued  2020-01-02 16:00:00
+Last Executed      unknown
+
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs: LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+  Affected Exposure  $10.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
 
 ## Stopped prefix with 97 affected IDs
 
 print(summary(bt, what = "completion"))
-INCOMPLETE | Performance: incomplete
-0 cash refusals (insufficient_cash)
+many-affected | INCOMPLETE
 
 UTC       From                Through
 Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
-Last Fully Valued: 2020-01-02 16:00:00
-Last Executed:     unknown
+Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
 
-Stop Reason:       valuation_horizon_exhausted
-Affected IDs:
-  HELD-001, HELD-002, HELD-003, HELD-004, HELD-005, HELD-006, HELD-007,
-  HELD-008,
-  HELD-009, HELD-010, HELD-011, HELD-012, HELD-013, HELD-014, HELD-015,
-  HELD-016,
-  HELD-017, HELD-018, HELD-019, HELD-020, HELD-021, HELD-022, HELD-023,
-  HELD-024,
-  HELD-025, HELD-026, HELD-027, HELD-028, HELD-029, HELD-030, HELD-031,
-  HELD-032,
-  HELD-033, HELD-034, HELD-035, HELD-036, HELD-037, HELD-038, HELD-039,
-  HELD-040,
-  HELD-041, HELD-042, HELD-043, HELD-044, HELD-045, HELD-046, HELD-047,
-  HELD-048,
-  HELD-049, HELD-050, HELD-051, HELD-052, HELD-053, HELD-054, HELD-055,
-  HELD-056,
-  HELD-057, HELD-058, HELD-059, HELD-060, HELD-061, HELD-062, HELD-063,
-  HELD-064,
-  HELD-065, HELD-066, HELD-067, HELD-068, HELD-069, HELD-070, HELD-071,
-  HELD-072,
-  HELD-073, HELD-074, HELD-075, HELD-076, HELD-077, HELD-078, HELD-079,
-  HELD-080, HELD-081, HELD-082, HELD-083, HELD-084, HELD-085, HELD-086,
-  HELD-087,
-  HELD-088, HELD-089, HELD-090, HELD-091, HELD-092, HELD-093, HELD-094,
-  HELD-095,
-  HELD-096, MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-Affected Exposure: 970
-Exposure Basis:    last_accepted_close_gross
+Last Fully Valued  2020-01-02 16:00:00
+Last Executed      unknown
+
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs:
+    HELD-001, HELD-002, HELD-003, HELD-004, HELD-005, HELD-006, HELD-007,
+    HELD-008,
+    HELD-009, HELD-010, HELD-011, HELD-012, HELD-013, HELD-014, HELD-015,
+    HELD-016,
+    HELD-017, HELD-018, HELD-019, HELD-020, HELD-021, HELD-022, HELD-023,
+    HELD-024,
+    HELD-025, HELD-026, HELD-027, HELD-028, HELD-029, HELD-030,
+    HELD-031,
+    HELD-032, HELD-033, HELD-034, HELD-035, HELD-036, HELD-037, HELD-038,
+    HELD-039,
+    HELD-040, HELD-041, HELD-042, HELD-043, HELD-044, HELD-045, HELD-046,
+    HELD-047,
+    HELD-048, HELD-049, HELD-050, HELD-051, HELD-052, HELD-053,
+    HELD-054,
+    HELD-055, HELD-056, HELD-057, HELD-058, HELD-059, HELD-060, HELD-061,
+    HELD-062,
+    HELD-063, HELD-064, HELD-065, HELD-066, HELD-067, HELD-068, HELD-069,
+    HELD-070,
+    HELD-071, HELD-072, HELD-073, HELD-074, HELD-075, HELD-076, HELD-077,
+    HELD-078, HELD-079, HELD-080, HELD-081, HELD-082, HELD-083, HELD-084,
+    HELD-085,
+    HELD-086, HELD-087, HELD-088, HELD-089, HELD-090, HELD-091, HELD-092,
+    HELD-093,
+    HELD-094, HELD-095, HELD-096,
+    MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+  Affected Exposure  $970.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
 

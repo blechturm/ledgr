@@ -1,61 +1,25 @@
-"role","kind","case","lines","expected_status","status_line","expected_outcome","outcome_line","expected_warnings","warning_line","valuation_warnings_shown","valuation_warnings_expected","gate","same_display"
-"base","print(bt)","refused",22,"Status: DONE",5,"Total Return: 0.00%",10,"Cash refusals (insufficient_cash): 1",13,0,0,"PASS",TRUE
-"base","print(bt)","held",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
-"base","print(bt)","flat",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
-"base","print(bt)","incomplete",25,"Status: INCOMPLETE (valuation_horizon_exhausted)",5,"Total Return (achieved prefix): 6.67%",11,"",NA,0,0,"PASS",TRUE
-"base","print(bt)","quick",22,"Status: DONE",5,"Total Return: 87.65%",10,"Cash refusals (insufficient_cash): 16",13,0,0,"PASS",TRUE
-"base","print(bt)","run",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
-"base","print(bt)","original",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
-"base","print(bt)","reopened",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
-"base","summary(bt)","refused-summary",64,"Status: DONE",2,"Total Return: 0.00%",4,"Cash refusals (insufficient_cash): 1",5,0,0,"PASS",TRUE
-"base","summary(bt)","held-summary",62,"Status: DONE",2,"Total Return: 0.00%",4,"",NA,0,0,"PASS",TRUE
-"base","summary(bt)","flat-summary",62,"Status: DONE",2,"Total Return: 0.00%",4,"",NA,0,0,"PASS",TRUE
-"base","summary(bt)","incomplete-summary",83,"Status: INCOMPLETE (valuation_horizon_exhausted)",2,"Total Return: 6.67%",4,"Withheld: annualized_return, volatility, sharpe_ratio",5,0,0,"PASS",TRUE
-"base","summary(bt)","quick-summary",64,"Status: DONE",2,"Total Return: 87.65%",4,"Cash refusals (insufficient_cash): 16",5,0,0,"PASS",TRUE
-"base","explanation","refused-why",6,"AAA | 3 decisions (UTC)",1,"no_fill | no_action",4,"",NA,0,0,"PASS",TRUE
-"base","explanation","quick-why-all",13,"DEMO_08 | 1260 decisions (UTC)",1,"no_action | filled | no_fill",2,"",NA,0,0,"PASS",TRUE
-"base","explanation","quick-why",9,"DEMO_08 | no_fill",1,"no_fill",1,"",NA,0,0,"PASS",TRUE
-"base","explanation","quick-why-mixed",5,"2 instruments | 2 decisions (UTC)",1,"no_fill | no_action",4,"",NA,0,0,"PASS",TRUE
-"base","explanation","one-decision",9,"AAA | no_fill",1,"no_fill",1,"",NA,0,0,"PASS",TRUE
-"base","explanation","copied-explanation",13,"AAA | 10 decisions (UTC)",1,"filled | no_action",2,"",NA,0,0,"PASS",TRUE
-"base","sweep","sweep",35,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",2,"one",8,"",NA,0,0,"PASS",TRUE
-"base","sweep","mixed",50,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.",3,0,0,"PASS",TRUE
-"base","sweep","truncated",39,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.",3,0,0,"PASS",TRUE
-"base","sweep","many-candidates",53,"20 candidates attempted: 20 done, 0 incomplete, 0 failed.",2,"ccc05227",8,"",NA,0,0,"PASS",TRUE
-"base","review","review",19,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",4,"one",10,"",NA,0,0,"PASS",TRUE
-"base","walk-forward","walk",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"base","walk-forward","many-folds",24,"Status: DONE",4,"Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.",8,"32 train evaluations attempted: 32 done, 0 incomplete, 0 failed. | 8 test runs attempted: 8 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"base","walk-forward","copied-session",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"base","comparison","comparison-live",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
-"base","comparison","comparison-reopened",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
-"base","comparison","comparison-copied",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
-"candidate","print(bt)","refused",22,"refused | DONE",1,"Total Return: 0.00%",6,"1 cash refusals (insufficient_cash)",2,0,0,"PASS",TRUE
-"candidate","print(bt)","held",20,"held | DONE",1,"Total Return: 0.00%",6,"",NA,0,0,"PASS",TRUE
-"candidate","print(bt)","flat",20,"flat | DONE",1,"Total Return: 0.00%",6,"",NA,0,0,"PASS",TRUE
-"candidate","print(bt)","incomplete",29,"interrupted | INCOMPLETE (valuation_horizon_exhausted)",2,"Total Return (achieved prefix): 6.67%",9,"",NA,0,0,"PASS",TRUE
-"candidate","print(bt)","quick",22,"quickstart | DONE",1,"Total Return: 87.65%",6,"16 cash refusals (insufficient_cash)",2,0,0,"PASS",TRUE
-"candidate","print(bt)","run",20,"one | DONE",1,"Total Return: 0.00%",6,"",NA,0,0,"PASS",TRUE
-"candidate","print(bt)","original",20,"ttr-sma | DONE",1,"Total Return: 0.00%",6,"",NA,0,0,"PASS",TRUE
-"candidate","print(bt)","reopened",20,"ttr-sma | DONE",1,"Total Return: 0.00%",6,"",NA,0,0,"PASS",TRUE
-"candidate","summary(bt)","refused-summary",64,"refused | DONE",1,"Total Return: 0.00% (requested window)",3,"1 cash refusals (insufficient_cash)",4,0,0,"PASS",TRUE
-"candidate","summary(bt)","held-summary",61,"held | DONE",1,"Total Return: 0.00% (requested window)",3,"",NA,0,0,"PASS",TRUE
-"candidate","summary(bt)","flat-summary",61,"flat | DONE",1,"Total Return: 0.00% (requested window)",3,"",NA,0,0,"PASS",TRUE
-"candidate","summary(bt)","incomplete-summary",82,"interrupted | INCOMPLETE (valuation_horizon_exhausted)",1,"Total Return: 6.67% (achieved prefix)",3,"Withheld: annualized_return, volatility, sharpe_ratio",4,0,0,"PASS",TRUE
-"candidate","summary(bt)","quick-summary",64,"quickstart | DONE",1,"Total Return: 87.65% (requested window)",3,"16 cash refusals (insufficient_cash)",4,0,0,"PASS",TRUE
-"candidate","explanation","refused-why",6,"AAA | 3 decisions (UTC)",1,"no_fill | no_action",4,"",NA,0,0,"PASS",TRUE
-"candidate","explanation","quick-why-all",13,"DEMO_08 | 1260 decisions (UTC)",1,"no_action | filled | no_fill",2,"",NA,0,0,"PASS",TRUE
-"candidate","explanation","quick-why",9,"DEMO_08 | no_fill",1,"no_fill",1,"",NA,0,0,"PASS",TRUE
-"candidate","explanation","quick-why-mixed",5,"2 instruments | 2 decisions (UTC)",1,"no_fill | no_action",4,"",NA,0,0,"PASS",TRUE
-"candidate","explanation","one-decision",9,"AAA | no_fill",1,"no_fill",1,"",NA,0,0,"PASS",TRUE
-"candidate","explanation","copied-explanation",13,"AAA | 10 decisions (UTC)",1,"filled | no_action",2,"",NA,0,0,"PASS",TRUE
-"candidate","sweep","sweep",35,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",2,"one",8,"",NA,0,0,"PASS",TRUE
-"candidate","sweep","mixed",50,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.",3,0,0,"PASS",TRUE
-"candidate","sweep","truncated",39,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.",3,0,0,"PASS",TRUE
-"candidate","sweep","many-candidates",53,"20 candidates attempted: 20 done, 0 incomplete, 0 failed.",2,"ccc05227",8,"",NA,0,0,"PASS",TRUE
-"candidate","review","review",19,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",4,"one",10,"",NA,0,0,"PASS",TRUE
-"candidate","walk-forward","walk",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"candidate","walk-forward","many-folds",24,"Status: DONE",4,"Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.",8,"32 train evaluations attempted: 32 done, 0 incomplete, 0 failed. | 8 test runs attempted: 8 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"candidate","walk-forward","copied-session",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
-"candidate","comparison","comparison-live",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA
-"candidate","comparison","comparison-reopened",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA
-"candidate","comparison","comparison-copied",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA
+"role","case","view","lines","expected_status","status_line","expected_outcome","outcome_line","expected_warnings","warning_line","valuation_warnings_shown","valuation_warnings_expected","gate"
+"candidate","Clean, midnight, zero cash refusals","overview",17,"clean | DONE",1,"Total Return 0.00%",7,"",NA,0,0,"PASS"
+"candidate","Clean, midnight, zero cash refusals","summary",41,"clean | DONE",1,"Total Return 0.00%",8,"",NA,0,0,"PASS"
+"candidate","Intraday seconds and one closed trade","overview",17,"intraday | DONE",1,"Total Return 2.00%",7,"",NA,0,0,"PASS"
+"candidate","Intraday seconds and one closed trade","summary",41,"intraday | DONE",1,"Total Return 2.00%",8,"",NA,0,0,"PASS"
+"candidate","Scheduled decisions","overview",17,"scheduled | DONE",1,"Total Return 0.00%",7,"",NA,0,0,"PASS"
+"candidate","Scheduled decisions","summary",42,"scheduled | DONE",1,"Total Return 0.00%",8,"",NA,0,0,"PASS"
+"candidate","Fixed basket and default stale-mark horizon","overview",17,"fixed | DONE",1,"Total Return 0.00%",7,"",NA,0,0,"PASS"
+"candidate","Fixed basket and default stale-mark horizon","summary",42,"fixed | DONE",1,"Total Return 0.00%",8,"",NA,0,0,"PASS"
+"candidate","Membership rule and declared horizon","overview",17,"members | DONE",1,"Total Return 0.00%",7,"",NA,0,0,"PASS"
+"candidate","Membership rule and declared horizon","summary",42,"members | DONE",1,"Total Return 0.00%",8,"",NA,0,0,"PASS"
+"candidate","Stopped prefix, long run ID and quoted refusal instrument","overview",33,"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE",1,"Total Return 0.00%",15,"Annualized metrics withheld because the run stopped early. | 2 cash refusals (insufficient_cash)",23,0,0,"PASS"
+"candidate","Stopped prefix, long run ID and quoted refusal instrument","summary",55,"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE",1,"Total Return 0.00%",14,"Annualized metrics withheld because the run stopped early. | 2 cash refusals (insufficient_cash)",40,0,0,"PASS"
+"candidate","Held-only stopped prefix, no execution","overview",26,"held-stopped | INCOMPLETE",1,"Total Return 0.00%",15,"Annualized metrics withheld because the run stopped early.",22,0,0,"PASS"
+"candidate","Held-only stopped prefix, no execution","summary",49,"held-stopped | INCOMPLETE",1,"Total Return 0.00%",14,"Annualized metrics withheld because the run stopped early.",39,0,0,"PASS"
+"candidate","Stopped on the first pulse, no portfolio valuation","overview",26,"no-valued-pulse | INCOMPLETE",1,"Total Return unavailable",15,"Annualized metrics withheld because the run stopped early.",22,0,0,"PASS"
+"candidate","Stopped on the first pulse, no portfolio valuation","summary",49,"no-valued-pulse | INCOMPLETE",1,"Total Return unavailable",14,"Annualized metrics withheld because the run stopped early.",39,0,0,"PASS"
+"candidate","Stale and frozen marks, assumed session knowledge","overview",29,"stale-frozen | DONE",7,"Total Return 0.00%",14,"WARNING: this result relies on declared valuation or terminal assumptions.",1,0,0,"PASS"
+"candidate","Stale and frozen marks, assumed session knowledge","summary",54,"stale-frozen | DONE",1,"Total Return 0.00%",15,"WARNING: assumption-backed: frozen marks; see below.",3,0,0,"PASS"
+"candidate","Frozen marks and assumed terminal outcome","overview",27,"assumptions | DONE",8,"Total Return -16.67%",15,"WARNING: this result relies on declared valuation or terminal assumptions.",1,0,0,"PASS"
+"candidate","Frozen marks and assumed terminal outcome","summary",52,"assumptions | DONE",1,"Total Return -16.67%",16,"WARNING: assumption-backed: frozen marks, assumed terminal outcomes; see below.",3,0,0,"PASS"
+"candidate","Held and sealed corporate-action refusal counts","overview",22,"refused-actions | DONE",1,"Total Return 0.00%",8,"",NA,0,0,"PASS"
+"candidate","Held and sealed corporate-action refusal counts","summary",47,"refused-actions | DONE",1,"Total Return 0.00%",9,"",NA,0,0,"PASS"
+"candidate","Unavailable completion on a disposable store","overview",21,"unavailable | DONE",1,"Total Return 0.00%",10,"",NA,0,0,"PASS"
+"candidate","Unavailable completion on a disposable store","summary",45,"unavailable | DONE",1,"Total Return 0.00%",10,"",NA,0,0,"PASS"

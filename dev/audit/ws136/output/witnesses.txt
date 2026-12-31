@@ -1,93 +1,116 @@
-Base witness
-FAIL original overview omits the held and sealed refusal counts (six checks for each)
-
-Candidate witnesses and planted faults
-PASS the overview keeps the valued period (107 expectations)
-PASS status formatting uses the equity bounds (1 expectations)
+PASS the overview keeps the valued period (62 expectations)
+PASS status formatting uses the equity bounds (2 expectations)
 PASS a clean overview shows DONE (33 expectations)
-PASS a summary lead keeps the stop (84 expectations)
-PASS the warning names both assumptions (42 expectations)
+PASS a summary lead keeps the stop (48 expectations)
+PASS the warning names both assumptions (33 expectations)
 PASS without completion evidence both prints (21 expectations)
-PASS a stop on the first pulse (52 expectations)
-PASS held refused facts count as unsupported (61 expectations)
-PASS a saved summary prints offline (17 expectations)
-FAIL completion route delayed by a line (3 failures/errors)
-  Expected `period` to be identical to `paste("INCOMPLETE (valuation_horizon_exhausted)", "2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC")`.
-  Differences:
-  actual vs expected
-  - "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC "
-  + "INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"
+PASS a stop on the first pulse (76 expectations)
+PASS held refused facts count as unsupported (62 expectations)
+PASS a saved summary prints offline (33 expectations)
 FAIL cash count duplicated (9 failures/errors)
-  Expected `grep(...)` to be identical to `sprintf("%d cash refusals (insufficient_cash)", nrow(refused))`.
+  Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
-  actual vs expected
+  actual[27:33] vs expected[27:32]
+    "Annualized metrics withheld because the run"
+    "  stopped early."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
-FAIL quoted instrument broken across lines (1 failures/errors)
+    "Economic events: NOT SUPPLIED - returns may omit"
+    "  distributions"
+    "Price basis: split_adjusted (declared)"
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[45:51] vs expected[45:50]
+    "  Annualized metrics withheld because the run"
+    "  stopped early."
+    "  2 cash refusals (insufficient_cash)"
+  - "  2 cash refusals (insufficient_cash)"
+    "  Economic events: NOT SUPPLIED - returns may"
+    "  omit distributions"
+    "  Price basis: split_adjusted (declared)"
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[20:26] vs expected[20:25]
+    "  withheld."
+    ""
+    "2 cash refusals (insufficient_cash)"
+  - "2 cash refusals (insufficient_cash)"
+    ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt,"
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[21:27] vs expected[21:26]
+    ""
+    "Annualized metrics withheld because the run stopped early."
+    "2 cash refusals (insufficient_cash)"
+  - "2 cash refusals (insufficient_cash)"
+    "Economic events: NOT SUPPLIED - returns may omit distributions"
+    "Price basis: split_adjusted (declared)"
+    ""
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[38:44] vs expected[38:43]
+    "Warnings"
+    "  Annualized metrics withheld because the run stopped early."
+    "  2 cash refusals (insufficient_cash)"
+  - "  2 cash refusals (insufficient_cash)"
+    "  Economic events: NOT SUPPLIED - returns may omit distributions"
+    "  Price basis: split_adjusted (declared)"
+    ""
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[17:23] vs expected[17:22]
+    "Annualized return, volatility and Sharpe ratio withheld."
+    ""
+    "2 cash refusals (insufficient_cash)"
+  - "2 cash refusals (insufficient_cash)"
+    ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt,"
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[17:23] vs expected[17:22]
+    "Annualized return, volatility and Sharpe ratio withheld."
+    ""
+    "2 cash refusals (insufficient_cash)"
+  - "2 cash refusals (insufficient_cash)"
+    ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt, \"Buy \\\"this instrument\\\" with a deliberately long identifier\", \"2020-01-01 16:00:00\")"
+FAIL quoted instrument broken across lines (3 failures/errors)
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[33:40] vs expected[33:39]
+    ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt,"
+  - "    \"Buy \\\"this"
+  - "  instrument\\\" with a deliberately long identifier\","
+  + "    \"Buy \\\"this instrument\\\" with a deliberately long identifier\","
+    "    \"2020-01-01 16:00:00\")"
+    "See ledgr_results(bt, \"diagnostics\")."
+    ""
   <ledgr_run_explanation_unavailable/rlang_error/error/condition>
   Error in `ledgr_run_explanation_read(bt, con, instrument_id, ts, history)`: No retained decision trace exists for that instrument and timestamp.
-FAIL sizing moved before economic events (3 failures/errors)
-  Expected `all(diff(positions) > 0L)` to be TRUE.
-  Differences:
-  `actual`:   FALSE
-  `expected`: TRUE 
-FAIL requested bounds substituted (9 failures/errors)
-  Expected `header` to match string "no valued pulse".
-  Actual text:
-  x | no-valued-pulse INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-  Expected `header` to match string "no valued pulse".
-  Actual text:
-  x | no-valued-pulse | INCOMPLETE (valuation_horizon_exhausted) 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
-FAIL achieved bounds substituted (1 failures/errors)
-  Expected `line` to be identical to "bounds | INCOMPLETE (recorded_stop) 2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC".
+FAIL requested bounds substituted for valued bounds (1 failures/errors)
+  Expected `ledgr:::ledgr_result_window(...)` to be identical to `c(...)`.
   Differences:
   actual vs expected
-  - "bounds | INCOMPLETE (recorded_stop) 2020-01-03 09:30:07 to 2020-01-04 09:30:07 UTC"
-  + "bounds | INCOMPLETE (recorded_stop) 2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC"
-FAIL diagnostics route emitted for zero (9 failures/errors)
-  Expected `any(grepl("WARNING:|ledgr_(run_explain|results)\\(", output))` to be FALSE.
-  Differences:
-  `actual`:   TRUE 
-  `expected`: FALSE
-FAIL blank line inserted in summary lead (6 failures/errors)
-  Expected `all(nzchar(lead))` to be TRUE.
-  Differences:
-  `actual`:   FALSE
-  `expected`: TRUE 
-FAIL refusal call inserted in summary lead (3 failures/errors)
-  Expected `at` to be identical to `end + 2L`.
-  Differences:
-    `actual`:  6
-  `expected`: 11
-FAIL complete status line clipped (9 failures/errors)
-  Expected `lead[1L]` to match regexp "^x+\\.\\.\\. \\| INCOMPLETE \\(valuation_horizon_exhausted\\)$".
-  Actual text:
-  x | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx | INCOMPLETE...
-  Expected `sum(grepl("valuation_horizon_exhausted", shown, fixed = TRUE))` to be identical to 1L.
-  Differences:
-    `actual`: 0
-  `expected`: 1
-FAIL nonempty intraday window clipped (3 failures/errors)
-  Expected `lead[2L]` to be identical to "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs".
-  Differences:
-  actual vs expected
-  - "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested to 2020-01-04 "
-  + "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs"
-FAIL empty intraday window clipped (3 failures/errors)
-  Expected `grep("^Window:", summary_lines, value = TRUE)` to be identical to "Window: unknown to unknown UTC; requested window differs".
-  Differences:
-  actual vs expected
-  - "Window: unknown to unknown UTC; requested 2020-01-01 16:00:00 to 2020-01-04 16:0"
-  + "Window: unknown to unknown UTC; requested window differs"
-FAIL expanded withheld line printed in lead (6 failures/errors)
-  Expected `max(nchar(lead))` <= 80L.
-  Actual comparison: 97 > 80
-  Difference: 17 > 0
+  - "2020-01-05 09:30:07 to 2020-01-06 09:30:07 UTC"
+  + ""
+  + "Requested    2020-01-05 09:30:07 to 2020-01-06 09:30:07 UTC"
+  + "Valued       2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC"
+FAIL zero counted as a warning (9 failures/errors)
+  Expected `grep("cash refusals", shown, fixed = TRUE)` to have length 0.
+  Actual length: 1.
+  Expected `grep("cash refusals (insufficient_cash)", output, fixed = TRUE)` to have length 0.
+  Actual length: 1.
 FAIL last valuation printed as last execution (3 failures/errors)
-  Expected `grep("^Last Executed:", focused, value = TRUE)` to match regexp "unknown$".
+  Expected `grep("^Last Executed ", focused, value = TRUE)` to match regexp "unknown$".
   Actual text:
-  x | Last Executed:     2020-01-02 16:00:00
-FAIL requested and achieved through times swapped (5 failures/errors)
+  x | Last Executed      2020-01-02 16:00:00
+FAIL requested and valued through times swapped (5 failures/errors)
   Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = " ")`.
   Differences:
   `actual`:   "2020-01-02 16:00:00 2020-01-04 16:00:00"
@@ -100,36 +123,21 @@ FAIL requested and achieved through times swapped (5 failures/errors)
   Differences:
   `actual`:   "2020-01-01 16:00:00 2020-01-04 16:00:00"
   `expected`: "2020-01-01 16:00:00 2020-01-02 16:00:00"
-FAIL unavailable performance presented as incomplete (5 failures/errors)
-  Expected `focused` to be identical to `c("DONE | Performance: unavailable", "unavailable cash refusals (insufficient_cash)")`.
-  Differences:
-  actual vs expected
-  - "DONE | Performance: incomplete"
-  + "DONE | Performance: unavailable"
-    "unavailable cash refusals (insufficient_cash)"
-FAIL warning headline ignores console width (1 failures/errors)
-  Expected `max(nchar(headline, type = "width"))` <= `width`.
-  Actual comparison: 74 > 48
-  Difference: 26 > 0
 FAIL read attempted by print.ledgr_backtest_summary (2 failures/errors)
   Expected `calls` to be identical to 0L.
   Differences:
-    `actual`: 2
+    `actual`: 6
   `expected`: 0
   Expected `calls` to be identical to 1L.
   Differences:
-    `actual`: 3
+    `actual`: 7
   `expected`: 1
 FAIL read attempted by print.ledgr_run_completion (2 failures/errors)
   Expected `calls` to be identical to 0L.
   Differences:
-    `actual`: 2
+    `actual`: 6
   `expected`: 0
   Expected `calls` to be identical to 1L.
   Differences:
-    `actual`: 3
+    `actual`: 7
   `expected`: 1
-
-D2(b) exact-byte comparison on one saved stopped run
-PASS summary-completion.txt SHA-256 ada6216620b360a807f9fca559a2d5071661495ec2013252fe8ff47c01ae8b74
-PASS run-info.txt SHA-256 5bee8c9df63dd654516f111c4e4edb3c53e6b87fd325a2a990c8e66058cf0960
