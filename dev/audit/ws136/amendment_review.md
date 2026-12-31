@@ -162,3 +162,51 @@ All 33 changed existing tests have rows. The 4,148-line inline diff matches Git 
 
 All open points are accepted for correction round 2. Finding 8 of round 1 joins it:
 the maintainer included the disclosure in v0.3.0 (fortieth message, 2026-12-31).
+
+## Confirmation of round 2
+
+Subject: `60e9f0460`. Same reviewer. Verbatim.
+
+CHANGES_REQUIRED
+
+**1. Round 1 outstanding points**
+
+- CLOSED — Held for Sealed in financial summary now causes four failures. All 66 clean expectations pass.
+- CLOSED — Changing `exhausted = "freeze"` to `"refuse"` causes two failures.
+- CLOSED — The invented assumption-backed session notice causes one failure.
+- CLOSED — Observed for Requested in the overview causes three failures each on first-pulse and later stops.
+- CLOSED — $100,000,001 and $100,400,000 retain their cents and remain distinct. The synthetic 100,000,001 trade count prints exactly.
+- CLOSED — Mixed and wholly unsupported effects receive accurate qualified wording, including focused actions.
+
+**2. Corporate-action knowledge times**
+
+- PASS — Twelve cases across both clocks, all three widths, live and reopened, with saved summary and actions printed offline.
+- The bar-native notice appears exactly once per applicable financial display. Declared-session displays name the family exactly once.
+- Evidenced, unfillable and absent knowledge cases remain silent. Mixed provenance and unheld assumed actions disclose correctly.
+- Changing only the family header in memory switched disclosure in both directions without changing metrics or completion.
+- The wording establishes neither look-ahead nor economic impact. Help and contract agree. No ingestion, settlement, calculation, storage or admissibility change found.
+
+**3. New findings**
+
+- **BLOCK — `R/backtest-results.R:1037–1042`** — The precision problem moves to $1 trillion. A genuine $1,000,000,000,001 to $1,004,000,000,000 run prints identical `$1.00e+12` balances despite a 0.40% gain. Retain more significant digits in scientific currency output.
+- **BLOCK — `test-plan-and-result-disclosure.R:100–102,157`** — The membership witness no longer reads financial summary, allowing an invented assumption notice there. Restoring the original summary exclusion caught both substitutions. Keep that exclusion alongside focused valuation.
+- **BLOCK — `test-completion-and-valuation-disclosure.R:440–451`** — Moving both summary declarations below opening cash passed all 44 expectations. End the declaration search before opening cash, as the table claims.
+
+**4. Expectation table**
+
+- All 33 changed existing tests and six new tests have rows. The 4,241-line inline diff matches Git apart from trailing whitespace.
+- Row 14 overstates summary declaration ordering. Row 29 obscures the removal of financial-summary assumption protection. Correct both before approval.
+- Row 41 omits the two new missing-equity warning expectations.
+- Row 44 overstates parity coverage. Reopening checks overview and summary, while offline checking covers financial summary alone.
+
+**Notes**
+
+- Crossing the scientific threshold produced a 51-column summary capital row at width 48. A negative synthetic pair reached 52.
+- Duplicating the new bar-native notice passed all 25 witness expectations independently in overview and summary. Actual output is correct. Count occurrences as the declared-session branch does.
+- `amendment.md` reports 16 planted faults despite 17 in the updated witness log.
+
+**Not checked** — Full suite, platform qualification, historical gallery and independent timing. Checkout unchanged.
+
+### Disposition
+
+Open. A third correction round needs the maintainer.
