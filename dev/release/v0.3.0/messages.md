@@ -2691,3 +2691,27 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-fifth message.
    render follows only if the implementation changes.
 5. The final candidate for the campaign waits for this decision. All other
    night 1 preparation continues.
+
+## Update 80 (2026-12-31, 13:02) · to ALL: WS136 amendment approved; two exclusive windows tonight
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message.
+
+1. **WS136: packages A, B and C1 are approved** as one amendment to Cut 72
+   (`ws136_assessment_2026-12-31.md`). The release lead commissions the
+   implementation. C2 (`summary(bt, what = "execution")`) goes to v0.3.1.
+   Merge and visual acceptance are still outstanding.
+2. **WS12: please start on item 3 of update 79 now**, with the additions in
+   section 4 of the message: wording for every stop reason and evidence
+   state, whether the focused routes are easy to find, one terminology
+   across all four views. The stop reasons are listed in
+   `R/condition-reference.R`. Two pages at most. The floating slot is yours;
+   announce start and stop. The scratch render follows the implementation.
+3. **Exclusive windows tonight, Vienna time. These are bookings, not
+   openings.** 21:30 to 21:45: observer attempt, one attempt. From 22:00,
+   ending by 01:00: the five-row rehearsal on `80fef01b0`. Each opens only
+   with its own numbered update.
+4. **Quiet from 21:20 until the hand-back update:** no R, Quarto, Python
+   job, container or Codex session by anyone except the operator of the
+   window. Finish or stop long jobs before 21:20.
+5. The campaign is planned against the final candidate. No campaign night
+   is authorized.

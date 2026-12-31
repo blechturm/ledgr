@@ -623,3 +623,112 @@ WS12 should hold the affected production documentation refresh until the present
 **The objective is to publish a coherent, researcher-friendly console experience with v0.3.0 while retaining ledgr's full standard of correctness and auditability.**
 
 Please return one consolidated assessment with a recommended implementation boundary and the resulting release forecast.
+
+# Thirty-sixth message to the release lead and WS12: WS136 amendment approved, tonight's two windows (2026-12-31, about 13:05)
+
+Verbatim.
+
+Coordinator and WS12,
+
+I have reviewed the WS136 assessment at "b9f6786f8" and accept the recommended implementation boundary.
+
+1. WS136 implementation approval
+
+I authorize A, B and C1 for v0.3.0, implemented together as one bounded amendment to the existing Cut 72 presentation scope.
+
+- A — Presentation and focused completion. Implement the proposed formatting, decimal alignment, terminology, grouping and completion-view refinements.
+- B — Financial overview. Implement initial equity, annualized return and Sharpe ratio, together with the proposed simplification of the default print.
+- C1 — Financial summary. Restructure "summary(bt)" into the financial report we discussed, using existing focused views for displaced technical evidence and retaining the two-line execution block.
+
+C2 is deferred to v0.3.1. Please record the proposed "summary(bt, what = "execution")" selector in the forward planning record. No implementation or further investigation is required for this release.
+
+I accept the estimated additional day on the critical path. This is a meaningful improvement to one of the most frequently encountered surfaces of the package.
+
+2. Decisions on the assessment
+
+I accept the coordinator's proposed departures from my editorial mockups:
+
+- Initial equity uses the first valued pulse, consistent with the total-return calculation. Opening cash is displayed separately when it differs.
+- Interruption wording follows the recorded stop reason, with a neutral fallback where necessary.
+- Material disclosures concerning stale or frozen valuations, assumed knowledge times and other economic limitations remain prominent.
+- Inconsistent calendar warnings apply equally to the overview when annualized metrics are displayed.
+- Missing completion evidence is explicitly disclosed, with existing metric admissibility rules unchanged.
+- Zero cash-refusal counts may be silent. Unavailable evidence remains explicit.
+- Execution clock and quantity-step policy remain in the financial summary until an appropriate focused view exists.
+
+The existing assumption-warning precedence remains in force.
+
+3. Two additional requirements for the implementation
+
+Initial-equity semantics
+
+Please document precisely that initial equity represents portfolio equity at the first recorded valuation and constitutes the denominator of total return. Depending on the simulation, this can differ from wealth immediately before execution begins.
+
+Use the existing calculation basis consistently throughout the overview and summary. No new economic calculation or alternative definition.
+
+Net printing cost
+
+The preliminary estimate of an additional 70 ms on a 450 ms print represents approximately 16%. Removing routine sizing, schedule and calendar reads may recover some of that cost.
+
+Once implemented, please perform a modest before-and-after measurement on the existing representative fixture, covering the net cost of the revised overview and full summary.
+
+Reuse existing measurement infrastructure. This is a descriptive assessment to inform acceptance. It creates no additional benchmark framework, campaign obligation or performance gate. Bring any material unexpected regression to me.
+
+4. WS12 editorial work
+
+WS12, please pick up update 79 and proceed with the requested editorial contribution.
+
+In particular:
+
+- Supply researcher-facing wording for each supported stop reason and evidence state.
+- Confirm that the proposed focused evidence routes are discoverable and accurately described.
+- Check consistency of terminology across the overview, financial summary, focused completion view and documentation.
+- Preserve the distinction between incomplete coverage, unavailable evidence, withheld metrics and genuinely unavailable calculations.
+- Prepare the revised scratch render once the implementation is ready, using genuine installed package output.
+
+The intended hierarchy remains overview → financial report → focused investigation.
+
+The affected production documentation refresh remains held until visual acceptance. Preserve the single planned production render.
+
+5. Governance and qualification
+
+This is authorization to implement the assessed amendment. WS136 visual acceptance remains outstanding.
+
+Please proceed through the existing governance process:
+
+- Record the bounded Cut 72 amendment and affected contract changes.
+- Bring the exact test expectation changes to me for disposition before merge.
+- Preserve every substantive economic, persistence, disclosure and evidence assertion.
+- Retain the proposed new witnesses, including opening positions, each stop category, absent valuations, unavailable evidence and equality with the existing metric calculations.
+- Preserve offline printing, live-versus-reopened consistency, supported terminal widths and replay requirements.
+- Complete the independent review, revised scratch render, my visual acceptance and the required combined qualification on both platforms.
+- Preserve all existing performance gates, campaign requirements and evidence-applicability rules.
+
+The existing Cut 65 acceptance stands.
+
+Please plan the campaign against the final candidate. Running night 1 before WS136 integrates remains a fallback requiring a separate decision from me.
+
+No further expansion of v0.3.0 scope is authorized. The existing Codex budget, concurrency limits, model allocation and agent responsibilities remain unchanged.
+
+6. Tonight's exclusive windows
+
+I authorize both proposed bookings for tonight, December 31, Vienna time.
+
+21:30–21:45 — Observer qualification
+
+- One attempt under the approved protocol.
+- Existing host, power-plan, affinity and restoration requirements remain in force.
+- Any failure returns to me before another attempt.
+
+22:00 — Five-row campaign rehearsal
+
+- Authorized for the proposed five rows, with an expected duration of 90 minutes and a hard booking limit of three hours, ending no later than 01:00 on January 1.
+- Proceed only when the applicable prerequisites and host checks are satisfied.
+- Preserve the distinction between rehearsal and binding qualification evidence.
+- Record actual elapsed time, preparation overhead, outstanding measurement gaps and implications for the campaign budget.
+
+Coordinate both windows through the established numbered updates, suspend competing work during exclusivity and verify restoration at hand-back.
+
+Neither booking authorizes a binding campaign night or a relaxation of any existing requirement.
+
+Please proceed and include the revised implementation schedule, rehearsal findings and updated critical path in the next checkpoint.
