@@ -142,8 +142,8 @@ if (args[[2L]] == "base") {
   green(reads, offline)
 
   red("cash count duplicated", presentation, overview, "ledgr_cash_refusal_line",
-      c('  paste(ledgr_display_quantity(count),', '"cash refusals (insufficient_cash)")'),
-      c('  rep(paste(ledgr_display_quantity(count),', '"cash refusals (insufficient_cash)"), 2L)'),
+      c('  paste0(ledgr_display_quantity(count),', '" (insufficient_cash)")'),
+      c('  rep(paste0(ledgr_display_quantity(count),', '" (insufficient_cash)"), 2L)'),
       "cash refusals (insufficient_cash)")
   red("quoted instrument broken across lines", presentation, overview, "ledgr_cash_refusal_hint",
       "line <- paste(first, instrument, time)",
@@ -155,7 +155,16 @@ if (args[[2L]] == "base") {
   red("zero counted as a warning", presentation, "a clean overview shows DONE",
       "ledgr_cash_refusal_line", "  if (isTRUE(count == 0L)) return(NULL)", "", "cash refusals")
   red("last valuation printed as last execution", presentation, lead, "print.ledgr_run_completion",
-      'entry("Last Executed", labels[6L])', 'entry("Last Executed", labels[5L])', "unknown")
+      'entry("Last Execution", execution)', 'entry("Last Execution", labels[4L])', "none recorded")
+  red("wrong plain stop reason", presentation, lead, "print.ledgr_run_completion",
+      'stop$sentence %||% "not recorded"', '"Wrong stop reason"', "No permissible price available")
+  red("missing Reason Code entry", presentation, lead, "print.ledgr_run_completion",
+      'entry("Reason Code", if (is.null(stop)) "not recorded" else x$stop_reason, "  "),',
+      "", "Reason Code")
+  red("none recorded when completion evidence is unavailable", presentation, unavailable, "print.ledgr_run_completion",
+      'ledgr_result_window(x, NULL, NULL, width), ledgr_cash_refusal_line(x)',
+      'ledgr_result_window(x, NULL, NULL, width), ledgr_cash_refusal_line(x), "Last Execution     none recorded"',
+      "none recorded")
   red("requested and valued through times swapped", presentation, lead, "print.ledgr_run_completion",
       'labels[is.na(instants)] <- "unknown"',
       'labels[is.na(instants)] <- "unknown"\n  labels[c(2L, 4L)] <- labels[c(4L, 2L)]', "16:00:00")

@@ -19,11 +19,11 @@ Print a backtest result
 }
 \details{
 After any assumption warning and its declaring arguments, the overview
-shows the run ID, status and valued period, then headline metrics and
-material disclosures. Initial equity is portfolio equity at the first
-recorded valuation and the denominator of total return. It can differ
-from wealth immediately before execution begins. Opening cash is shown
-separately when it differs. Annualized return and Sharpe use the same
+shows the run ID, status and valued period, then headline metrics, run outcomes
+and a separate Data limitations block when applicable. Initial equity is
+portfolio equity at the first recorded valuation and the denominator of total
+return. It can differ from wealth immediately before execution begins. Opening
+cash is shown separately when it differs. Annualized return and Sharpe use the same
 defaults and admissibility as \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}}.
 A positive cash-refusal count includes an executable
 \code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call and a diagnostics route.

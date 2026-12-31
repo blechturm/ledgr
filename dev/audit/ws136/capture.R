@@ -89,6 +89,8 @@ capture_cases <- function(out) {
 
   clean <- open(ledgr_snapshot_from_df(constant_bars(list(AAA = 10:12))), "clean")
   show("Clean, midnight, zero cash refusals", clean)
+  show("One cash refusal", open(availability_snapshot(list(AAA = c(10, 10))),
+    "one-refusal", strategy = function(ctx, params) c(AAA = 20)))
   bars <- constant_bars(list(AAA = 10:13))
   bars$ts_utc <- as.POSIXct("2020-01-01 09:30:07", tz = "UTC") + 3600 * 0:3
   show("Intraday seconds and one closed trade", open(ledgr_snapshot_from_df(bars), "intraday",
@@ -149,7 +151,7 @@ capture_cases <- function(out) {
     entitlement_time = at, effective_time = at, complete = TRUE, provenance_tier = "snapshot_bound",
     gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE, source = "capture"))
   show("Bar-native dividend with an assumed knowledge time", open(
-    availability_snapshot(list(AAA = rep(10, 4)), families = list(assumed), sessions = NULL),
+    availability_snapshot(list(AAA = rep(10, 4)), families = list(assumed), sessions = NULL, price_basis = NULL),
     "assumed-dividend", opening = held), show_actions = TRUE)
 
   snapshot <- availability_snapshot()

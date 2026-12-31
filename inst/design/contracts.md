@@ -3884,7 +3884,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   In the financial displays, dollar amounts below a magnitude of 1e12 use
   fixed cents and percentages below a ratio magnitude of 1e10 use fixed
   notation. Larger amounts and percentages use scientific notation. Counts
-  use integer notation.
+  use integer notation. In each financial block, `withheld`, `unavailable` and
+  `N/A` end at the percentage column, with any qualification after the label.
   The overview groups initial and final equity, total and annualized
   return, maximum drawdown, Sharpe ratio and closed trades. Initial equity
   is portfolio equity at the first recorded valuation, the denominator of
@@ -4044,7 +4045,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `print(bt)`, `summary(bt)` and printed completion disclose the count
   once when positive and direct those cases to the
   diagnostics and to an executable `ledgr_run_explain()` call keyed by the
-  first counted row. Zero is silent. A missing count prints `Cash refusal count unavailable.`
+  first counted row. The count uses singular or plural wording. Zero is
+  silent. A missing count prints `Cash refusal count unavailable.`
   Cash refusals leave
   window completion, stop evidence and affected IDs unchanged. Run info,
   metrics and inventory do not acquire the count.
@@ -4053,6 +4055,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   windows, terminal status and stop reason, last fully valued and executed
   times, complete or incomplete performance, and affected instrument IDs from
   recorded stop diagnostics; inspection must not reconstruct or persist it.
+  When a valuation is recorded, the focused completion print shows its last
+  fully valued time as Valued Through. With completion evidence it prints
+  Last Execution, using `none recorded` for a missing timestamp. For a stop, Reason shows the
+  plain explanation and Reason Code the recorded code. Both say
+  `not recorded` if the code is missing.
 - `ledgr_results(bt, what = "fills")` returns execution fill rows, including
   opening and closing actions. `ledgr_results(bt, what = "trades")` returns
   closed trade rows only. Public `n_trades` and `win_rate` metrics are computed
@@ -4100,9 +4107,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - The overview and financial summary describe the four existing economic-event
   fidelity states in sentences. The financial summary puts modeled events,
   supplied events with no effect on held instruments, and a declared price
-  basis below annualization. It puts economic limits under Warnings when
-  present. All three displays say ?Economic events unsupported. At least one
-  supplied effect was not represented.? for unsupported fidelity.
+  basis below annualization. The financial displays separate run outcomes from
+  data limitations, including absent economic-event facts, unknown price
+  adjustments and recorded knowledge-time assumptions. With an undeclared
+  price basis, possible double counting is disclosed when corporate-action
+  cash was posted. For unsupported fidelity all three displays say
+  "Economic events unsupported. At least one supplied effect was not represented."
   The focused actions print renders the full policy record and terminal
   outcomes. These disclosures cover the modeled event families (Cut 20 LDG-3108).
 - Terminal outcomes extend `summary(bt, what = "actions")` and

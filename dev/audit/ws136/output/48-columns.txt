@@ -10,14 +10,17 @@ Final Equity           $100.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
-Economic events not supplied. Returns may omit
-  distributions.
-Price basis undeclared. Distributions may be
-  counted twice.
+Data limitations
+  No economic events were supplied.
+  Price adjustments are unknown.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -35,7 +38,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -56,11 +59,13 @@ Execution
 Annualization: 252 periods/year (US equity
   daily, default)
 
-Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
-  Price basis undeclared. Distributions may be
-  counted twice.
+Data limitations
+  No economic events were supplied.
+  Price adjustments are unknown.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -77,8 +82,118 @@ UTC         From         Through
 Requested   2020-01-01   2020-01-03
 Valued      2020-01-01   2020-01-03
 
-Last Fully Valued  2020-01-03
-Last Executed      unknown
+Last Execution     none recorded
+
+See ledgr_results(bt, "diagnostics") for
+  details.
+
+## One cash refusal
+
+print(bt)
+one-refusal | DONE
+2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
+
+Initial Equity         $100.00
+Final Equity           $100.00
+
+Total Return              0.00%
+Annualized Return         0.00%
+Max Drawdown              0.00%
+Sharpe Ratio                N/A
+
+Closed Trades             0
+
+1 cash refusal (insufficient_cash)
+Price basis split_adjusted (declared).
+
+First cash refusal:
+  ledgr_run_explain(bt, "AAA",
+    "2020-01-01 16:00:00")
+See ledgr_results(bt, "diagnostics").
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
+
+Use summary(bt) for metrics and evidence.
+
+print(summary(bt))
+one-refusal | DONE
+2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
+
+Performance
+  Initial Equity               $100.00
+  Final Equity                 $100.00
+
+  Total Return                    0.00%
+  Annualized Return               0.00%
+  Max Drawdown                    0.00%
+
+Risk
+  Annualized Volatility     unavailable
+  Sharpe Ratio                      N/A
+  Risk-Free Rate                  0.00%
+
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable (no
+    closed trades)
+  Average Trade             unavailable (no
+    closed trades)
+
+Exposure
+  Time in Market                  0.00%
+  Final Invested Exposure         0.00%
+
+Execution
+  Execution Clock: declared_sessions
+  Quantity steps: whole units (default).
+
+Annualization: 252 periods/year (US equity
+  daily, default)
+Price basis split_adjusted (declared).
+
+Warnings
+  1 cash refusal (insufficient_cash)
+
+First cash refusal:
+  ledgr_run_explain(bt, "AAA",
+    "2020-01-01 16:00:00")
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation") - prices and
+    history policy
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info(snapshot, bt$run_id) - fill
+    timing and schedule
+
+print(summary(bt, what = "completion"))
+one-refusal | DONE
+
+UTC     Requested           Valued
+From    2020-01-01 16:00:00 2020-01-01 16:00:00
+Through 2020-01-02 16:00:00 2020-01-02 16:00:00
+
+Last Execution     none recorded
+
+1 cash refusal (insufficient_cash)
+
+First cash refusal:
+  ledgr_run_explain(bt, "AAA",
+    "2020-01-01 16:00:00")
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -99,10 +214,13 @@ Sharpe Ratio             36.66
 
 Closed Trades             1
 
-Economic events not supplied. Returns may omit
-  distributions.
-Price basis undeclared. Distributions may be
-  counted twice.
+Data limitations
+  No economic events were supplied.
+  Price adjustments are unknown.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -139,11 +257,13 @@ Execution
 Annualization: 1,008 periods/year (US equity
   custom bars)
 
-Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
-  Price basis undeclared. Distributions may be
-  counted twice.
+Data limitations
+  No economic events were supplied.
+  Price adjustments are unknown.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -160,8 +280,7 @@ UTC     Requested           Valued
 From    2020-01-01 09:30:07 2020-01-01 09:30:07
 Through 2020-01-01 12:30:07 2020-01-01 12:30:07
 
-Last Fully Valued  2020-01-01 12:30:07
-Last Executed      2020-01-01 12:30:07
+Last Execution     2020-01-01 12:30:07
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -178,13 +297,18 @@ Final Equity           $100.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -202,7 +326,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -224,9 +348,12 @@ Annualization: 252 periods/year (US equity
   daily, default)
 Price basis split_adjusted (declared).
 
-Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -245,8 +372,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -263,13 +389,18 @@ Final Equity           $100.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -287,7 +418,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -309,9 +440,12 @@ Annualization: 252 periods/year (US equity
   daily, default)
 Price basis split_adjusted (declared).
 
-Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -330,8 +464,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -348,13 +481,18 @@ Final Equity           $100.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -372,7 +510,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -394,9 +532,12 @@ Annualization: 252 periods/year (US equity
   daily, default)
 Price basis split_adjusted (declared).
 
-Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -415,8 +556,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -444,17 +584,15 @@ Initial Equity      $10,020.00
 Final Equity        $10,020.00
 
 Total Return              0.00%
-Annualized Return   withheld
+Annualized Return      withheld
 Max Drawdown              0.00%
-Sharpe Ratio        withheld
+Sharpe Ratio           withheld
 
 Closed Trades             0
 
 Annualized metrics withheld because the run is
   incomplete.
 2 cash refusals (insufficient_cash)
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
 
 First cash refusal:
@@ -462,6 +600,13 @@ First cash refusal:
     "Buy \"this instrument\" with a deliberately long identifier",
     "2020-01-01 16:00:00")
 See ledgr_results(bt, "diagnostics").
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt, what = "completion") for
   details.
@@ -486,12 +631,12 @@ Performance through last valuation
   Final Equity              $10,020.00
 
   Total Return                    0.00%
-  Annualized Return         withheld
+  Annualized Return            withheld
   Max Drawdown                    0.00%
 
 Risk
-  Annualized Volatility     withheld
-  Sharpe Ratio              withheld
+  Annualized Volatility        withheld
+  Sharpe Ratio                 withheld
   Risk-Free Rate                  0.00%
 
 Trading
@@ -517,13 +662,18 @@ Warnings
   Annualized metrics withheld because the run is
   incomplete.
   2 cash refusals (insufficient_cash)
-  Economic events not supplied. Returns may omit
-  distributions.
 
 First cash refusal:
   ledgr_run_explain(bt,
     "Buy \"this instrument\" with a deliberately long identifier",
     "2020-01-01 16:00:00")
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -544,12 +694,13 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-02 16:00:00
 
-Last Fully Valued  2020-01-02 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
-  Reason             valuation_horizon_exhausted
+  Reason             No permissible price
+                     available
+  Reason Code        valuation_horizon_exhausted
   Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
@@ -588,17 +739,22 @@ Initial Equity         $120.00
 Final Equity           $120.00
 
 Total Return              0.00%
-Annualized Return   withheld
+Annualized Return      withheld
 Max Drawdown              0.00%
-Sharpe Ratio        withheld
+Sharpe Ratio           withheld
 
 Closed Trades             0
 
 Annualized metrics withheld because the run is
   incomplete.
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt, what = "completion") for
   details.
@@ -621,12 +777,12 @@ Performance through last valuation
   Final Equity                 $120.00
 
   Total Return                    0.00%
-  Annualized Return         withheld
+  Annualized Return            withheld
   Max Drawdown                    0.00%
 
 Risk
-  Annualized Volatility     withheld
-  Sharpe Ratio              withheld
+  Annualized Volatility        withheld
+  Sharpe Ratio                 withheld
   Risk-Free Rate                  0.00%
 
 Trading
@@ -651,8 +807,13 @@ Price basis split_adjusted (declared).
 Warnings
   Annualized metrics withheld because the run is
   incomplete.
-  Economic events not supplied. Returns may omit
-  distributions.
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -671,12 +832,13 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-02 16:00:00
 
-Last Fully Valued  2020-01-02 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
-  Reason             valuation_horizon_exhausted
+  Reason             No permissible price
+                     available
+  Reason Code        valuation_horizon_exhausted
   Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
@@ -705,17 +867,22 @@ Initial Equity      unavailable
 Final Equity        unavailable
 
 Total Return        unavailable
-Annualized Return   withheld
+Annualized Return      withheld
 Max Drawdown        unavailable
-Sharpe Ratio        withheld
+Sharpe Ratio           withheld
 
 Closed Trades             0
 
 Annualized metrics withheld because the run is
   incomplete.
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt, what = "completion") for
   details.
@@ -737,12 +904,12 @@ Performance
   Final Equity              unavailable
 
   Total Return              unavailable
-  Annualized Return         withheld
+  Annualized Return            withheld
   Max Drawdown              unavailable
 
 Risk
-  Annualized Volatility     withheld
-  Sharpe Ratio              withheld
+  Annualized Volatility        withheld
+  Sharpe Ratio                 withheld
   Risk-Free Rate                  0.00%
 
 Trading
@@ -767,8 +934,13 @@ Price basis split_adjusted (declared).
 Warnings
   Annualized metrics withheld because the run is
   incomplete.
-  Economic events not supplied. Returns may omit
-  distributions.
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -788,12 +960,13 @@ From    2020-01-01 16:00:00
 Through 2020-01-04 16:00:00
 No portfolio valuation was possible.
 
-Last Fully Valued  unknown
-Last Executed      unknown
+Last Execution     none recorded
 
 Valuation stopped
   Time               2020-01-01 16:00:00 UTC
-  Reason             valuation_horizon_exhausted
+  Reason             No permissible price
+                     available
+  Reason Code        valuation_horizon_exhausted
   Affected IDs       AAA
   Affected Exposure  unknown
   Exposure Basis     Last accepted close (gross)
@@ -827,20 +1000,25 @@ Final Equity           $120.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
 Valuation: STALE - 1 holding valued at a
   permitted stale close (longest age 1 session)
 Valuation: FROZEN - 1 holding frozen (longest 2
   sessions, max 20 or 16.67% of equity); 1 still
   frozen at end worth 20
-Assumption-backed facts: sessions (knowledge
+
+Data limitations
+  No economic events were supplied.
+  Assumption-backed facts: sessions (knowledge
   assumed effective)
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -869,7 +1047,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -892,15 +1070,20 @@ Annualization: 252 periods/year (US equity
 Price basis split_adjusted (declared).
 
 Warnings
-  Economic events not supplied. Returns may omit
-  distributions.
   Valuation: STALE - 1 holding valued at a
   permitted stale close (longest age 1 session)
   Valuation: FROZEN - 1 holding frozen (longest
   2 sessions, max 20 or 16.67% of equity); 1
   still frozen at end worth 20
+
+Data limitations
+  No economic events were supplied.
   Assumption-backed facts: sessions (knowledge
   assumed effective)
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -919,8 +1102,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -1032,8 +1214,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-05 16:00:00 2020-01-05 16:00:00
 
-Last Fully Valued  2020-01-05 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -1051,7 +1232,7 @@ Final Equity           $120.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
@@ -1080,7 +1261,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -1127,8 +1308,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -1152,9 +1332,17 @@ Closed Trades             0
 
 Economic events modeled. Configured settlement
   conventions were exercised.
-Price basis split_adjusted (declared).
-Corporate actions: some knowledge times were
+
+Data limitations
+  Price adjustments are unknown.
+  If prices already include the credited cash,
+  returns may count it twice.
+  Corporate actions: some knowledge times were
   assumed from event dates.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -1195,11 +1383,17 @@ Annualization: 252 periods/year (US equity
   daily, default)
 Economic events modeled. Configured settlement
   conventions were exercised.
-Price basis split_adjusted (declared).
 
-Warnings
+Data limitations
+  Price adjustments are unknown.
+  If prices already include the credited cash,
+  returns may count it twice.
   Corporate actions: some knowledge times were
   assumed from event dates.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -1216,8 +1410,7 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-04 16:00:00
 
-Last Fully Valued  2020-01-04 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 See ledgr_results(bt, "diagnostics") for
   details.
@@ -1226,7 +1419,8 @@ print(summary(bt, what = "actions"))
 
 Corporate-Action Evidence:
 Economic events: MODELED - configured settlement conventions were exercised
-Price basis: split_adjusted (declared)
+Price adjustments are unknown.
+If prices already include the credited cash, returns may count it twice.
 Corporate actions: some knowledge times were assumed from event dates.
   Setting cash_amount:               gross
   Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
@@ -1283,14 +1477,19 @@ Final Equity           $100.00
 Total Return              0.00%
 Annualized Return         0.00%
 Max Drawdown              0.00%
-Sharpe Ratio            N/A
+Sharpe Ratio                N/A
 
 Closed Trades             0
 
 Cash refusal count unavailable.
-Economic events not supplied. Returns may omit
-  distributions.
 Price basis split_adjusted (declared).
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Use summary(bt) for metrics and evidence.
 
@@ -1311,7 +1510,7 @@ Performance
 
 Risk
   Annualized Volatility           0.00%
-  Sharpe Ratio                  N/A
+  Sharpe Ratio                      N/A
   Risk-Free Rate                  0.00%
 
 Trading
@@ -1335,8 +1534,13 @@ Price basis split_adjusted (declared).
 
 Warnings
   Cash refusal count unavailable.
-  Economic events not supplied. Returns may omit
-  distributions.
+
+Data limitations
+  No economic events were supplied.
+
+  Check whether your price data captures all
+  relevant economic events before interpreting
+  returns.
 
 Further details:
   summary(bt, what = "completion")
@@ -1365,12 +1569,13 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-02 16:00:00
 
-Last Fully Valued  2020-01-02 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
-  Reason             valuation_horizon_exhausted
+  Reason             No permissible price
+                     available
+  Reason Code        valuation_horizon_exhausted
   Affected IDs
     LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
     LLLLLLLLLLLLLLLLLLLL
@@ -1392,12 +1597,13 @@ UTC     Requested           Valued
 From    2020-01-01 16:00:00 2020-01-01 16:00:00
 Through 2020-01-04 16:00:00 2020-01-02 16:00:00
 
-Last Fully Valued  2020-01-02 16:00:00
-Last Executed      unknown
+Last Execution     none recorded
 
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
-  Reason             valuation_horizon_exhausted
+  Reason             No permissible price
+                     available
+  Reason Code        valuation_horizon_exhausted
   Affected IDs
     HELD-001, HELD-002, HELD-003, HELD-004,
     HELD-005,

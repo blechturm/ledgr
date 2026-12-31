@@ -514,10 +514,13 @@ test_that("the print headline states an intraday period in full UTC instants and
       "",
       "Closed Trades             1",
       "",
-      "Economic events not supplied. Returns may omit",
-      "  distributions.",
-      "Price basis undeclared. Distributions may be",
-      "  counted twice.",
+      "Data limitations",
+      "  No economic events were supplied.",
+      "  Price adjustments are unknown.",
+      "",
+      "  Check whether your price data captures all",
+      "  relevant economic events before interpreting",
+      "  returns.",
       "",
       "Use summary(bt) for metrics and evidence."
     ) else c(
@@ -534,8 +537,13 @@ test_that("the print headline states an intraday period in full UTC instants and
       "",
       "Closed Trades             1",
       "",
-      "Economic events not supplied. Returns may omit distributions.",
-      "Price basis undeclared. Distributions may be counted twice.",
+      "Data limitations",
+      "  No economic events were supplied.",
+      "  Price adjustments are unknown.",
+      "",
+      if (width == 80L) c("  Check whether your price data captures all relevant economic events before",
+        "  interpreting returns.") else
+        "  Check whether your price data captures all relevant economic events before interpreting returns.",
       "",
       "Use summary(bt) for metrics and evidence."
     )

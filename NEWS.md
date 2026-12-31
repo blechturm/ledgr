@@ -107,11 +107,14 @@
   narrow widths.
 - Snapshot and pulse prints show readable UTC bounds and instants.
 - The backtest overview shows initial and final equity, annualized return
-  and Sharpe ratio, with material limitations and actionable refusal details.
-  Initial equity comes from the first recorded valuation.
+  and Sharpe ratio. Both financial displays separate data limitations from
+  run outcomes and align missing-value labels with percentages. Initial
+  equity comes from the first recorded valuation.
 - The summary groups performance, risk, trading and exposure and links to
   the focused evidence. Focused completion shows requested and valued
-  periods, stop evidence and the run ID. Zero cash refusals are silent.
+  periods, last execution, a plain stop reason with its code, and the run ID.
+  Cash-refusal counts use singular or
+  plural wording. Zero cash refusals are silent.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 

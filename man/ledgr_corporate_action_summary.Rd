@@ -28,7 +28,9 @@ knowledge times assumed from event dates.
 }
 \details{
 The print method shows the full policy record, including each terminal
-outcome, proceeds and label.
+outcome, proceeds and label. It identifies absent economic-event facts or
+unknown price adjustments. When the basis is undeclared and cash was credited,
+it discloses possible double counting.
 
 A refused fact (\code{complete = FALSE}) settles nothing. \code{sealed_refusal_counts}
 counts every sealed refused fact by \code{refusal_reason}. \code{refusal_counts}

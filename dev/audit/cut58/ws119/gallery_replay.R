@@ -298,12 +298,13 @@ ws119_run_screen <- function(text, expected, role) {
     }
     warnings <- as.character(expected$warnings)
     warnings[startsWith(warnings, "Withheld:")] <- "Annualized metrics withheld because the run is incomplete."
-    if (expected$refusals > 0L) warnings <- c(warnings, sprintf("%d cash refusals (insufficient_cash)", expected$refusals))
+    if (expected$refusals > 0L) warnings <- c(warnings, sprintf("%d cash refusal%s (insufficient_cash)",
+      expected$refusals, if (expected$refusals == 1L) "" else "s"))
     wn <- vapply(warnings, function(line) {
       at <- which(entries == line)
       if (length(at) != 1L || length(oc) != 1L) return(NA_integer_)
       if (startsWith(line, "WARNING:")) return(if (at < oc) at else NA_integer_)
-      if (grepl("cash refusals", line, fixed = TRUE)) {
+      if (grepl("cash refusal", line, fixed = TRUE)) {
         call <- match("First cash refusal:", entries)
         start <- if (summary_view) match("Warnings", entries) else boundary
         if (!isTRUE(at > start && at < call)) return(NA_integer_)

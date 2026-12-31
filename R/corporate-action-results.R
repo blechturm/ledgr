@@ -603,10 +603,20 @@ ledgr_corporate_action_knowledge_line <- function(summary) {
   }
 }
 
+ledgr_no_economic_events_line <- "No economic events were supplied."
+
+ledgr_unknown_price_adjustment_lines <- function(actions) {
+  if (!identical(actions$price_basis, "undeclared")) return(NULL)
+  c("Price adjustments are unknown.",
+    if (isTRUE(actions$gross_cash_posted > 0)) {
+      "If prices already include the credited cash, returns may count it twice."
+    })
+}
+
 ledgr_corporate_action_headline <- function(summary) {
   switch(
     summary$corporate_action_fidelity,
-    not_supplied = "Economic events: NOT SUPPLIED - returns may omit distributions",
+    not_supplied = ledgr_no_economic_events_line,
     none = "Economic events: NONE - supplied facts did not affect held instruments",
     modeled = "Economic events: MODELED - configured settlement conventions were exercised",
     unsupported = ledgr_corporate_action_unsupported_line
@@ -616,7 +626,7 @@ ledgr_corporate_action_headline <- function(summary) {
 ledgr_print_corporate_action_headline <- function(summary, fidelity = TRUE) {
   if (isTRUE(fidelity)) cat(ledgr_corporate_action_headline(summary), "\n", sep = "")
   if (identical(summary$price_basis, "undeclared")) {
-    cat("Price basis: UNDECLARED - distribution double counting cannot be ruled out\n")
+    cat(ledgr_unknown_price_adjustment_lines(summary), sep = "\n")
   } else {
     cat("Price basis: ", ledgr_price_basis_display(summary$price_basis, summary$price_basis_default), "\n", sep = "")
   }
@@ -730,6 +740,8 @@ ledgr_print_corporate_action_summary <- function(summary, fidelity = TRUE) {
 }
 
 #' @rdname ledgr_corporate_action_summary
+#' The print identifies absent economic-event facts or unknown price adjustments.
+#' It discloses possible double counting when the basis is undeclared and cash was credited.
 #' @param x A focused corporate-action summary.
 #' @param ... Unused.
 #' @export

@@ -236,6 +236,8 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
   time <- format(first$decision_ts_utc, "%Y-%m-%d %H:%M:%S", tz = "UTC")
   entry <- sprintf('First cash refusal: ledgr_run_explain(bt, %s "%s")', argument, time)
 
+  expect_identical(completion$achieved_end_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+  expect_identical(completion$last_fully_valued_ts_utc, completion$achieved_end_utc)
   objects <- list(bt, overview, completion)
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
@@ -317,7 +319,8 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
   co <- summary(bt, what = "completion")
   expect_identical(co$achieved_start_utc, co$requested_start_utc)
   expect_lt(as.numeric(co$achieved_end_utc), as.numeric(co$requested_end_utc))
-  expect_false(is.na(co$last_fully_valued_ts_utc))
+  expect_identical(co$achieved_end_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+  expect_identical(co$last_fully_valued_ts_utc, co$achieved_end_utc)
   expect_true(is.na(co$last_executed_ts_utc))
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
@@ -354,15 +357,63 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
                            paste(vapply(fields, stamp, ""), collapse = "   "))
         }
       }
-      expect_match(grep("^Last Fully Valued ", focused, value = TRUE), stamp("last_fully_valued_ts_utc"), fixed = TRUE)
-      expect_match(grep("^Last Executed ", focused, value = TRUE), "unknown$")
-      expect_match(grep("^  Reason ", focused, value = TRUE), "valuation_horizon_exhausted$")
+      expect_length(grep("^Last Fully Valued ", focused), 0L)
+      expect_identical(grep("^Last Execution ", focused, value = TRUE), "Last Execution     none recorded")
+      reason <- grep("^  Reason +No permissible", focused)
+      expected_reason <- if (width == 48L) {
+        c("  Reason             No permissible price", "                     available")
+      } else "  Reason             No permissible price available"
+      expect_identical(focused[reason + seq_along(expected_reason) - 1L], expected_reason)
+      expect_identical(grep("^  Reason Code ", focused, value = TRUE), "  Reason Code        valuation_horizon_exhausted")
       expect_match(grep("^  Affected IDs", focused, value = TRUE), "AAA$")
       basis <- grep("^  Exposure Basis", focused)
       expect_match(paste(trimws(focused[basis:(basis + 1L)]), collapse = " "), "Last accepted close (gross)", fixed = TRUE)
       expect_lte(max(nchar(focused, type = "width")), width)
       expect_false(any(grepl("ledgr_run_explain", focused, fixed = TRUE)))
     })
+  }
+
+  reasons <- rbind(
+    c("valuation_horizon_exhausted", "No permissible price for AAA", "No permissible price available"),
+    c("terminal_mark_unavailable", "The price needed to settle AAA was unavailable",
+      "The price needed for settlement was unavailable"),
+    c("terminal_settlement_unsupported", "No supported settlement applied to AAA",
+      "No supported settlement applied"),
+    c("corporate_action_cash_refused", "The corporate-action policy blocked a cash settlement for AAA",
+      "The corporate-action policy blocked a cash settlement"),
+    c("corporate_action_quantity_refused", "The corporate-action policy blocked an action on AAA",
+      "The corporate-action policy blocked an action"),
+    c("risk_mark_unavailable", "Risk checks found no permitted price for a new or larger position in AAA",
+      "Risk checks found no permitted price for a new or larger position"),
+    c("affordability_reconciliation_failed", rep("Recorded cash differed from the expected balance by more than allowed", 2L)),
+    c("future_code", rep("The run stopped before completion", 2L)),
+    c(NA_character_, NA_character_, "not recorded"))
+  for (i in seq_len(nrow(reasons))) {
+    probe <- co
+    probe$stop_reason <- reasons[i, 1L]
+    probe$affected_instrument_ids <- character()
+    probe$affected_exposure <- NA_real_
+    probe$affected_exposure_basis <- NA_character_
+    probe$affected_exposure_ts_utc[] <- NA
+    expect_identical(ledgr:::ledgr_result_stop(probe, "AAA")$sentence,
+      if (is.na(probe$stop_reason)) NULL else reasons[i, 2L])
+    for (width in c(48L, 80L, 120L)) {
+      lines <- withr::with_options(list(width = width), capture.output(print(probe)))
+      reason <- which(grepl("^  Reason( +|$)", lines))[1L]
+      code <- which(grepl("^  Reason Code( +|$)", lines))
+      ids <- grep("^  Affected IDs", lines)
+      joined <- function(from, to, label) {
+        trimws(sub(label, "", paste(trimws(lines[from:to]), collapse = " "), fixed = TRUE))
+      }
+      expect_identical(joined(reason, code - 1L, "Reason"), reasons[i, 3L])
+      expect_match(lines[reason], "^  Reason {13}[^ ]")
+      if (code > reason + 1L) {
+        expect_true(all(grepl("^ {21}[^ ]", lines[seq.int(reason + 1L, code - 1L)])))
+      }
+      expect_identical(joined(code, ids - 1L, "Reason Code"),
+        if (is.na(probe$stop_reason)) "not recorded" else probe$stop_reason)
+      expect_lte(max(nchar(lines[reason:(ids - 1L)], type = "width")), width)
+    }
   }
 
   zero <- co
@@ -523,8 +574,15 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         expect_identical(d$reason_code[rejected], "trading_halted")
         expect_identical(d$reasons[rejected], "trading_halted|insufficient_cash")
       }
-      if (id == "mixed") expect_identical(ledgr::ledgr_results(bt, "fills")$instrument_id, "AAA")
       co <- summary(bt, what = "completion")
+      last_valued <- tail(ledgr::ledgr_results(bt, "equity")$ts_utc, 1L)
+      expect_identical(co$achieved_end_utc, last_valued)
+      expect_identical(co$last_fully_valued_ts_utc, last_valued)
+      if (id == "mixed") {
+        fills <- ledgr::ledgr_results(bt, "fills")
+        expect_identical(fills$instrument_id, "AAA")
+        expect_identical(co$last_executed_ts_utc, fills$ts_utc)
+      }
       expect_identical(co$completion_status, if (stopped) "INCOMPLETE" else "DONE")
       expect_identical(co$affected_instrument_ids, if (stopped) "AAA" else character())
       expect_identical(co$insufficient_cash_count, expected)
@@ -539,6 +597,8 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         expect_identical(result$value, object)
         expect_identical(lines, ws136_display(paste(id, view, sep = "-")))
         if (expected > 0L) {
+          expect_identical(grep("cash refusal[s]? [(]insufficient_cash[)]", trimws(lines), value = TRUE),
+            sprintf("%d cash refusal%s (insufficient_cash)", expected, if (expected == 1L) "" else "s"))
           # The printed call is executable and explains the first refusal.
           start <- which(lines == "First cash refusal:") + 1L
           finish <- start - 1L + match(TRUE, endsWith(lines[start:length(lines)], ")"))
@@ -643,4 +703,25 @@ test_that("the financial stop sentence quotes a comma inside one affected ID", {
     affected_exposure_ts_utc = as.POSIXct("2020-01-03", tz = "UTC"))
   expect_true('No permissible price for "A, B", C (valuation_horizon_exhausted).' %in%
     ledgr:::ledgr_result_stop_block(completion, 120L))
+})
+
+test_that("financial missing labels share the percentage endpoint at supported widths", {
+  values <- c("Long label with percentage" = 0, "Annualized Return" = NA_real_,
+    "Win Rate" = NA_real_, "Sharpe Ratio" = NA_real_, "Closed Trades" = 100000001)
+  for (width in c(48L, 80L, 120L)) for (indent in c("", "  ")) {
+    withr::with_options(list(width = width), {
+      lines <- ledgr:::ledgr_financial_rows(values, c("%", "%", "%", "ratio", "count"), indent,
+        withheld = "Annualized Return", unavailable = "unavailable (no closed trades)")
+      starts <- regexpr("withheld|unavailable|N/A", lines[2:4])
+      expect_identical(as.integer(starts + attr(starts, "match.length") - 1L),
+        rep(nchar(lines[1L]), 3L))
+      expect_match(lines[3L], "unavailable (no closed trades)", fixed = TRUE)
+      expect_match(lines[5L], "100,000,001$", fixed = FALSE)
+      wide <- ledgr:::ledgr_financial_rows(c("Initial Equity" = 999999999999.99,
+        "Total Return" = 0, "Annualized Return" = NA_real_), c("$", "%", "%"), indent,
+        withheld = "Annualized Return")
+      expect_identical(nchar(wide[2:3]), rep(nchar(wide[2L]), 2L))
+      expect_lte(max(nchar(wide)), width)
+    })
+  }
 })

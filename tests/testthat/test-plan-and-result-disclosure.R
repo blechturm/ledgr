@@ -80,11 +80,12 @@ test_that("results disclose assumed session knowledge and mark defaults by value
         "valuation-declared"
       } else "valuation-assumed"))
       shown <- withr::with_options(list(width = width), capture.output(print(run)))
-      at <- grep("^Assumption-backed facts:", shown)
+      at <- grep("^  Assumption-backed facts:", shown)
       expect_length(at, 1L)
       through <- at - 2L + match("", shown[at:length(shown)])
       expect_identical(paste(trimws(shown[at:through]), collapse = " "),
         "Assumption-backed facts: sessions (knowledge assumed effective)")
+      expect_true("Data limitations" %in% shown)
     }
   }
 })
@@ -112,13 +113,18 @@ test_that("results name a membership universe and show no assumption label when 
         "Total Return              0.00%",
         "Annualized Return         0.00%",
         "Max Drawdown              0.00%",
-        "Sharpe Ratio            N/A",
+        "Sharpe Ratio                N/A",
         "",
         "Closed Trades             0",
         "",
-        "Economic events not supplied. Returns may omit",
-        "  distributions.",
         "Price basis split_adjusted (declared).",
+        "",
+        "Data limitations",
+        "  No economic events were supplied.",
+        "",
+        "  Check whether your price data captures all",
+        "  relevant economic events before interpreting",
+        "  returns.",
         "",
         "Use summary(bt) for metrics and evidence."
       ) else c(
@@ -130,12 +136,18 @@ test_that("results name a membership universe and show no assumption label when 
         "Total Return              0.00%",
         "Annualized Return         0.00%",
         "Max Drawdown              0.00%",
-        "Sharpe Ratio            N/A",
+        "Sharpe Ratio                N/A",
         "",
         "Closed Trades             0",
         "",
-        "Economic events not supplied. Returns may omit distributions.",
         "Price basis split_adjusted (declared).",
+        "",
+        "Data limitations",
+        "  No economic events were supplied.",
+        "",
+        if (width == 80L) c("  Check whether your price data captures all relevant economic events before",
+          "  interpreting returns.") else
+          "  Check whether your price data captures all relevant economic events before interpreting returns.",
         "",
         "Use summary(bt) for metrics and evidence."
       ))

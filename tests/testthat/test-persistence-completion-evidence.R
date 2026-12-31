@@ -276,6 +276,8 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   expect_false(anyNA(requested))
   expect_false(ledgr:::ledgr_ts_utc_all_midnight(requested))
   expect_true(all(is.na(c(completion$achieved_start_utc, completion$achieved_end_utc))))
+  expect_identical(completion$last_fully_valued_ts_utc, completion$achieved_end_utc)
+  expect_identical(completion$last_executed_ts_utc, completion$achieved_end_utc)
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
       shown <- capture.output(display <- withVisible(print(bt)))

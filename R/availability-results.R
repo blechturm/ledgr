@@ -154,8 +154,9 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #' by decision time and then diagnostic sequence, from the same rows. They
 #' are `NA_character_` and a missing UTC time when the count is `0L` or
 #' unavailable. The print offers `ledgr_run_explain()` with both keys and
-#' returns `x` invisibly. The print shows requested and valued periods, the
-#' last valuation and execution, and any recorded stop. Zero cash refusals
+#' returns `x` invisibly. With completion evidence, the print shows requested
+#' and valued periods, the last execution or `none recorded`, and any stop in
+#' plain language with its reason code. Zero cash refusals
 #' are silent. A missing count prints `Cash refusal count unavailable.`
 #' @seealso [summary.ledgr_backtest()]
 #' @name ledgr_run_completion
@@ -243,8 +244,8 @@ ledgr_cash_refusal_line <- function(completion) {
   count <- completion$insufficient_cash_count
   if (isTRUE(count == 0L)) return(NULL)
   if (is.na(count)) return("Cash refusal count unavailable.")
-  paste(ledgr_display_quantity(count),
-        "cash refusals (insufficient_cash)")
+  paste0(ledgr_display_quantity(count), " cash refusal",
+    if (count == 1L) "" else "s", " (insufficient_cash)")
 }
 
 ledgr_cash_refusal_routes <- function(completion, width) {
@@ -319,7 +320,7 @@ print.ledgr_run_completion <- function(x, ...) {
   }
 
   instants <- c(x$requested_start_utc, x$requested_end_utc, x$achieved_start_utc,
-                x$achieved_end_utc, x$last_fully_valued_ts_utc, x$last_executed_ts_utc)
+                x$achieved_end_utc, x$last_executed_ts_utc)
   labels <- ledgr_display_time(instants)
   labels[is.na(instants)] <- "unknown"
   date_width <- max(7L, ledgr_text_width(labels[1:4]))
@@ -344,15 +345,18 @@ print.ledgr_run_completion <- function(x, ...) {
   entry <- function(label, value, indent = "") {
     ledgr_display_entry(label, value, width, label_width = 18L, indent = indent)
   }
-  cat(c("", windows, "", entry("Last Fully Valued", labels[5L]), entry("Last Executed", labels[6L])),
-    sep = "\n")
+  execution <- if (is.na(x$last_executed_ts_utc)) "none recorded" else labels[5L]
+  cat(c("", windows, "", entry("Last Execution", execution)), sep = "\n")
   if (!identical(status, "DONE")) {
-    stop <- ledgr_result_stop(x, "")
+    stop <- ledgr_result_stop(x)
+    reason_prefix <- paste0("  ", ledgr_pad_text("Reason", 18L), " ")
     at <- x$affected_exposure_ts_utc
     basis <- x$affected_exposure_basis
     cat(c("", stop$heading %||% "Run stopped",
       entry("Time", if (is.na(at)) "not recorded" else paste(ledgr_display_time(at), "UTC"), "  "),
-      entry("Reason", if (is.na(x$stop_reason)) "unknown" else x$stop_reason, "  "),
+      ledgr_wrap_text(stop$sentence %||% "not recorded", prefix = reason_prefix,
+        indent = strrep(" ", nchar(reason_prefix)), width = width),
+      entry("Reason Code", if (is.null(stop)) "not recorded" else x$stop_reason, "  "),
       paste0("  ", ledgr_focused_affected_ids(x$affected_instrument_ids, width - 2L)),
       entry("Affected Exposure", if (is.finite(x$affected_exposure)) {
         paste0("$", formatC(x$affected_exposure, format = "f", digits = 2L, big.mark = ",", decimal.mark = "."))

@@ -41,8 +41,9 @@ status \code{DONE} even when some purchases were refused.
 by decision time and then diagnostic sequence, from the same rows. They
 are \code{NA_character_} and a missing UTC time when the count is \code{0L} or
 unavailable. The print offers \code{ledgr_run_explain()} with both keys and
-returns \code{x} invisibly. The print shows requested and valued periods, the
-last valuation and execution, and any recorded stop. Zero cash refusals
+returns \code{x} invisibly. With completion evidence, the print shows requested
+and valued periods, the last execution or \verb{none recorded}, and any stop in
+plain language with its reason code. Zero cash refusals
 are silent. A missing count prints \verb{Cash refusal count unavailable.}
 }
 

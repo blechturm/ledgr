@@ -24,6 +24,7 @@ test_that("fixed baskets ignore membership and an undeclared basis stays distinc
       expect_null(bt$config$data$price_basis)
       expect_true(corporate$price_basis_default)
       expect_output(print(bt), "assumed default", fixed = TRUE)
+      expect_false("  Price adjustments are unknown." %in% capture.output(print(summary(bt))))
     } else {
       expect_identical(bt$config$data$price_basis, "split_adjusted")
       expect_false(corporate$price_basis_default)
@@ -51,7 +52,7 @@ test_that("a bar-native experiment runs with an undeclared basis and shows it as
   # Not the assumed split-adjusted default of an availability-aware run.
   expect_identical(corporate$price_basis, "undeclared")
   expect_false(corporate$price_basis_default)
-  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis undeclared.")))
+  expect_true(any(startsWith(utils::capture.output(print(bt)), "  Price adjustments are unknown.")))
   expect_false(any(grepl("assumed default", utils::capture.output(print(bt)), fixed = TRUE)))
 })
 

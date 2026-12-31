@@ -148,7 +148,12 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
 test_that("absent unheld and represented facts have distinct economic event headlines", {
   absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
   expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
-  expect_true(any(grepl("Economic events not supplied.", capture.output(print(absent)), fixed = TRUE)))
+  for (object in list(absent, summary(absent), summary(absent, what = "actions"))) {
+    lines <- capture.output(print(object))
+    expect_false(any(grepl("dividends?|distributions?", lines, ignore.case = TRUE)))
+    expect_true("No economic events were supplied." %in% trimws(lines))
+    expect_true("Price adjustments are unknown." %in% trimws(lines))
+  }
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
   snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
     venue_id = "XNYS", knowledge_time = NULL)
@@ -169,7 +174,8 @@ test_that("absent unheld and represented facts have distinct economic event head
       if (qty == 0) "Economic events supplied. No held instruments were affected." else
         "Economic events modeled. Configured settlement conventions were exercised.",
       "Price basis split_adjusted (declared)."))
-    expect_false("Warnings" %in% financial)
+    expect_false(any(c("Warnings", "Data limitations") %in% financial))
+    expect_false("Data limitations" %in% capture.output(print(bt)))
     close(bt)
   }
 })
@@ -485,4 +491,28 @@ test_that("corporate-action knowledge assumptions follow the sealed header throu
         .package = "ledgr")
     }
   })
+})
+
+test_that("undeclared adjustments warn about double counting only for credited corporate cash", {
+  facts <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "AAA", 1))
+  snapshot <- availability_snapshot(families = list(facts), sessions = NULL, price_basis = NULL)
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+  for (quantity in c(0, 2)) {
+    opening <- if (quantity == 0) ledgr::ledgr_opening(100) else
+      ledgr::ledgr_opening(100, positions = c(AAA = quantity), cost_basis = c(AAA = 10))
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = opening, cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    withr::defer(close(bt))
+    financial <- summary(bt)
+    expect_identical(financial$actions$price_basis, "undeclared")
+    expect_identical(financial$actions$gross_cash_posted, quantity)
+    for (object in list(bt, financial, financial$actions)) {
+      lines <- trimws(capture.output(print(object)))
+      expect_true("Price adjustments are unknown." %in% lines)
+      expect_false("No economic events were supplied." %in% lines)
+      expect_identical("If prices already include the credited cash, returns may count it twice." %in% lines,
+        quantity != 0)
+    }
+  }
 })

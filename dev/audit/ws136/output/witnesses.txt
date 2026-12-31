@@ -1,10 +1,10 @@
-PASS the overview keeps the valued period (62 expectations)
+PASS the overview keeps the valued period (64 expectations)
 PASS status formatting uses the equity bounds (2 expectations)
 PASS a clean overview shows DONE (36 expectations)
-PASS a summary lead keeps the stop (63 expectations)
+PASS a summary lead keeps the stop (194 expectations)
 PASS the warning names both assumptions (44 expectations)
 PASS without completion evidence both prints (21 expectations)
-PASS a stop on the first pulse (97 expectations)
+PASS a stop on the first pulse (99 expectations)
 PASS held refused facts count as unsupported (66 expectations)
 PASS a saved summary prints offline (33 expectations)
 FAIL cash count duplicated (9 failures/errors)
@@ -15,9 +15,9 @@ FAIL cash count duplicated (9 failures/errors)
     "  incomplete."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
-    "Economic events not supplied. Returns may omit"
-    "  distributions."
     "Price basis split_adjusted (declared)."
+    ""
+    "First cash refusal:"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[48:54] vs expected[48:53]
@@ -25,12 +25,12 @@ FAIL cash count duplicated (9 failures/errors)
     "  incomplete."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
-    "  Economic events not supplied. Returns may omit"
-    "  distributions."
     ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt,"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
-  actual[20:26] vs expected[20:25]
+  actual[21:27] vs expected[21:26]
     "  withheld."
     ""
     "2 cash refusals (insufficient_cash)"
@@ -45,9 +45,9 @@ FAIL cash count duplicated (9 failures/errors)
     "Annualized metrics withheld because the run is incomplete."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
-    "Economic events not supplied. Returns may omit distributions."
     "Price basis split_adjusted (declared)."
     ""
+    "First cash refusal:"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[39:45] vs expected[39:44]
@@ -55,9 +55,9 @@ FAIL cash count duplicated (9 failures/errors)
     "  Annualized metrics withheld because the run is incomplete."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
-    "  Economic events not supplied. Returns may omit distributions."
     ""
     "First cash refusal:"
+    "  ledgr_run_explain(bt,"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[17:23] vs expected[17:22]
@@ -68,6 +68,16 @@ FAIL cash count duplicated (9 failures/errors)
     ""
     "First cash refusal:"
     "  ledgr_run_explain(bt,"
+  Expected `shown` to be identical to `expected_output[[i]]`.
+  Differences:
+  actual[39:45] vs expected[39:44]
+    "Warnings"
+    "  Annualized metrics withheld because the run is incomplete."
+    "  2 cash refusals (insufficient_cash)"
+  - "  2 cash refusals (insufficient_cash)"
+    ""
+    "First cash refusal:"
+    "  ledgr_run_explain(bt, \"Buy \\\"this instrument\\\" with a deliberately long identifier\", \"2020-01-01 16:00:00\")"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[17:23] vs expected[17:22]
@@ -81,7 +91,7 @@ FAIL cash count duplicated (9 failures/errors)
 FAIL quoted instrument broken across lines (3 failures/errors)
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
-  actual[33:40] vs expected[33:39]
+  actual[31:38] vs expected[31:37]
     ""
     "First cash refusal:"
     "  ledgr_run_explain(bt,"
@@ -109,29 +119,85 @@ FAIL zero counted as a warning (9 failures/errors)
 FAIL last valuation printed as last execution (6 failures/errors)
   Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
   Differences:
-  actual[7:13] vs expected[7:13]
+  actual[6:12] vs expected[6:12]
+    "From    2020-01-01 16:00:00 2020-01-01 16:00:00"
     "Through 2020-01-04 16:00:00 2020-01-02 16:00:00"
     ""
-    "Last Fully Valued  2020-01-02 16:00:00"
-  - "Last Executed      2020-01-02 16:00:00"
-  + "Last Executed      unknown"
+  - "Last Execution     2020-01-02 16:00:00"
+  + "Last Execution     none recorded"
     ""
     "Valuation stopped"
     "  Time               2020-01-03 16:00:00 UTC"
-  Expected `grep("^Last Executed ", focused, value = TRUE)` to match regexp "unknown$".
-  Actual text:
-  x | Last Executed      2020-01-02 16:00:00
+  Expected `grep("^Last Execution ", focused, value = TRUE)` to be identical to "Last Execution     none recorded".
+  Differences:
+  `actual`:   "Last Execution     2020-01-02 16:00:00"
+  `expected`: "Last Execution     none recorded"
   Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
   Differences:
-  actual[5:11] vs expected[5:11]
+  actual[4:10] vs expected[4:10]
+    "Requested   2020-01-01 16:00:00   2020-01-04 16:00:00"
     "Valued      2020-01-01 16:00:00   2020-01-02 16:00:00"
     ""
-    "Last Fully Valued  2020-01-02 16:00:00"
-  - "Last Executed      2020-01-02 16:00:00"
-  + "Last Executed      unknown"
+  - "Last Execution     2020-01-02 16:00:00"
+  + "Last Execution     none recorded"
     ""
     "Valuation stopped"
     "  Time               2020-01-03 16:00:00 UTC"
+FAIL wrong plain stop reason (33 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[8:14] vs expected[8:14]
+    ""
+    "Valuation stopped"
+    "  Time               2020-01-03 16:00:00 UTC"
+  - "  Reason             Wrong stop reason"
+  + "  Reason             No permissible price available"
+    "  Reason Code        valuation_horizon_exhausted"
+    "  Affected IDs       AAA"
+    "  Affected Exposure  $20.00"
+  Expected `focused[reason + seq_along(expected_reason) - 1L]` to be identical to `expected_reason`.
+  Differences:
+  `actual`:
+  `expected`: "  Reason             No permissible price available"
+  Expected `joined(reason, code - 1L, "Reason")` to be identical to `reasons[i, 3L]`.
+  Differences:
+  `actual`:   "Wrong stop reason"
+  `expected`: "No permissible price available"
+FAIL missing Reason Code entry (7 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[12:17] vs expected[12:18]
+    "Valuation stopped"
+    "  Time               2020-01-03 16:00:00 UTC"
+    "  Reason             No permissible price"
+    "                     available"
+  + "  Reason Code        valuation_horizon_exhausted"
+    "  Affected IDs       AAA"
+    "  Affected Exposure  $20.00"
+    "  Exposure Basis     Last accepted close (gross)"
+  Expected `grep("^  Reason Code ", focused, value = TRUE)` to be identical to "  Reason Code        valuation_horizon_exhausted".
+  Differences:
+  `actual`:
+  `expected`: "  Reason Code        valuation_horizon_exhausted"
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[9:14] vs expected[9:15]
+    ""
+    "Valuation stopped"
+    "  Time               2020-01-03 16:00:00 UTC"
+    "  Reason             No permissible price available"
+  + "  Reason Code        valuation_horizon_exhausted"
+    "  Affected IDs       AAA"
+    "  Affected Exposure  $20.00"
+    "  Exposure Basis     Last accepted close (gross)"
+FAIL none recorded when completion evidence is unavailable (1 failures/errors)
+  Expected `focused` to be identical to `c(...)`.
+  Differences:
+  actual[3:6] vs expected[3:5]
+    "Completion evidence unavailable."
+    "Coverage of the requested period cannot be verified."
+    "Cash refusal count unavailable."
+  - "Last Execution     none recorded"
 FAIL requested and valued through times swapped (8 failures/errors)
   Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
   Differences:
@@ -142,8 +208,8 @@ FAIL requested and valued through times swapped (8 failures/errors)
   - "Through 2020-01-02 16:00:00 2020-01-04 16:00:00"
   + "Through 2020-01-04 16:00:00 2020-01-02 16:00:00"
     ""
-    "Last Fully Valued  2020-01-02 16:00:00"
-    "Last Executed      unknown"
+    "Last Execution     none recorded"
+    ""
   Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = " ")`.
   Differences:
   `actual`:   "2020-01-02 16:00:00 2020-01-04 16:00:00"
@@ -159,8 +225,8 @@ FAIL requested and valued through times swapped (8 failures/errors)
   - "Valued      2020-01-01 16:00:00   2020-01-04 16:00:00"
   + "Valued      2020-01-01 16:00:00   2020-01-02 16:00:00"
     ""
-    "Last Fully Valued  2020-01-02 16:00:00"
-    "Last Executed      unknown"
+    "Last Execution     none recorded"
+    ""
   Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = "   ")`.
   Differences:
   `actual`:   "2020-01-01 16:00:00   2020-01-02 16:00:00"
@@ -339,7 +405,7 @@ FAIL incorrect exposure-basis suffix at width 120 (2 failures/errors)
   Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
   Differences:
   actual[12:18] vs expected[12:18]
-    "  Reason             valuation_horizon_exhausted"
+    "  Reason Code        valuation_horizon_exhausted"
     "  Affected IDs       AAA"
     "  Affected Exposure  $20.00"
   - "  Exposure Basis     Last accepted close (net)"

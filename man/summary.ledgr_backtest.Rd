@@ -90,7 +90,8 @@ every component inside one held connection. \code{\link[=ledgr_compute_metrics]{
 its own local evidence boundary.
 
 The print groups performance, risk, trading and exposure. It shows the
-execution clock, quantity-step policy, annualization and material warnings.
+execution clock, quantity-step policy, annualization, warnings and a separate
+Data limitations block when applicable.
 Initial equity is portfolio equity at the first recorded valuation and the
 denominator of total return. It can differ from wealth immediately before
 execution begins. Opening cash is shown separately when it differs.
