@@ -11,11 +11,12 @@ ledgr_sweep_retention(
 }
 \arguments{
 \item{returns}{Character scalar. \code{"none"} keeps the current scalar-only sweep
-output. \code{"completed"} requests retained net equity/return series for
-completed candidates.}
+output. \code{"completed"} keeps net equity and period returns for completed
+candidates and the valued prefixes of stopped candidates.}
 
 \item{trades}{Character scalar. \code{"none"} keeps no trade evidence. \code{"closed"}
-requests retained closed-trade evidence for completed candidates.}
+keeps closed trades for completed and stopped candidates. Name a stopped
+candidate in \code{\link[=ledgr_sweep_trades]{ledgr_sweep_trades()}} to investigate its trades.}
 }
 \value{
 A \code{ledgr_sweep_retention} object.

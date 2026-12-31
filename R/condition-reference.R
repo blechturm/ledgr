@@ -257,8 +257,10 @@
 #' requested for an unknown `candidate_id`.
 #'
 #' `ledgr_sweep_returns_candidate_not_completed` is raised when retained
-#' returns are requested for a failed candidate or for a completed candidate
-#' whose retained rows are missing.
+#' histories are requested for failed candidates, a completed-only request
+#' contains ineligible candidates or wide output has no population.
+#' Wide refusals list `excluded_candidate_ids`. Missing promised history
+#' carries `reason = "missing_promised_evidence"`.
 #'
 #' `ledgr_sweep_returns_first_row_invalid` is raised when retained return rows
 #' do not carry the required structural first-row `NA_real_` period return.
@@ -279,7 +281,12 @@
 #' are requested for a failed candidate.
 #'
 #' `ledgr_sweep_trades_candidate_not_retained` is raised when retained trades
-#' are missing for a completed candidate that reports closed trades.
+#' are missing for an owner that reports closed trades, with
+#' `reason = "missing_promised_evidence"`.
+#'
+#' `ledgr_sweep_trades_excluded` warns once when the default trade pool
+#' excludes candidates. Its `excluded_candidate_ids` follow view order.
+#' Name an incomplete candidate explicitly to inspect its closed trades.
 #'
 #' `ledgr_incomplete_sweep_candidate` is raised when candidate extraction is
 #' requested for an `INCOMPLETE` sweep row. `ledgr_promote_incomplete_candidate`
@@ -628,6 +635,7 @@
 #' @aliases ledgr_sweep_trades_candidate_not_found
 #' @aliases ledgr_sweep_trades_candidate_not_completed
 #' @aliases ledgr_sweep_trades_candidate_not_retained
+#' @aliases ledgr_sweep_trades_excluded
 #' @aliases ledgr_incomplete_sweep_candidate ledgr_promote_incomplete_candidate
 #' @aliases ledgr_seed_rule_mismatch
 #' @aliases ledgr_validation_pbo_incomplete_panel ledgr_missing_package

@@ -47,7 +47,10 @@ ledgr_sweep_returns_xts(
 \arguments{
 \item{x}{A \code{ledgr_sweep_results} object.}
 
-\item{candidates}{Optional character vector of \code{candidate_id} values.}
+\item{candidates}{Optional character vector of candidate IDs in the
+requested order. Long histories and named trade requests allow
+\code{INCOMPLETE} candidates. Wide exports require distinct completed IDs.
+No export supplies observations for failed candidates.}
 
 \item{value}{Value to widen. \code{"returns"} uses \code{period_return}; \code{"equity"}
 uses \code{equity}.}
@@ -60,7 +63,7 @@ candidate to share the same timestamp grid after first-row handling.}
 \code{candidate_id}, \code{status}, \code{ts_utc}, \code{equity}, and \code{period_return}.
 \code{ledgr_sweep_trades()} returns retained closed-trade evidence with
 \code{sweep_id}, \code{candidate_id}, \code{candidate_row}, \code{trade_seq}, \code{close_ts_utc},
-\code{realized_pnl}, and \code{win_loss}.
+\code{realized_pnl}, \code{win_loss}, and character \code{status}, including for zero rows.
 \code{ledgr_sweep_returns_wide()} returns a tibble with \code{ts_utc} followed by
 one column per candidate. \code{ledgr_sweep_returns_panel()} returns a classed
 list with normalized long evidence, a numeric matrix, UTC timestamps, the
@@ -72,21 +75,27 @@ adapter-shaped projections over that normalized panel.
 \description{
 \code{ledgr_sweep_returns()} returns the retained long net portfolio equity and
 adjacent-period return series for completed and explicitly labelled
-incomplete sweep candidates. Complete-performance panel projections exclude
-incomplete candidates.
-returns are net strategy returns only; they are not benchmark-relative
-returns and they do not include gross-vs-net attribution.
+incomplete sweep candidates. The first return for each candidate is
+missing. A stop before the first valuation gives zero observations.
+Returns are net strategy returns without benchmark or fee attribution.
+Complete-performance panels exclude incomplete candidates by default.
+Choose retention before execution. An unavailable series cannot be
+recovered from the summary.
 }
 \section{Functions}{
 \itemize{
-\item \code{ledgr_sweep_trades()}: Return retained closed-trade evidence for
-completed sweep candidates. This evidence is captured at sweep time from
-closed trade rows and is not reconstructed from saved fills.
+\item \code{ledgr_sweep_trades()}: Return closed trades from completed owners
+by default. One \code{ledgr_sweep_trades_excluded} warning lists all excluded
+IDs in view order, even when none qualify. Name stopped candidates
+explicitly for their trades. Zero closed trades give a typed empty
+result. Trades must have been retained during the sweep.
 
 \item \code{ledgr_sweep_returns_wide()}: Return retained sweep return or equity
-series in wide form. Use the long form when you want candidate metadata
-beside each row; use the wide form when an external metric package expects
-one return/equity column per candidate. Candidate IDs that collide with the
+series for a nonempty completed population. A mixed default request
+refuses and lists the excluded IDs. Request completed IDs explicitly or
+use long histories for stopped prefixes. Timestamps follow first appearance
+across candidates. Missing observations in ragged series remain missing.
+Candidate IDs that collide with the
 structural \code{ts_utc} column or the reserved \code{..ledgr_candidate_} prefix are
 represented by that prefix followed by their lowercase UTF-8 hex bytes.
 
@@ -133,8 +142,11 @@ sweep <- ledgr_sweep(
 
 long <- ledgr_sweep_returns(sweep)
 long[!is.na(long$period_return), ]
-ledgr_sweep_returns_wide(sweep, value = "equity")
+completed <- sweep$candidate_id[sweep$status == "DONE"]
+ledgr_sweep_returns_wide(sweep, completed, value = "equity")
 ledgr_sweep_trades(sweep)
+stopped <- sweep$candidate_id[sweep$status == "INCOMPLETE"]
+if (length(stopped)) ledgr_sweep_trades(sweep, stopped)
 
 returns <- ledgr_sweep_returns_matrix(sweep)
 dim(returns)
