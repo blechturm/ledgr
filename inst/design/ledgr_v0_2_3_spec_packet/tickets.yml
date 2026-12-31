@@ -12623,6 +12623,24 @@ cuts:
     authority: "WS13 T7, both 2026-12-30 amendments in the [maintainer decisions](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), and the release CI playbook."
     sequencing: "Register witnesses first. Scratch preparation and drafting may overlap. Integrate after registration. Census and close follow integration and authorized rehearsal."
     identity: "Binds the candidate SHA, exact G0 tarball, site contents and terminal evidence. No durable identity or stored-format change."
+  - id: 75
+    name: "Clear the blocking formatting lint gate"
+    cut: "2026-12-31"
+    status: "open"
+    workstreams: [139]
+    accepted: >-
+      Maintainer approved option A of the [proposal](https://github.com/blechturm/ledgr/blob/f8b63341e/dev/release/v0.3.0/lint_cleanup_proposal.md) on 2026-12-29
+      ([record](https://github.com/blechturm/ledgr/blob/f8b63341e/dev/release/v0.3.0/maintainer_decisions_2026-12-29.md), "Lint cleanup: option A approved"): one cut of two separately
+      reviewable commits, layout first, then the specified mechanical token-level changes; the blocking lint configuration kept
+      without suppressions or exceptions; the equivalence checker of the second commit restricted to the authorized transformations;
+      deparsed function bodies and source representations accounted for in fingerprints and strategy identity. Every economic
+      assertion, expected value, fixture, identity requirement, review and gate is preserved. Unexpected identity movement or a
+      non-mechanical change returns to the maintainer.
+    recount: "2026-12-31 on 1f6825de9, as the approval requires: 419 findings in 74 files on 245 lines (58 in R/, 361 in tests/). Layout 186 (143 opening braces, 17 closing braces, 26 commas); token-level 233 (133 semicolons, 65 multi-line function bodies, 35 if/else branch pairs). Same six kinds as the 399 of the proposal."
+    cut_review: "Drafted by a Codex session and read by the release lead before approval. An independent Codex coverage check of this entry is due before implementation."
+    authority: "Cut 71, Lint; WS13 certification gate G1; [contract verification release gates](../contracts.md#contract-verification-release-gates)."
+    sequencing: "After Cut 64, Cut 65 and WS136, all integrated. LDG-3475 then LDG-3476. Before the settled-tree qualification of Cut 73 and the final campaign candidate. After integration the release lead brings the maintainer one applicability assessment of the Cut 64 gate record over all changes since its window; no advance waiver."
+    identity: "No movement expected in any durable identity, stored format or output. Compared by value on installed builds before and after, not inferred from equal expression trees. Worker bootstrap digests of package sources change with the build and must agree within one build."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14860,6 +14878,12 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After integrated witnesses and authorized rehearsal, before final certification", reason: "Verify gate coverage, exact inputs, durable evidence, readiness and publication refusals."}
+  - id: 139
+    name: "Formatting lint cleanup"
+    cut: 75
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3476", reason: "Independent equivalence and identity verification of both commits: whitespace only in the first, only the three authorized transformations in the second."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -30400,3 +30424,27 @@ tickets:
     acceptance:
       - "The coordinator's original-failure record precedes any eligible rerun. The checklist refuses every ineligible case in the proposal's Section 3."
       - "The independent inventory accounts for every binding obligation and detects the planted omission. Missing bindings, rehearsal evidence or measurements fail close."
+  - id: "LDG-3475"
+    title: "Layout-only lint cleanup"
+    workstream: 139
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3468"]
+    scope: "The 186 layout findings of the recount under R/ and tests/: brace placement and the space after a comma, with adjacent indentation. Own commit."
+    acceptance:
+      - "Every changed file has an identical stream of tokens, literals and comments and an identical expression tree before and after; the checker fails on a changed literal, a changed comment and a changed expression boundary."
+      - "No file added or removed; no change outside flagged spans and their indentation."
+  - id: "LDG-3476"
+    title: "Authorized token-level lint cleanup"
+    workstream: 139
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3475"]
+    scope: "The 233 token-level findings: a compound semicolon becomes a newline, a multi-line function body is wrapped in braces, an if/else with braces on one branch gets them on both. Nothing else. Own commit."
+    acceptance:
+      - "Before editing, an inventory of every place where ledgr deparses a function body or hashes source text, including test fixtures that pin such values, and for each edited function whether it can reach one."
+      - "The checker accepts exactly the three transformations and fails on any other token or tree difference."
+      - "Snapshot, strategy, configuration, run and output identities are equal by value before and after on installed builds. Any movement returns to the maintainer."
+      - "The blocking lint job reports zero findings with the unchanged configuration; whole suite, debug comparison and both package checks in the combined qualification."

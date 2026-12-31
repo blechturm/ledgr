@@ -143,7 +143,7 @@ about 250 ms of a 390 ms print, and the summary and metrics repeat it.
 This direction follows the compute-once principle and should stay valid if
 the accounting is extended to short selling and other transaction types.
 
-Evidence from the [v0.3.0 feasibility check](https://github.com/blechturm/ledgr/blob/fix/ws136-amendment/dev/audit/ws136/print_cost.md),
+Evidence from the [v0.3.0 feasibility check](https://github.com/blechturm/ledgr/blob/1f6825de9/dev/audit/ws136/print_cost.md),
 for the closed-trade count without replay:
 
 - **Counting sell fills** was exact on the runs tried, but only because
