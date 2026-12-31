@@ -331,6 +331,22 @@ exists. The lead announces each new baseline and any invalidation here.
     - Morning and evening checkpoints carry four lines: allowance remaining,
       use against budget, sessions active and planned, schedule risk.
 
+14. **Claude allocation and consumption, until the weekly reset on Sunday,
+    January 3, 14:00** (maintainer, 2026-12-31; verbatim in
+    `maintainer_decisions_2026-12-31.md`, "Twenty-ninth message"; replaces
+    item 11 where they differ).
+    - Release lead on Opus. WS3/WS9 on Fable for campaign preparation,
+      parity, private-data boundaries and measurement operations.
+      Exceptional independent reviews (material economic correctness,
+      difficult architecture) may use Fable; routine reviews and delegated
+      execution stay with Codex under items 12 and 13.
+    - Daily targets across all Claude sessions: about 20 points of the
+      weekly all-model allowance and about 25 points of the Fable allowance.
+      Reading at 10:55 on December 31: 76% and 93% remaining. No
+      discretionary Fable reset is left. The maintainer supplies readings at
+      the morning checkpoints; reassessment on January 1.
+    - No increase in Codex consumption follows from this.
+
 ## Integration line
 
 The integration line is a dedicated branch, `integration/v0.3.0`, started

@@ -50,3 +50,46 @@ digest; the inventory step refuses that state; the reads, counts and
 reconstruction steps would consume it (fifth confirmation at `0a28bd0df`).
 Decision 3 done: `integration/v0.3.0` fast-forwarded to `ac2826fd7`, the
 maintainer's own commit, unchanged.
+
+# Twenty-ninth message to the release lead: Claude allocation until Sunday's reset (2026-12-31, about 10:57)
+
+I have reviewed our remaining Claude allowance following yesterday's final Fable reset. We have sufficient capacity to retain Fable selectively through Sunday's weekly reset.
+
+Current allowance, December 31 at 10:55
+
+- Claude weekly allowance, all models — 76% remaining.
+- Fable allowance — 93% remaining.
+- Weekly reset — Sunday, January 3 at 14:00 Vienna time.
+- No further discretionary Fable resets available.
+
+1. Revised model allocation, effective immediately
+
+- Release coordinator — Opus. I will switch this session myself.
+- WS3/WS9 — Fable. Remain on Fable for the technically demanding campaign preparation, parity work, private-data boundaries and measurement operations.
+- Exceptional independent reviews involving material economic correctness or difficult architectural questions may use Fable where justified under the existing allocation policy.
+- Routine independent reviews and delegated execution continue through Codex under the existing model allocation and escalation policy.
+
+2. Claude consumption targets
+
+Until Sunday's reset, target a combined daily consumption across all Claude sessions of approximately:
+
+- 20 percentage points of the weekly all-model allowance.
+- 25 percentage points of the weekly Fable allowance.
+
+These are simultaneous consumption targets across the entire account. They leave a contingency for unexpected findings and correction work.
+
+Retain the efficiency measures already introduced, including concise reporting, file-based review handovers, bounded delegation, event-driven coordination and independent execution of deterministic scripts without continuous agent supervision.
+
+WS3/WS9 should remain available for its assigned technical responsibilities but avoid unnecessary activity between actionable tasks.
+
+I will provide updated usage readings at the morning checkpoints. We will reassess allocation against actual consumption tomorrow.
+
+3. Codex budget unchanged
+
+The existing Codex budget, three-session concurrency limit, slot allocation, model selection and escalation rules remain in force through the January 6 reset. The improved Claude position does not authorize an increase in Codex consumption.
+
+4. Governance unchanged
+
+All existing agent responsibilities, decision rights, independent review requirements, correction-round authorization rules, private-data restrictions, qualification obligations and scope-freeze provisions remain unchanged.
+
+This is a resource-allocation adjustment only. Please incorporate it into the existing coordination record without creating additional reporting machinery.
