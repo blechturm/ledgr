@@ -407,6 +407,8 @@ ledgr_corporate_action_time_tokens <- function(value) {
 #' `price_basis` is the declared basis, or `"split_adjusted"` with
 #' `price_basis_default = TRUE` for an availability-aware run whose snapshot
 #' declares none, or `"undeclared"` for such a dense run.
+#' `knowledge_assumed` is true when the sealed corporate-action family records
+#' knowledge times assumed from event dates.
 #'
 #' A refused fact (`complete = FALSE`) settles nothing. `sealed_refusal_counts`
 #' counts every sealed refused fact by `refusal_reason`. `refusal_counts`
@@ -444,6 +446,11 @@ ledgr_backtest_corporate_actions <- function(bt, con = NULL) {
   config <- bt$config
   snapshot_id <- config$data$snapshot_id
   facts <- ledgr_corporate_action_fact_state(con, snapshot_id)
+  knowledge_assumed <- FALSE
+  if (facts$supplied) {
+    reasons <- ledgr_fact_assumption_reasons(ledgr_fact_headers_read(con, snapshot_id))
+    knowledge_assumed <- "knowledge_assume_effective" %in% reasons$equity_corporate_actions
+  }
   identity <- config$corporate_actions
   display <- ledgr_corporate_action_policy_display(identity)
   settings <- display$settings
@@ -558,6 +565,7 @@ ledgr_backtest_corporate_actions <- function(bt, con = NULL) {
       }
     ),
     facts_supplied = facts$supplied,
+    knowledge_assumed = knowledge_assumed,
     price_basis = basis$value,
     price_basis_default = basis$default,
     selected_settings = settings,
@@ -586,13 +594,22 @@ ledgr_backtest_corporate_actions <- function(bt, con = NULL) {
   out
 }
 
+ledgr_corporate_action_unsupported_line <-
+  "Economic events unsupported. At least one supplied effect was not represented."
+
+ledgr_corporate_action_knowledge_line <- function(summary) {
+  if (isTRUE(summary$knowledge_assumed)) {
+    "Corporate actions: some knowledge times were assumed from event dates."
+  }
+}
+
 ledgr_corporate_action_headline <- function(summary) {
   switch(
     summary$corporate_action_fidelity,
     not_supplied = "Economic events: NOT SUPPLIED - returns may omit distributions",
     none = "Economic events: NONE - supplied facts did not affect held instruments",
     modeled = "Economic events: MODELED - configured settlement conventions were exercised",
-    unsupported = "Economic events: UNSUPPORTED - supplied effects were not represented"
+    unsupported = ledgr_corporate_action_unsupported_line
   )
 }
 
@@ -614,6 +631,8 @@ ledgr_corporate_action_value <- function(value) {
 ledgr_print_corporate_action_summary <- function(summary, fidelity = TRUE) {
   cat("\nCorporate-Action Evidence:\n")
   ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
+  knowledge <- ledgr_corporate_action_knowledge_line(summary)
+  if (length(knowledge)) cat(knowledge, "\n", sep = "")
   for (field in names(summary$selected_settings)) {
     cat(sprintf(
       "  Setting %-26s %s\n",

@@ -86,8 +86,7 @@ ledgr_fact_schema_version <- 2L
 #' POSIXct event at its instant, a Date event at the declared open of its venue
 #' session, while the event itself stays at that session's close. Such a
 #' row's knowledge provenance reads `assumed`, with reason
-#' `knowledge_assume_effective`, and results of an availability-aware run list
-#' `equity_corporate_actions` among their assumption-backed families. A supplied
+#' `knowledge_assume_effective`, and the results disclose the assumption on both clocks. A supplied
 #' `knowledge_time` is never replaced and reads `evidenced`. A row with no event or knowledge clock is
 #' audit-only. A knowable row with neither an entitlement nor effective clock
 #' refuses only once its knowledge cutoff is reached during execution. A

@@ -18,7 +18,7 @@ capture_cases <- function(out) {
     }
   }
   gates <- controls <- list()
-  show <- function(case, bt, focused_only = FALSE) {
+  show <- function(case, bt, focused_only = FALSE, show_actions = FALSE) {
     if (!focused_only) overview <- summary(bt)
     completion <- summary(bt, what = "completion")
     for (i in seq_along(widths)) {
@@ -26,7 +26,9 @@ capture_cases <- function(out) {
         paste("##", case), "",
         if (!focused_only) c("print(bt)", capture.output(print(bt)), "",
           "print(summary(bt))", capture.output(print(overview)), ""),
-        'print(summary(bt, what = "completion"))', capture.output(print(completion)), ""
+        'print(summary(bt, what = "completion"))', capture.output(print(completion)), "",
+        if (show_actions) c('print(summary(bt, what = "actions"))',
+          capture.output(print(overview$actions)), "")
       ))
       cat(lines, file = files[[i]], append = TRUE, sep = "\n")
       if (widths[[i]] == 80L && !focused_only) {
@@ -141,6 +143,14 @@ capture_cases <- function(out) {
     availability_snapshot(list(AAA = rep(10, 4), BBB = rep(20, 4)), families = list(facts)),
     "refused-actions", opening = held, corporate_action_policy = ledgr_corporate_actions_research()
   ))
+
+  assumed <- ledgr_facts_equity_corporate_actions(data.frame(
+    fact_id = "assumed-dividend", subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
+    entitlement_time = at, effective_time = at, complete = TRUE, provenance_tier = "snapshot_bound",
+    gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE, source = "capture"))
+  show("Bar-native dividend with an assumed knowledge time", open(
+    availability_snapshot(list(AAA = rep(10, 4)), families = list(assumed), sessions = NULL),
+    "assumed-dividend", opening = held), show_actions = TRUE)
 
   snapshot <- availability_snapshot()
   unavailable <- open(snapshot, "unavailable")

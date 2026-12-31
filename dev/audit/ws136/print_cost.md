@@ -111,3 +111,20 @@ a guard.
 **Outcome (maintainer, 2026-12-31).** Deferred to v0.3.1. v0.3.0 keeps the
 canonical replay and all checks; no sell-count shortcut. Horizon H148 names
 fold-derived totals as the preferred direction.
+
+## Repeat after correction round 1
+
+Measured at `3f523a70c`, with the integrity checks restored. Same method: four
+alternating processes per version. Repeated calls, median in ms.
+
+| Call | Quickstart before | after | 5,000 pulses before | after |
+| --- | --- | --- | --- | --- |
+| `print(bt)` | 114 | 111.5 | 379.5 | 344.5 |
+| `summary(bt)` | 135.5 | 135 | 390 | 388 |
+
+First print in a new process: 242.5 to 257.5 (Quickstart), 593 to 552 (5,000
+pulses). First summary: 280.5 to 280.5, and 612.5 to 597.
+
+Limits: neither fixture has an outer schedule or missing completion evidence, so
+neither restored check runs here. Correction round 2 came later and is not
+measured; it adds one fact-header read when a snapshot holds corporate actions.

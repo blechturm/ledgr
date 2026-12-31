@@ -23,6 +23,8 @@ totals, and effective-date omitted-value estimates recorded for one run.
 \code{price_basis} is the declared basis, or \code{"split_adjusted"} with
 \code{price_basis_default = TRUE} for an availability-aware run whose snapshot
 declares none, or \code{"undeclared"} for such a dense run.
+\code{knowledge_assumed} is true when the sealed corporate-action family records
+knowledge times assumed from event dates.
 }
 \details{
 The print method shows the full policy record, including each terminal

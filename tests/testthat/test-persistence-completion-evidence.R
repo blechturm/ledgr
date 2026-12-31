@@ -281,9 +281,13 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
       shown <- capture.output(display <- withVisible(print(bt)))
       expect_identical(display, list(value = bt, visible = FALSE))
       expect_identical(shown[[1L]], paste(bt$run_id, "| INCOMPLETE"))
+      expect_length(grep("INCOMPLETE", shown, fixed = TRUE), 1L)
       expect_identical(grep("^No portfolio valuation was possible[.]$", shown, value = TRUE),
         "No portfolio valuation was possible.")
       expect_length(grep("^Valued ", shown), 0L)
+      expect_match(gsub(" +", " ", paste(trimws(shown), collapse = " ")),
+        paste("Requested", paste(format(requested, "%Y-%m-%d %H:%M:%S", tz = "UTC"), collapse = " to "), "UTC"),
+        fixed = TRUE)
       expect_length(grep('^Use summary[(]bt, what = "completion"[)]', shown), 1L)
       s <- summary(bt)
       summary_lines <- capture.output(display <- withVisible(print(s)))

@@ -904,7 +904,7 @@ Sharpe Ratio            N/A
 
 Closed Trades             0
 
-Economic events partly unsupported. Some supplied effects were not represented.
+Economic events unsupported. At least one supplied effect was not represented.
 Price basis split_adjusted (declared).
 Refusal reasons:
   basis_unverified: 1
@@ -948,7 +948,7 @@ Annualization: 252 periods/year (US equity daily, default)
 Price basis split_adjusted (declared).
 
 Warnings
-  Economic events partly unsupported. Some supplied effects were not represented.
+  Economic events unsupported. At least one supplied effect was not represented.
   Refusal reasons:
     basis_unverified: 1
   Sealed refusal reasons:
@@ -973,6 +973,130 @@ Last Fully Valued  2020-01-04 16:00:00
 Last Executed      unknown
 
 See ledgr_results(bt, "diagnostics") for details.
+
+## Bar-native dividend with an assumed knowledge time
+
+print(bt)
+assumed-dividend | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $122.00
+
+Total Return              1.67%
+Annualized Return       300.87%
+Max Drawdown              0.00%
+Sharpe Ratio              9.17
+
+Closed Trades             0
+
+Economic events modeled. Configured settlement conventions were exercised.
+Price basis split_adjusted (declared).
+Corporate actions: some knowledge times were assumed from event dates.
+
+Use summary(bt) for metrics and evidence.
+
+print(summary(bt))
+assumed-dividend | DONE
+2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+
+Performance
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $122.00
+
+  Total Return                    1.67%
+  Annualized Return             300.87%
+  Max Drawdown                    0.00%
+
+Risk
+  Annualized Volatility          15.28%
+  Sharpe Ratio                    9.165
+  Risk-Free Rate                  0.00%
+
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
+
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.39%
+
+Execution
+  Execution Clock: bar_native
+  Quantity steps: whole units (default).
+
+Annualization: 252 periods/year (US equity daily, default)
+Economic events modeled. Configured settlement conventions were exercised.
+Price basis split_adjusted (declared).
+
+Warnings
+  Corporate actions: some knowledge times were assumed from event dates.
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
+
+print(summary(bt, what = "completion"))
+assumed-dividend | DONE
+
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-04 16:00:00
+
+Last Fully Valued  2020-01-04 16:00:00
+Last Executed      unknown
+
+See ledgr_results(bt, "diagnostics") for details.
+
+print(summary(bt, what = "actions"))
+
+Corporate-Action Evidence:
+Economic events: MODELED - configured settlement conventions were exercised
+Price basis: split_adjusted (declared)
+Corporate actions: some knowledge times were assumed from event dates.
+  Setting cash_amount:               gross
+  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
+  Setting cash_posting:              effective_close
+  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001
+  Setting held_terminal_position:    last_permissible
+  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002
+  Setting unsupported_quantity:      report_only
+  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002
+  Setting frozen_terminal_position:  write_off
+  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001
+  Exercised choices:
+    cash_amount.gross: 1
+    cash_amount.refuse: 0
+    cash_posting.effective_close: 1
+    cash_posting.next_open: 0
+    cash_posting.refuse: 0
+    held_terminal_position.last_permissible: 0
+    held_terminal_position.last_mark: 0
+    held_terminal_position.haircut: 0
+    held_terminal_position.write_off: 0
+    held_terminal_position.refuse: 0
+    unsupported_quantity.report_only: 0
+    unsupported_quantity.refuse: 0
+    frozen_terminal_position.write_off: 0
+    frozen_terminal_position.last_mark: 0
+    frozen_terminal_position.refuse: 0
+  Refusal reasons:
+    none declared: 0
+  Sealed refusal reasons:
+    none declared: 0
+  Late arrivals:               0
+  Affected marked exposure:    20
+  Gross cash posted:           2
+  Modeled terminal proceeds:   0
+  Positions disposed:          0
+  Realized model P&L:          0
+  Unsupported facts:           0
 
 ## Unavailable completion on a disposable store
 

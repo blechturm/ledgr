@@ -106,3 +106,59 @@ Findings 1 to 7 and 9 to 14 and the quoting note are accepted for correction
 round 1. Finding 8 (assumed announcement dates on a bar-native run) existed
 before the amendment and adds a disclosure to runs that never had one: it goes to
 the maintainer and is not part of this round.
+
+## Confirmation of round 1
+
+Subject: `3f523a70c`. Same reviewer. Verbatim.
+
+CHANGES_REQUIRED
+
+**Round 1 confirmation at `3f523a70c`**
+
+1. CLOSED — Missing first and last equity remain unavailable in both displays.
+2. CLOSED — Interior missing equity gives 0.00% drawdown, matching the metric producer.
+3. CLOSED — Negative scheduled skips and damaged schedule hashes restore `ledgr_schedule_identity_mismatch` live and reopened.
+4. CLOSED — Missing and damaged diagnostic summaries restore `ledgr_diagnostic_corrupt` across all 12 applicable combinations tested.
+5. CLOSED — Removing completion retains the valuation stop, timestamp, instrument and coverage warning without changing metric eligibility.
+6. CLOSED — Final-pulse risk refusal correctly describes incomplete performance despite identical windows.
+7. CLOSED — The finite annualized return prints `1.37e+309%` in both displays at all three widths.
+9. CLOSED for both financial displays on the mixed witness. The new focused print has a separate defect below.
+10. CLOSED — Focused actions prints terminal outcome, proceeds and label, returns invisibly and prints offline.
+11. CLOSED — Focused sizing restores the raw-quantity-target explanation.
+12. **OPEN** — `tests/testthat/test-corporate-actions-and-valuation.R:110–114` accepts a false sealed-refusal heading. Assert each financial-summary heading with its corresponding counts.
+13. CLOSED — The gallery rejects missing prefix evidence, wrong basis, wrong stop code, late status and displaced cash warnings. Clean control passes.
+14. CLOSED — `verify.R` completes. Nine clean witnesses pass and all 16 supplied mutations fail.
+Quoting note CLOSED — Both financial displays correctly quote the single instrument `"A, B"`.
+
+**Original planted outputs — 7/8 caught**
+
+Caught — Nine-session price carry, FROZEN for CURRENT, missing price-carry label, invented assumed-worthless warning.
+Caught — Valued for Requested at width 48, Observed for Requested in summary, incorrect exposure-basis suffix at width 120.
+Missed — Held for Sealed in financial summary, four substitutions and all 66 expectations passed. `verify.R:190` mutates focused actions instead.
+
+**New blocking findings**
+
+- `R/backtest-results.R:1037–1042` — $100,000,001 and $100,400,000 both print `$1.00e+08` despite a 0.40% gain. A synthetic 100,000,001 closed-trade count prints `1.00e+08`. Preserve fixed amounts when they fit and exclude counts from scientific rounding.
+- `R/corporate-action-results.R:595` — Focused actions says supplied effects were unrepresented while also reporting $0.50 posted. Use the corrected qualified sentence here too.
+- `R/backtest-results.R:1068` — A sole unsupported dividend with zero posted cash is called “partly unsupported.” Use wording valid for both wholly and partly unsupported effects.
+- `tests/testthat/test-completion-and-valuation-disclosure.R:413–422` — Changing the overview declaration from freeze to refuse passed all 35 expectations. Restore the explicit declaration check on joined warning lines.
+- `tests/testthat/test-corporate-actions-and-valuation.R:376` — An invented assumption-backed session notice passed all 19 expectations. Restore rejection of assumption notices while allowing the routine Warnings heading.
+
+**Expectation table — incomplete as a description of changed protection**
+
+All 33 changed existing tests have rows. The 4,148-line inline diff matches Git apart from trailing whitespace. Five wholly new witnesses appear only in the diff.
+- Rows 7, 9–12 omit the timing-version absence becoming N/A, relaxed over-width argument check, removed combined status-header check, relaxed diagnostics-route exclusion and removed independent summary-window comparisons.
+- Rows 12 and 14 omit removal of the eight-line, nonempty, 80-column lead limits. Row 14 also omits the lost freeze declaration check and ordering moving from before capital to before return.
+- Row 17 omits the added strict quantity-refusal sentence assertion. Row 23 claims assumption-detail ordering that the test does not establish. Row 24 omits its narrowed warning exclusion.
+- Row 27 omits removal of the overview endpoint exclusion. Substituting Observed for Requested in overview passed all 91 expectations.
+- Rows 28–31 omit reduced per-width horizon coverage, movement of the no-assumption check to focused valuation, reversal of overview clock presence and removal of schedule ordering checks.
+- Rows 32–33 omit removed intraday clock, sizing and calendar expectations, and describe route ordering where only the Further details heading is checked.
+- Row 36 drops reopened overview calendar protection and changes the summary default marker. The table describes only the retained surfaces.
+- No removed economic arithmetic, persisted-value or refusal-class assertion found. The maintainer retains disposition of the table.
+
+**Not checked** — Finding 8, full suite, platform qualification and historical two-library gallery. No checkout changes.
+
+### Disposition by the release lead
+
+All open points are accepted for correction round 2. Finding 8 of round 1 joins it:
+the maintainer included the disclosure in v0.3.0 (fortieth message, 2026-12-31).

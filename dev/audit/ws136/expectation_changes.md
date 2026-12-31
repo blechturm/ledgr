@@ -2,48 +2,52 @@
 
 Compared with 76a44fc49. The maintainer disposes of the changed expectations before merge.
 
-| File | Existing test | Change | Non-text assertions changed |
+| File | Test | What changed | Non-text assertions changed |
 | --- | --- | --- | --- |
-| test-completion-and-valuation-disclosure.R | run info, reopened summaries and comparisons disclose timing conventions, and differing conventions are not comparable | Checks the fill convention and version in run info, where the printed evidence now lives. | none |
-| test-completion-and-valuation-disclosure.R | both first screens lead with the run status and show each contracted disclosure once | Pins the amended financial displays as exact blocks, including the first recorded equity. | Adds the exact returned capital list for the opening-position witness. |
-| test-completion-and-valuation-disclosure.R | the overview keeps the valued period, stop and cash evidence in their own entries | Pins the separate status, stop, windows and executable cash-refusal call in exact blocks. | none |
-| test-completion-and-valuation-disclosure.R | status formatting uses the equity bounds even when completion gives other bounds | Checks the valued equity bounds separately from the fallback stop wording. | none |
-| test-completion-and-valuation-disclosure.R | a clean overview shows DONE and zero cash refusals without routes | Checks that a known zero is silent and completed stops have no empty rows. | none |
-| test-completion-and-valuation-disclosure.R | a summary lead keeps the stop, compact window, return basis and withheld metrics together | Pins the stop, valuation prefix and focused completion across all three widths. | Adds equality of the focused completion run ID and the original run ID. |
+| test-completion-and-valuation-disclosure.R | run info, reopened summaries and comparisons disclose timing conventions, and differing conventions are not comparable | Checks fill timing in run info, where the version now prints N/A instead of being absent on bar-native runs. It no longer expects timing rows in the financial summary. | none |
+| test-completion-and-valuation-disclosure.R | both first screens lead with the run status and show each contracted disclosure once | Pins the new sections and first recorded equity in exact blocks. It replaces the original first-screen layout and its detailed evidence blocks. | Adds the exact returned capital list for the opening-position witness. |
+| test-completion-and-valuation-disclosure.R | the overview keeps the valued period, stop and cash evidence in their own entries | Pins separate status, windows and the executable refusal call, including exact indentation for the sole over-width argument. It no longer expects a combined status and period. | none |
+| test-completion-and-valuation-disclosure.R | status formatting uses the equity bounds even when completion gives other bounds | Checks the valued equity bounds apart from status and pins the generic stop wording. It no longer expects the combined status header. | none |
+| test-completion-and-valuation-disclosure.R | a clean overview shows DONE and zero cash refusals without routes | Checks that zero is silent and completed stops have no empty rows. The general diagnostics routes may appear in the summary and completion, and the overview still omits the route. | none |
+| test-completion-and-valuation-disclosure.R | a summary lead keeps the stop, compact window, return basis and withheld metrics together | Pins the prefix and compares both labeled windows independently in both financial displays. It no longer checks an eight-line, nonempty, 80-column lead or excludes the general diagnostics link from focused completion. | Adds equality of the focused completion run ID and the original run ID. |
 | test-completion-and-valuation-disclosure.R | focused completion wraps affected IDs without losing them | Decodes the affected IDs from the aligned label and preserves their ordering. | none |
-| test-completion-and-valuation-disclosure.R | the warning names both assumptions before the return and keeps declaring arguments below the lead | Checks that assumption details and their indented continuations precede the return. | none |
-| test-completion-and-valuation-disclosure.R | without completion evidence both prints show the recorded status and an unavailable cash count | Pins the coverage warning, recorded status and unavailable cash count across the three views. | none |
+| test-completion-and-valuation-disclosure.R | the warning names both assumptions before the return and keeps declaring arguments below the lead | Checks freeze and terminal declarations and their values on joined lines before capital and retains the indentation check. The former eight-line, nonempty, 80-column lead is gone. | none |
+| test-completion-and-valuation-disclosure.R | without completion evidence both prints show the recorded status and an unavailable cash count | Pins the missing-evidence wording and count in all three views. It no longer expects a Performance label in completion. | none |
 | test-completion-and-valuation-disclosure.R | cash refusals count primary execution reasons on live and reopened runs | Checks the regrouped exact blocks and replays the printed first-refusal call. | none |
-| test-corporate-actions-and-valuation.R | held refused facts count as unsupported while unheld facts only count as sealed refusals | Pins the focused actions print and checks the mixed supported and unsupported description. | none |
+| test-corporate-actions-and-valuation.R | held refused facts count as unsupported while unheld facts only count as sealed refusals | Pins both refusal-heading/count pairs and the focused actions print, including the strict quantity-refusal sentence and qualified economic wording. It no longer expects the former unsupported headline. | none |
 | test-corporate-actions-and-valuation.R | unsupported subtypes and missing effective clocks disclose unrepresented held effects | Checks the economic sentence on both financial displays. | none |
 | test-corporate-actions-and-valuation.R | absent unheld and represented facts have distinct economic event headlines | Checks the distinct economic sentences and places routine evidence below annualization. | none |
 | test-corporate-actions-and-valuation.R | frozen valuation discloses carried exposure and the worthless endpoint bound | Requires both stale and frozen notices when both occurred. | none |
 | test-corporate-actions-and-valuation.R | valuation refusal discloses stopped time and holdings without an assumption warning | Checks the stop time and retains the stale-mark notice for the earlier valuations. | none |
 | test-corporate-actions-and-valuation.R | cash refusal stops at the effective pulse without posting the dividend | Checks the cash-settlement stop sentence. | none |
-| test-corporate-actions-and-valuation.R | terminal mark refusal prints only STOPPED and assumed terminals warn before metrics | Checks the terminal-mark sentence and the ordering of assumption details. | none |
-| test-corporate-actions-and-valuation.R | clean and settlement-only results do not warn and bar-native output omits valuation | Pins the focused settlement evidence and rejects an invented assumption warning. | Adds identity and invisibility checks for the focused actions print return. |
+| test-corporate-actions-and-valuation.R | terminal mark refusal prints only STOPPED and assumed terminals warn before metrics | Checks the terminal-mark sentence and the assumption warning before metrics. It no longer expects the STOPPED headline in the financial displays. | none |
+| test-corporate-actions-and-valuation.R | clean and settlement-only results do not warn and bar-native output omits valuation | Pins the focused settlement evidence and rejects invented assumption notices in both financial displays. The routine Warnings heading is allowed. | Adds identity and invisibility checks for the focused actions print return. |
 | test-persistence-completion-evidence.R | incomplete terminal evidence reopens and repeats unchanged without replay | Pins the missing-completion print while retaining the persistent corruption refusals. | none |
 | test-persistence-completion-evidence.R | a stopped intraday rotation reopens on the sealed bar axis without repairing a damaged prefix | Checks that reconciliation states the difference and leaves stop time unrecorded. | none |
-| test-persistence-completion-evidence.R | a stop on the first pulse persists typed empty equity without an invented valuation | Pins each focused table and summary without inventing a valued range. | none |
-| test-plan-and-result-disclosure.R | results disclose assumed session knowledge and mark defaults by value | Pins focused valuation for both horizons and checks the assumed session family in the overview. | none |
-| test-plan-and-result-disclosure.R | results name a membership universe and show no assumption label when every applied fact is evidenced | Pins the universe, mark state and history evidence in focused valuation and the reduced overview blocks. | none |
-| test-plan-and-result-disclosure.R | bar-native results, experiments and plans disclose their clock and no history policy | Checks the relocated clock and the focused sizing explanation for raw targets. | none |
-| test-plan-and-result-disclosure.R | outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse | Checks the schedule counts in run info and both overview corruption refusals. | Adds classed refusal assertions for a negative skip count and a damaged schedule hash. |
-| test-result-reads-and-explanations.R | the print headline states an intraday period in full UTC instants and the closed-trade count | Pins the intraday overview and checks the displayed annualized figures against the metric producer. | Adds the classed cadence warning assertions for the overview and metric producer. |
-| test-result-reads-and-explanations.R | selected display columns preserve order and summary leaves stored evidence untouched | Checks that the further-evidence routes follow the financial metrics. | none |
+| test-persistence-completion-evidence.R | a stop on the first pulse persists typed empty equity without an invented valuation | Pins both requested endpoints under Requested and the absence of a Valued row. It no longer excludes the requested endpoints from the overview now that it prints the requested window. | none |
+| test-plan-and-result-disclosure.R | results disclose assumed session knowledge and mark defaults by value | Checks both horizons in focused valuation at all three widths and the assumed family in the overview. It no longer checks horizon and history claims in the financial displays. | none |
+| test-plan-and-result-disclosure.R | results name a membership universe and show no assumption label when every applied fact is evidenced | Pins universe and history evidence in focused valuation and checks for invented assumptions on both surfaces. It no longer expects the universe or horizon in the overview. | none |
+| test-plan-and-result-disclosure.R | bar-native results, experiments and plans disclose their clock and no history policy | Checks the clock in experiment, plan and financial summary and its absence in the overview, alongside focused raw-target sizing. It no longer expects an overview clock line. | none |
+| test-plan-and-result-disclosure.R | outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse | Checks the paired counts in run info and the overview corruption refusals. It no longer checks schedule ordering in the financial displays because those lines moved. | Adds classed refusal assertions for a negative skip count and a damaged schedule hash. |
+| test-result-reads-and-explanations.R | the print headline states an intraday period in full UTC instants and the closed-trade count | Pins the intraday overview and checks the annualized figures against the metric producer. It no longer expects overview clock, sizing or calendar rows. | Adds the classed cadence warning assertions for the overview and metric producer. |
+| test-result-reads-and-explanations.R | selected display columns preserve order and summary leaves stored evidence untouched | Checks that the Further details heading follows the metrics. It no longer expects the displaced evidence section there and does not check the position of individual routes. | none |
 | test-result-reads-and-explanations.R | summary returns a visible value whose focused reads are its components, live and reopened | Checks the new capital field and exact live and reopened display parity. | Adds capital to the expected returned field list. |
 | test-result-reads-and-explanations.R | a saved summary prints offline and unchanged after its store is renamed | Checks saved-value print parity and the forbidden-connection control at every width. | Extends the print return identity and visibility assertion to each console width. |
-| test-standard-metrics.R | the default calendar marker shows on plan, experiment, run and summary output through reopen | Checks the calendar marker on the plan, experiment and summary. | none |
+| test-standard-metrics.R | the default calendar marker shows on plan, experiment, run and summary output through reopen | Checks the marker through reopen in the summary with its flat default phrasing, and in the plan and experiment. It no longer checks an overview calendar line. | none |
 | test-units-price-basis-and-universe.R | a bar-native experiment runs with an undeclared basis and shows it as undeclared | Checks the new undeclared price-basis sentence in the overview. | none |
 | test-valuation-and-terminal-outcomes.R | one refused member of a terminal group stops the whole group before any disposal | Checks the unsupported settlement sentence for the affected holding. | none |
 | test-valuation-and-terminal-outcomes.R | an increased long target without a permissible risk mark stops a counted pulse before execution | Checks the risk stop sentence and the withholding statement on a final-pulse stop. | Adds proof that the final-pulse stop has the risk code and reaches the requested valuation endpoint. |
+| test-completion-and-valuation-disclosure.R | a missing bar-native completion still validates the diagnostic summary (new) | Checks the corruption refusal when both the completion and diagnostic summary rows are absent. | Checks the diagnostic corruption class. |
+| test-completion-and-valuation-disclosure.R | financial displays preserve missing equity and share ordered drawdown (new) | Checks missing endpoints and shared ordered drawdown. | Checks returned missing capital and canonical drawdown. |
+| test-completion-and-valuation-disclosure.R | finite values that exceed fixed display width use scientific notation (new) | Checks precision boundaries, the width-48 block and scientific output for a finite annualized return. | Checks that the metric is finite. |
+| test-completion-and-valuation-disclosure.R | the financial stop sentence quotes a comma inside one affected ID (new) | Checks that a comma-containing ID stays one quoted instrument. | none |
+| test-corporate-actions-and-valuation.R | corporate-action knowledge assumptions follow the sealed header through the displays (new) | Checks the three views, live/reopened/saved parity and positive and negative provenance cases. | Checks the logical field and that the saved print opens no connection. |
+| test-persistence-completion-evidence.R | missing completion retains the valuation stop from existing mark evidence (new) | Checks the recovered stop alongside the missing-evidence warning. | Checks that metrics are still admissible. |
 
 ## Exact base-to-worktree changes
 
-The whole-block comparisons now use fixtures/result-displays/displays.txt.
-The reader lives in helper-data.R. The fixture path replaces the interim
-fixtures/ws136-displays.txt. The diff includes the reader, fixture contents,
-and new witnesses as well as every revised existing assertion.
+The whole-block comparisons use fixtures/result-displays/displays.txt, read by helper-data.R.
+The diff records the fixture, reader, and all test changes against 76a44fc49.
 
 ~~~diff
 diff --git a/tests/testthat/fixtures/result-displays/PROVENANCE.md b/tests/testthat/fixtures/result-displays/PROVENANCE.md
@@ -73,7 +77,7 @@ index 000000000..958ea0067
 +whole output.
 diff --git a/tests/testthat/fixtures/result-displays/displays.txt b/tests/testthat/fixtures/result-displays/displays.txt
 new file mode 100644
-index 000000000..8b9d73910
+index 000000000..e9c04e443
 --- /dev/null
 +++ b/tests/testthat/fixtures/result-displays/displays.txt
 @@ -0,0 +1,1930 @@
@@ -1495,7 +1499,7 @@ index 000000000..8b9d73910
 +@@ actions-refused-FALSE
 +
 +Corporate-Action Evidence:
-+Economic events: UNSUPPORTED - supplied effects were not represented
++Economic events unsupported. At least one supplied effect was not represented.
 +Price basis: split_adjusted (declared)
 +  Setting cash_amount:               gross
 +  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
@@ -1537,7 +1541,7 @@ index 000000000..8b9d73910
 +@@ actions-refused-TRUE
 +
 +Corporate-Action Evidence:
-+Economic events: UNSUPPORTED - supplied effects were not represented
++Economic events unsupported. At least one supplied effect was not represented.
 +Price basis: split_adjusted (declared)
 +  Setting cash_amount:               refuse
 +  Identity cash_amount:              ledgr.corporate_action.cash_amount.refuse.v001
@@ -2024,7 +2028,7 @@ index a4a32df45..c5db8aaac 100644
 +  lines[seq.int(start + 1L, start + end - 1L)]
 +}
 diff --git a/tests/testthat/test-completion-and-valuation-disclosure.R b/tests/testthat/test-completion-and-valuation-disclosure.R
-index 24cfe8cad..fe5473ebb 100644
+index 24cfe8cad..6a5e13edc 100644
 --- a/tests/testthat/test-completion-and-valuation-disclosure.R
 +++ b/tests/testthat/test-completion-and-valuation-disclosure.R
 @@ -89,15 +89,10 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
@@ -2339,7 +2343,7 @@ index 24cfe8cad..fe5473ebb 100644
  })
 
  test_that("the overview keeps the valued period, stop and cash evidence in their own entries", {
-@@ -501,255 +236,31 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
+@@ -501,255 +236,32 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
    time <- format(first$decision_ts_utc, "%Y-%m-%d %H:%M:%S", tz = "UTC")
    entry <- sprintf('First cash refusal: ledgr_run_explain(bt, %s "%s")', argument, time)
 
@@ -2591,10 +2595,10 @@ index 24cfe8cad..fe5473ebb 100644
          # An indivisible quoted instrument argument may exceed the console width.
          over_width <- call_lines[nchar(call_lines, type = "width") > width]
 -        allowed <- if (nchar(argument, type = "width") > width) paste0("  ", argument) else character()
--        expect_true(all(over_width %in% allowed))
++        allowed <- if (nchar(argument, type = "width") + 4L > width) paste0("    ", argument) else character()
+         expect_true(all(over_width %in% allowed))
 -        call <- sub("^First cash refusal: ", "", paste(call_lines, collapse = "\n"))
 -        expect_identical(eval(parse(text = call)), expected)
-+        expect_true(all(trimws(over_width) %in% argument))
 +        expect_identical(eval(parse(text = call_lines)), expected)
        }
 
@@ -2607,7 +2611,7 @@ index 24cfe8cad..fe5473ebb 100644
        long <- shown[nchar(shown, type = "width") > width]
        expect_true(all(trimws(long) == paste0(encodeString(id, quote = '"'), ",")))
      })
-@@ -762,9 +273,10 @@ test_that("status formatting uses the equity bounds even when completion gives o
+@@ -762,9 +274,10 @@ test_that("status formatting uses the equity bounds even when completion gives o
    completion <- list(completion_evidence_available = TRUE, completion_status = "INCOMPLETE",
      stop_reason = "recorded_stop", achieved_start_utc = time[3L], achieved_end_utc = time[4L],
      requested_start_utc = time[5L], requested_end_utc = time[6L])
@@ -2621,7 +2625,7 @@ index 24cfe8cad..fe5473ebb 100644
  })
 
  test_that("a clean overview shows DONE and zero cash refusals without routes", {
-@@ -773,17 +285,16 @@ test_that("a clean overview shows DONE and zero cash refusals without routes", {
+@@ -773,17 +286,18 @@ test_that("a clean overview shows DONE and zero cash refusals without routes", {
      withr::with_options(list(width = width), {
        shown <- capture.output(display <- withVisible(print(bt)))
        expect_identical(display, list(value = bt, visible = FALSE))
@@ -2641,10 +2645,12 @@ index 24cfe8cad..fe5473ebb 100644
          if (inherits(object, "ledgr_run_completion")) {
 -          expect_match(grep("^Exposure Basis:", output, value = TRUE), "not applicable$")
 +          expect_false(any(grepl("^  (Reason|Affected Exposure|Exposure Basis) ", output)))
++        } else {
++          expect_false(any(startsWith(output, 'See ledgr_results(bt, "diagnostics")')))
          }
        }
      })
-@@ -805,115 +316,16 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
+@@ -805,115 +319,25 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
    expect_lt(as.numeric(co$achieved_end_utc), as.numeric(co$requested_end_utc))
    expect_false(is.na(co$last_fully_valued_ts_utc))
    expect_true(is.na(co$last_executed_ts_utc))
@@ -2752,9 +2758,17 @@ index 24cfe8cad..fe5473ebb 100644
 -        label <- paste0(tools::toTitleCase(key), " Window:")
 -        expect_identical(trimws(sub(paste0(".*", label), "", grep(label, evidence, value = TRUE, fixed = TRUE))),
 -                         expected)
--      }
--
 +      expect_identical(shown, ws136_display(paste0("held-summary-", width)))
++      for (lines in list(shown, capture.output(print(bt)))) {
++        joined <- paste(trimws(lines), collapse = " ")
++        for (window in c("requested", "achieved")) {
++          endpoints <- c(co[[paste0(window, "_start_utc")]], co[[paste0(window, "_end_utc")]])
++          label <- if (window == "requested") "Requested" else "Valued"
++          bounds <- paste(format(endpoints, "%Y-%m-%d %H:%M:%S", tz = "UTC"), collapse = " to ")
++          expect_match(gsub(" +", " ", joined), paste(label, bounds, "UTC"), fixed = TRUE)
++        }
+       }
+-
        focused <- capture.output(display <- withVisible(print(co)))
 +      expect_identical(focused, ws136_display(paste0("held-focused-", width)))
        expect_identical(display, list(value = co, visible = FALSE))
@@ -2764,7 +2778,7 @@ index 24cfe8cad..fe5473ebb 100644
        stamp <- function(field) format(co[[field]], "%Y-%m-%d %H:%M:%S", tz = "UTC")
        if (width == 48L) {
          for (pair in c("start", "end")) {
-@@ -924,19 +336,20 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
+@@ -924,19 +348,20 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
          }
        } else {
          for (window in c("requested", "achieved")) {
@@ -2793,7 +2807,7 @@ index 24cfe8cad..fe5473ebb 100644
      })
    }
 
-@@ -944,9 +357,9 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
+@@ -944,9 +369,9 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
    zero$affected_exposure <- 0
    unknown <- co
    unknown$affected_exposure <- NA_real_
@@ -2805,7 +2819,7 @@ index 24cfe8cad..fe5473ebb 100644
    }
 
  })
-@@ -971,10 +384,10 @@ test_that("focused completion wraps affected IDs without losing them", {
+@@ -971,10 +396,10 @@ test_that("focused completion wraps affected IDs without losing them", {
 
      for (width in c(48L, 80L, 120L)) {
        shown <- withr::with_options(list(width = width), capture.output(print(completion)))
@@ -2819,7 +2833,7 @@ index 24cfe8cad..fe5473ebb 100644
        recovered <- strsplit(paste0(sub("^ +", "", entry), collapse = ""), ", *")[[1L]]
        expect_identical(recovered, completion$affected_instrument_ids)
        expect_lte(max(nchar(shown, type = "width")), width)
-@@ -997,28 +410,27 @@ test_that("the warning names both assumptions before the return and keeps declar
+@@ -997,29 +422,33 @@ test_that("the warning names both assumptions before the return and keeps declar
    for (width in c(48L, 80L, 120L)) {
      withr::with_options(list(width = width), {
        printed <- capture.output(print(bt))
@@ -2832,10 +2846,14 @@ index 24cfe8cad..fe5473ebb 100644
        expect_length(grep("^WARNING:", printed), 1L)
 -      expect_lt(first_detail, grep("^Opening Cash:", printed))
 -      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Opening Cash:", printed))
-+      expect_lt(first_detail, grep("^Total Return ", printed))
++      opening_cash <- grep("^Opening Cash ", printed)
++      expect_lt(first_detail, opening_cash)
++      detail <- paste(trimws(printed[first_detail:(opening_cash - 1L)]), collapse = " ")
++      expect_match(detail, 'exhausted = "freeze"', fixed = TRUE)
++      expect_match(detail, 'frozen_terminal_position = "write_off"', fixed = TRUE)
 +      terminal <- grep("^    AAA .*default: assumed worthless", printed)
 +      if (width <= 80L) expect_match(printed[terminal + 1L], "^ {6}[^ ]")
-+      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Total Return ", printed))
++      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), opening_cash)
        shown <- capture.output(print(summary(bt)))
 -      end <- which(startsWith(shown, "Economic events:"))
 -      lead <- shown[seq_len(end)]
@@ -2852,16 +2870,19 @@ index 24cfe8cad..fe5473ebb 100644
 -      metrics <- grep("^Performance Metrics:", shown)
 -      pre_metrics <- shown[seq.int(end + 1L, metrics - 1L)]
 -      expect_true(any(grepl('exhausted = "freeze"', pre_metrics, fixed = TRUE)))
+-      expect_true(any(grepl("frozen_terminal_position", pre_metrics, fixed = TRUE)))
 +      expect_lt(warning, details)
++      expect_lt(details, grep("^  Opening Cash ", shown))
 +      expect_lt(details, returns)
 +      expect_match(paste(trimws(shown[warning:(details - 1L)]), collapse = " "),
 +        "frozen marks, assumed terminal outcomes", fixed = TRUE)
 +      pre_metrics <- shown[seq.int(details + 1L, returns - 1L)]
 +      expect_true(grepl('exhausted = "freeze"', paste(trimws(pre_metrics), collapse = " "), fixed = TRUE))
-       expect_true(any(grepl("frozen_terminal_position", pre_metrics, fixed = TRUE)))
++      expect_match(paste(trimws(pre_metrics), collapse = " "), 'frozen_terminal_position = "write_off"', fixed = TRUE)
      })
    }
-@@ -1044,159 +456,11 @@ test_that("without completion evidence both prints show the recorded status and
+ })
+@@ -1044,159 +473,11 @@ test_that("without completion evidence both prints show the recorded status and
    expect_identical(s$completion, completion)
    focused <- capture.output(display <- withVisible(print(completion)))
    expect_identical(display, list(value = completion, visible = FALSE))
@@ -3025,7 +3046,7 @@ index 24cfe8cad..fe5473ebb 100644
      withr::with_options(list(width = width), {
        printed <- capture.output(display <- withVisible(print(bt)))
        expect_identical(display, list(value = bt, visible = FALSE))
-@@ -1228,331 +492,6 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
+@@ -1228,331 +509,6 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
      expected <- length(expected_ids)
      # The first refusal is decided on the first session.
      first_time <- as.POSIXct(if (expected > 0L) "2020-01-01 16:00:00" else NA_character_, tz = "UTC")
@@ -3357,7 +3378,7 @@ index 24cfe8cad..fe5473ebb 100644
      for (reopen in c(FALSE, TRUE)) {
        if (reopen) {
          close(bt)
-@@ -1576,15 +515,16 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
+@@ -1576,15 +532,16 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
        expect_identical(co$first_insufficient_cash_decision_ts_utc, first_time)
        s <- summary(bt)
        expect_identical(s$completion, co)
@@ -3378,7 +3399,7 @@ index 24cfe8cad..fe5473ebb 100644
            why <- eval(parse(text = call_lines), list(bt = bt))
            expect_identical(why$instrument_id, expected_ids[[1L]])
            expect_identical(why$ts_utc, first_time)
-@@ -1592,9 +532,9 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
+@@ -1592,9 +549,9 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
            expect_identical(why$execution_reason, "insufficient_cash")
          }
        }
@@ -3391,7 +3412,7 @@ index 24cfe8cad..fe5473ebb 100644
      }
      info <- ledgr::ledgr_run_info(snapshot, id)
      expect_false("insufficient_cash_count" %in% names(info))
-@@ -1620,3 +560,63 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
+@@ -1620,3 +577,69 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
      function(ctx, params) if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(AAA = 4) else ctx$hold(),
      character(), "halt")
  })
@@ -3432,6 +3453,12 @@ index 24cfe8cad..fe5473ebb 100644
 +  expect_match(rendered[[2L]], "-50.00%", fixed = TRUE)
 +  expect_match(rendered[[3L]], "$1.00e+200", fixed = TRUE)
 +  expect_true(all(nzchar(rendered) & nchar(rendered) <= 48L))
++  amounts <- ledgr:::ledgr_financial_rows(
++    c("Initial Equity" = 999999999999.99, "Final Equity" = 100400000, "Opening Cash" = 100000001), "$", "  ")
++  expect_identical(sub("^.*[$]", "$", amounts), c("$999,999,999,999.99", "$100,400,000.00", "$100,000,001.00"))
++  expect_lte(max(nchar(amounts, type = "width")), 48L)
++  expect_match(ledgr:::ledgr_financial_rows(c("Closed Trades" = 100000001), "count"), "100,000,001$", fixed = FALSE)
++  expect_match(ledgr:::ledgr_financial_rows(c("Total Return" = 9999999999), "%"), "999999999900.00%", fixed = TRUE)
 +  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 16.55))))
 +  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
 +  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
@@ -3456,7 +3483,7 @@ index 24cfe8cad..fe5473ebb 100644
 +    ledgr:::ledgr_result_stop_block(completion, 120L))
 +})
 diff --git a/tests/testthat/test-corporate-actions-and-valuation.R b/tests/testthat/test-corporate-actions-and-valuation.R
-index d99d353b5..8398cadea 100644
+index d99d353b5..6b6bcc2ec 100644
 --- a/tests/testthat/test-corporate-actions-and-valuation.R
 +++ b/tests/testthat/test-corporate-actions-and-valuation.R
 @@ -69,6 +69,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
@@ -3476,13 +3503,13 @@ index d99d353b5..8398cadea 100644
        expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
        expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
        d <- ledgr::ledgr_results(bt, "diagnostics")
-@@ -97,12 +100,16 @@ test_that("held refused facts count as unsupported while unheld facts only count
+@@ -97,15 +100,21 @@ test_that("held refused facts count as unsupported while unheld facts only count
      } else {
        expect_identical(report$unsupported_facts, 1L)
        expect_identical(report$gross_cash_posted, 1)
 +      for (object in list(bt, summary(bt))) {
 +        expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
-+          "Economic events partly unsupported. Some supplied effects were not represented.", fixed = TRUE)
++          "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
 +      }
        expect_identical(report$choice_counts[["cash_amount.gross"]], 1L)
        expect_identical(report$choice_counts[["cash_posting.effective_close"]], 1L)
@@ -3490,22 +3517,29 @@ index d99d353b5..8398cadea 100644
      }
      printed <- capture.output(summary(bt))
 -    expect_true(any(grepl("Economic events: UNSUPPORTED", printed, fixed = TRUE)))
-+    expect_true(any(grepl("Economic events partly unsupported.", printed, fixed = TRUE)))
++    expect_match(paste(trimws(printed), collapse = " "),
++      "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
      # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
-     expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
-     expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
-@@ -126,6 +133,10 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
+-    expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
+-    expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
++    at <- match(c("Refusal reasons:", "Sealed refusal reasons:"), trimws(printed))
++    expect_identical(trimws(printed[at]), c("Refusal reasons:", "Sealed refusal reasons:"))
++    expect_identical(trimws(printed[at + 1L]), c("basis_unverified: 1", "basis_unverified: 2"))
+     close(bt)
+   }
+ })
+@@ -126,6 +135,10 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
      expect_identical(report$unsupported_facts, 1L)
      expect_identical(report$corporate_action_fidelity, "unsupported")
      expect_identical(report$gross_cash_posted, 0)
 +    for (object in list(bt, summary(bt))) {
 +      expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
-+        "Economic events partly unsupported. Some supplied effects were not represented.", fixed = TRUE)
++        "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
 +    }
      expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
      close(bt)
      ledgr::ledgr_snapshot_close(snapshot)
-@@ -135,7 +146,7 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
+@@ -135,7 +148,7 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
  test_that("absent unheld and represented facts have distinct economic event headlines", {
    absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
    expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
@@ -3514,7 +3548,7 @@ index d99d353b5..8398cadea 100644
    fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
    snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
      venue_id = "XNYS", knowledge_time = NULL)
-@@ -148,8 +159,15 @@ test_that("absent unheld and represented facts have distinct economic event head
+@@ -148,8 +161,15 @@ test_that("absent unheld and represented facts have distinct economic event head
      report <- summary(bt, what = "actions")
      expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
      expect_identical(report$gross_cash_posted, qty * 0.5)
@@ -3531,7 +3565,7 @@ index d99d353b5..8398cadea 100644
      close(bt)
    }
  })
-@@ -182,7 +200,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
+@@ -182,7 +202,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
    text <- capture.output(print(bt))
    warning <- grep("[Ww]arning|[Aa]ssumption", text)
    expect_true(length(warning) > 0L)
@@ -3541,7 +3575,7 @@ index d99d353b5..8398cadea 100644
  })
 
  test_that("valuation refusal discloses stopped time and holdings without an assumption warning", {
-@@ -198,9 +217,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
+@@ -198,9 +219,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
    expect_identical(report$valuation_stop_reason, "valuation_horizon_exhausted")
    expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
    expect_identical(report$valuation_stop_instruments, "A")
@@ -3555,7 +3589,7 @@ index d99d353b5..8398cadea 100644
    }
    expect_length(ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions")), 0L)
  })
-@@ -261,6 +282,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
+@@ -261,6 +284,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
      completion <- summary(bt, what = "completion")
      expect_identical(completion$completion_status, "INCOMPLETE")
      expect_identical(completion$stop_reason, "corporate_action_cash_refused")
@@ -3564,7 +3598,7 @@ index d99d353b5..8398cadea 100644
      expect_identical(completion$affected_instrument_ids, "A")
      expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
      expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
-@@ -317,7 +340,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn
+@@ -317,7 +342,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn
      for (printer in list(print, summary)) {
        output <- capture.output(printer(bt))
        if (missing) {
@@ -3575,12 +3609,12 @@ index d99d353b5..8398cadea 100644
          expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
        } else {
          warning <- grep("[Ww]arning|[Aa]ssumption", output)
-@@ -348,10 +373,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
+@@ -348,10 +375,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
      expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
      for (printer in list(print, summary)) {
        output <- capture.output(printer(bt))
 -      expect_false(any(grepl("WARNING|Warning|Assumption", output)))
-+      expect_identical(grep("^WARNING:|Assumption details:|assumed worthless", output, ignore.case = TRUE, value = TRUE), character())
++      expect_identical(grep("warning|assum", output[output != "Warnings"], ignore.case = TRUE, value = TRUE), character())
        if (kind == "bar_native") expect_false(any(grepl("[Vv]aluation", output)))
      }
      if (kind == "settlement") {
@@ -3591,8 +3625,59 @@ index d99d353b5..8398cadea 100644
        expect_identical(corporate$terminal_outcomes$assumption, "evidence")
        expect_identical(corporate$choice_counts[["cash_posting.effective_close"]], 0L)
      }
+@@ -407,3 +438,50 @@ test_that("the economic key orders credits before a cash-sensitive decision", {
+   expect_identical(tail(equity$cash, 1), (1 + .01) + .12)
+   expect_identical(ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(s))$equity_curve$cash, equity$cash)
+ })
++
++test_that("corporate-action knowledge assumptions follow the sealed header through the displays", {
++  notice <- "Corporate actions: some knowledge times were assumed from event dates."
++  for (kind in c("assumed", "evidenced", "missing", "declared", "absent")) local({
++    row <- result_cash_fact("dividend", "AAA", 1)
++    if (kind %in% c("assumed", "missing", "declared")) row$knowledge_time[] <- NA
++    if (kind == "missing") {
++      row$effective_time[] <- row$entitlement_time[] <- NA
++      row$complete <- FALSE
++      row$refusal_reason <- "basis_unverified"
++    }
++    facts <- if (kind == "absent") list() else list(ledgr::ledgr_facts_equity_corporate_actions(row))
++    snapshot <- availability_snapshot(list(AAA = rep(10, 4)), families = facts,
++      sessions = if (kind == "declared") availability_sessions() else NULL, knowledge_time = NULL)
++    withr::defer(ledgr::ledgr_snapshot_close(snapshot))
++    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
++      opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
++      cost_model = ledgr::ledgr_cost_zero())
++    bt <- ledgr::ledgr_run(exp)
++    withr::defer(close(bt))
++    show <- function(x) paste(trimws(capture.output(print(x))), collapse = " ")
++    shown <- show(bt)
++    financial <- summary(bt)
++    focused <- summary(bt, what = "actions")
++    expect_identical(focused$knowledge_assumed, kind %in% c("assumed", "declared"))
++    expect_identical(grepl(notice, show(focused), fixed = TRUE), focused$knowledge_assumed)
++    for (lines in c(shown, show(financial))) {
++      expect_identical(grepl(notice, lines, fixed = TRUE), kind == "assumed")
++      if (kind == "declared") {
++        expect_length(regmatches(lines, gregexpr("equity_corporate_actions (knowledge assumed effective)", lines,
++          fixed = TRUE))[[1L]], 1L)
++      }
++    }
++    if (kind == "assumed") {
++      reopen <- ledgr::ledgr_run_open(snapshot, bt$run_id)
++      withr::defer(close(reopen))
++      expect_identical(show(reopen), shown)
++      expect_identical(show(summary(reopen)), show(financial))
++      saved <- tempfile()
++      saveRDS(financial, saved)
++      testthat::with_mocked_bindings(
++        expect_identical(show(readRDS(saved)), show(financial)),
++        ledgr_backtest_read_connection = function(...) stop("offline print opened a connection"),
++        .package = "ledgr")
++    }
++  })
++})
 diff --git a/tests/testthat/test-persistence-completion-evidence.R b/tests/testthat/test-persistence-completion-evidence.R
-index 277d79f62..abca6d36e 100644
+index 277d79f62..9a7ba63ca 100644
 --- a/tests/testthat/test-persistence-completion-evidence.R
 +++ b/tests/testthat/test-persistence-completion-evidence.R
 @@ -105,7 +105,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
@@ -3615,7 +3700,7 @@ index 277d79f62..abca6d36e 100644
    expect_identical(completion$achieved_end_utc, times[2])
    expect_identical(ledgr::ledgr_results(bt, "equity")$ts_utc, times[1:2])
    opened <- ledgr::ledgr_run_open(snapshot, "rotate")
-@@ -276,25 +280,27 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
+@@ -276,25 +280,31 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
      withr::with_options(list(width = width), {
        shown <- capture.output(display <- withVisible(print(bt)))
        expect_identical(display, list(value = bt, visible = FALSE))
@@ -3629,9 +3714,13 @@ index 277d79f62..abca6d36e 100644
 -        expect_false(grepl(endpoint, header, fixed = TRUE))
 -      }
 +      expect_identical(shown[[1L]], paste(bt$run_id, "| INCOMPLETE"))
++      expect_length(grep("INCOMPLETE", shown, fixed = TRUE), 1L)
 +      expect_identical(grep("^No portfolio valuation was possible[.]$", shown, value = TRUE),
 +        "No portfolio valuation was possible.")
 +      expect_length(grep("^Valued ", shown), 0L)
++      expect_match(gsub(" +", " ", paste(trimws(shown), collapse = " ")),
++        paste("Requested", paste(format(requested, "%Y-%m-%d %H:%M:%S", tz = "UTC"), collapse = " to "), "UTC"),
++        fixed = TRUE)
 +      expect_length(grep('^Use summary[(]bt, what = "completion"[)]', shown), 1L)
        s <- summary(bt)
        summary_lines <- capture.output(display <- withVisible(print(s)))
@@ -3659,7 +3748,7 @@ index 277d79f62..abca6d36e 100644
      })
    }
    metrics <- ledgr::ledgr_compute_metrics(bt)
-@@ -319,3 +325,22 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
+@@ -319,3 +329,22 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
    expect_identical(state$pnl, empty[c("ts_utc", "realized_pnl", "unrealized_pnl")])
    expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
  })
@@ -3683,7 +3772,7 @@ index 277d79f62..abca6d36e 100644
 +  }
 +})
 diff --git a/tests/testthat/test-plan-and-result-disclosure.R b/tests/testthat/test-plan-and-result-disclosure.R
-index 58dbbacbb..9d9d76a07 100644
+index 58dbbacbb..c1556ac36 100644
 --- a/tests/testthat/test-plan-and-result-disclosure.R
 +++ b/tests/testthat/test-plan-and-result-disclosure.R
 @@ -60,11 +60,8 @@ test_that("results disclose assumed session knowledge and mark defaults by value
@@ -3700,7 +3789,7 @@ index 58dbbacbb..9d9d76a07 100644
    # The marker follows the value: a declared two-session horizon is not the default.
    declared <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
-@@ -74,12 +71,15 @@ test_that("results disclose assumed session knowledge and mark defaults by value
+@@ -74,12 +71,20 @@ test_that("results disclose assumed session knowledge and mark defaults by value
    two <- ledgr::ledgr_run(declared, run_id = "declared-horizon")
    on.exit(close(two), add = TRUE)
    expect_false(summary(two, what = "valuation")$max_sessions_default)
@@ -3712,6 +3801,11 @@ index 58dbbacbb..9d9d76a07 100644
 -      entry <- shown[seq.int(grep("^Point in time:", shown), grep("^History policy:", shown) - 1L)]
 -      expect_match(paste(trimws(entry), collapse = " "), paste("valuation stale-mark horizon", case[[2L]]), fixed = TRUE)
 +    for (run in list(bt, two)) {
++      valuation <- summary(run, what = "valuation")
++      focused <- withr::with_options(list(width = width), capture.output(print(valuation)))
++      expect_identical(focused, ws136_display(if (identical(run$run_id, two$run_id)) {
++        "valuation-declared"
++      } else "valuation-assumed"))
 +      shown <- withr::with_options(list(width = width), capture.output(print(run)))
 +      at <- grep("^Assumption-backed facts:", shown)
 +      expect_length(at, 1L)
@@ -3721,7 +3815,7 @@ index 58dbbacbb..9d9d76a07 100644
      }
    }
  })
-@@ -93,112 +93,47 @@ test_that("results name a membership universe and show no assumption label when
+@@ -93,114 +98,50 @@ test_that("results name a membership universe and show no assumption label when
      run_id <- if (is.character(universe)) "fixed" else "members"
      bt <- ledgr::ledgr_run(exp, run_id = run_id)
      v <- summary(bt, what = "valuation")
@@ -3869,8 +3963,11 @@ index 58dbbacbb..9d9d76a07 100644
 +      ))
        wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
        expect_identical(wrapped, expected)
++      expect_false(any(grepl("assumption", wrapped, ignore.case = TRUE)))
        expect_false(any(grepl("assumption-backed", wrapped, ignore.case = TRUE)))
-@@ -226,12 +161,17 @@ test_that("bar-native results, experiments and plans disclose their clock and no
+     }
+     close(bt)
+@@ -226,12 +167,17 @@ test_that("bar-native results, experiments and plans disclose their clock and no
    expect_false(any(startsWith(plan$assumptions$setting, "history.")))
    bt <- ledgr::ledgr_run(exp, run_id = "bar-native")
    on.exit(close(bt), add = TRUE)
@@ -3890,7 +3987,7 @@ index 58dbbacbb..9d9d76a07 100644
      expect_false(any(grepl("^History( policy| Policy)?:?", outputs[[surface]])), label = surface)
      expect_false(any(grepl("Price carry|Output carry|Segment limit", outputs[[surface]])), label = surface)
    }
-@@ -251,18 +191,26 @@ test_that("outer schedules disclose decision and skip counts while inner due que
+@@ -251,18 +197,26 @@ test_that("outer schedules disclose decision and skip counts while inner due que
    bt <- ledgr::ledgr_run(outer)
    on.exit(close(bt), add = TRUE)
    # Two declared dates are due, including the terminal callback.

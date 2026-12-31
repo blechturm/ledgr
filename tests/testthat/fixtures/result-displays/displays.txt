@@ -1416,7 +1416,7 @@ Use summary(bt) for metrics and evidence.
 @@ actions-refused-FALSE
 
 Corporate-Action Evidence:
-Economic events: UNSUPPORTED - supplied effects were not represented
+Economic events unsupported. At least one supplied effect was not represented.
 Price basis: split_adjusted (declared)
   Setting cash_amount:               gross
   Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
@@ -1458,7 +1458,7 @@ Price basis: split_adjusted (declared)
 @@ actions-refused-TRUE
 
 Corporate-Action Evidence:
-Economic events: UNSUPPORTED - supplied effects were not represented
+Economic events unsupported. At least one supplied effect was not represented.
 Price basis: split_adjusted (declared)
   Setting cash_amount:               refuse
   Identity cash_amount:              ledgr.corporate_action.cash_amount.refuse.v001

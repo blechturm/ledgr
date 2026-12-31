@@ -1034,7 +1034,8 @@ ledgr_financial_rows <- function(values, units, indent = "", withheld = NULL, sh
     if (names(values)[i] %in% withheld) return("withheld")
     if (!is.finite(value)) return(if (units[i] == "ratio") "N/A" else unavailable)
     unit <- units[i]
-    if (abs(value) >= if (unit == "%") 1e6 else 1e8) {
+    limit <- switch(unit, "%" = 1e10, "$" = 1e12, count = Inf, ratio = 1e8)
+    if (abs(value) >= limit) {
       parts <- strsplit(sprintf("%.2e", value), "e", fixed = TRUE)[[1L]]
       exponent <- as.integer(parts[[2L]]) + if (unit == "%") 2L else 0L
       return(sprintf("%s%se%+03d%s", if (unit == "$") "$" else "", parts[[1L]],
@@ -1065,7 +1066,7 @@ ledgr_result_economic_lines <- function(actions) {
       not_supplied = "Economic events not supplied. Returns may omit distributions.",
       none = "Economic events supplied. No held instruments were affected.",
       modeled = "Economic events modeled. Configured settlement conventions were exercised.",
-      unsupported = "Economic events partly unsupported. Some supplied effects were not represented."),
+      unsupported = ledgr_corporate_action_unsupported_line),
     if (identical(actions$price_basis, "undeclared")) {
       "Price basis undeclared. Distributions may be counted twice."
     } else sprintf("Price basis %s.",
@@ -1079,6 +1080,7 @@ ledgr_result_warnings <- function(completion, valuation, actions, width, indent 
     if (ledgr_summary_prefix_only(completion)) "Annualized metrics withheld because the run is incomplete.",
     ledgr_cash_refusal_line(completion),
     economic,
+    if (identical(valuation$valuation_state, "not_applicable")) ledgr_corporate_action_knowledge_line(actions),
     ledgr_backtest_action_refusals(actions),
     if (isTRUE(valuation$stale_instruments > 0L)) {
       marks <- valuation

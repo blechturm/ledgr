@@ -253,7 +253,8 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
         expect_identical(paste(c("First cash refusal:", trimws(call_lines)), collapse = " "), entry)
         # An indivisible quoted instrument argument may exceed the console width.
         over_width <- call_lines[nchar(call_lines, type = "width") > width]
-        expect_true(all(trimws(over_width) %in% argument))
+        allowed <- if (nchar(argument, type = "width") + 4L > width) paste0("    ", argument) else character()
+        expect_true(all(over_width %in% allowed))
         expect_identical(eval(parse(text = call_lines)), expected)
       }
 
@@ -295,6 +296,8 @@ test_that("a clean overview shows DONE and zero cash refusals without routes", {
         expect_false(any(grepl("WARNING:|ledgr_run_explain", output)))
         if (inherits(object, "ledgr_run_completion")) {
           expect_false(any(grepl("^  (Reason|Affected Exposure|Exposure Basis) ", output)))
+        } else {
+          expect_false(any(startsWith(output, 'See ledgr_results(bt, "diagnostics")')))
         }
       }
     })
@@ -321,6 +324,15 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
       shown <- capture.output(display <- withVisible(print(overview)))
       expect_identical(display, list(value = overview, visible = FALSE))
       expect_identical(shown, ws136_display(paste0("held-summary-", width)))
+      for (lines in list(shown, capture.output(print(bt)))) {
+        joined <- paste(trimws(lines), collapse = " ")
+        for (window in c("requested", "achieved")) {
+          endpoints <- c(co[[paste0(window, "_start_utc")]], co[[paste0(window, "_end_utc")]])
+          label <- if (window == "requested") "Requested" else "Valued"
+          bounds <- paste(format(endpoints, "%Y-%m-%d %H:%M:%S", tz = "UTC"), collapse = " to ")
+          expect_match(gsub(" +", " ", joined), paste(label, bounds, "UTC"), fixed = TRUE)
+        }
+      }
       focused <- capture.output(display <- withVisible(print(co)))
       expect_identical(focused, ws136_display(paste0("held-focused-", width)))
       expect_identical(display, list(value = co, visible = FALSE))
@@ -416,22 +428,27 @@ test_that("the warning names both assumptions before the return and keeps declar
                        "WARNING: this result relies on declared valuation or terminal assumptions.")
       expect_lte(max(nchar(headline, type = "width")), width)
       expect_length(grep("^WARNING:", printed), 1L)
-      expect_lt(first_detail, grep("^Total Return ", printed))
+      opening_cash <- grep("^Opening Cash ", printed)
+      expect_lt(first_detail, opening_cash)
+      detail <- paste(trimws(printed[first_detail:(opening_cash - 1L)]), collapse = " ")
+      expect_match(detail, 'exhausted = "freeze"', fixed = TRUE)
+      expect_match(detail, 'frozen_terminal_position = "write_off"', fixed = TRUE)
       terminal <- grep("^    AAA .*default: assumed worthless", printed)
       if (width <= 80L) expect_match(printed[terminal + 1L], "^ {6}[^ ]")
-      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Total Return ", printed))
+      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), opening_cash)
       shown <- capture.output(print(summary(bt)))
       warning <- grep("^WARNING:", shown)
       details <- which(shown == "Assumption details:")
       returns <- grep("^  Total Return ", shown)
       expect_length(warning, 1L)
       expect_lt(warning, details)
+      expect_lt(details, grep("^  Opening Cash ", shown))
       expect_lt(details, returns)
       expect_match(paste(trimws(shown[warning:(details - 1L)]), collapse = " "),
         "frozen marks, assumed terminal outcomes", fixed = TRUE)
       pre_metrics <- shown[seq.int(details + 1L, returns - 1L)]
       expect_true(grepl('exhausted = "freeze"', paste(trimws(pre_metrics), collapse = " "), fixed = TRUE))
-      expect_true(any(grepl("frozen_terminal_position", pre_metrics, fixed = TRUE)))
+      expect_match(paste(trimws(pre_metrics), collapse = " "), 'frozen_terminal_position = "write_off"', fixed = TRUE)
     })
   }
 })
@@ -597,6 +614,12 @@ test_that("finite values that exceed fixed display width use scientific notation
   expect_match(rendered[[2L]], "-50.00%", fixed = TRUE)
   expect_match(rendered[[3L]], "$1.00e+200", fixed = TRUE)
   expect_true(all(nzchar(rendered) & nchar(rendered) <= 48L))
+  amounts <- ledgr:::ledgr_financial_rows(
+    c("Initial Equity" = 999999999999.99, "Final Equity" = 100400000, "Opening Cash" = 100000001), "$", "  ")
+  expect_identical(sub("^.*[$]", "$", amounts), c("$999,999,999,999.99", "$100,400,000.00", "$100,000,001.00"))
+  expect_lte(max(nchar(amounts, type = "width")), 48L)
+  expect_match(ledgr:::ledgr_financial_rows(c("Closed Trades" = 100000001), "count"), "100,000,001$", fixed = FALSE)
+  expect_match(ledgr:::ledgr_financial_rows(c("Total Return" = 9999999999), "%"), "999999999900.00%", fixed = TRUE)
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 16.55))))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),

@@ -1,10 +1,10 @@
 PASS the overview keeps the valued period (62 expectations)
 PASS status formatting uses the equity bounds (2 expectations)
-PASS a clean overview shows DONE (33 expectations)
-PASS a summary lead keeps the stop (51 expectations)
-PASS the warning names both assumptions (35 expectations)
+PASS a clean overview shows DONE (36 expectations)
+PASS a summary lead keeps the stop (63 expectations)
+PASS the warning names both assumptions (44 expectations)
 PASS without completion evidence both prints (21 expectations)
-PASS a stop on the first pulse (91 expectations)
+PASS a stop on the first pulse (97 expectations)
 PASS held refused facts count as unsupported (66 expectations)
 PASS a saved summary prints offline (33 expectations)
 FAIL cash count duplicated (9 failures/errors)
@@ -187,7 +187,7 @@ FAIL read attempted by print.ledgr_run_completion (2 failures/errors)
   Differences:
     `actual`: 7
   `expected`: 1
-FAIL nine-session price carry (2 failures/errors)
+FAIL nine-session price carry (8 failures/errors)
   Expected `capture.output(print(v))` to be identical to `ws136_display("valuation-assumed")`.
   Differences:
   actual[14:19] vs expected[14:19]
@@ -199,6 +199,16 @@ FAIL nine-session price carry (2 failures/errors)
     "  Output carry:                off (default)"
     "  Segment limit:               4 per fact, at least 16 (default)"
   Expected `capture.output(print(summary(two, what = "valuation")))` to be identical to `ws136_display("valuation-declared")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  Price carry:                 9 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+  Expected `focused` to be identical to `ws136_display(...)`.
   Differences:
   actual[14:19] vs expected[14:19]
     "  Return if frozen worthless:  not applicable"
@@ -229,7 +239,7 @@ FAIL FROZEN instead of CURRENT (2 failures/errors)
     "  Universe:                    fixed basket (the snapshot's membership facts are not applied)"
     "  Stale-mark horizon:          5 sessions (default)"
     "  Exhausted marks:             freeze"
-FAIL missing price-carry label (2 failures/errors)
+FAIL missing price-carry label (8 failures/errors)
   Expected `capture.output(print(v))` to be identical to `ws136_display("valuation-assumed")`.
   Differences:
   actual[14:19] vs expected[14:19]
@@ -241,6 +251,16 @@ FAIL missing price-carry label (2 failures/errors)
     "  Output carry:                off (default)"
     "  Segment limit:               4 per fact, at least 16 (default)"
   Expected `capture.output(print(summary(two, what = "valuation")))` to be identical to `ws136_display("valuation-declared")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  :                            5 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+  Expected `focused` to be identical to `ws136_display(...)`.
   Differences:
   actual[14:19] vs expected[14:19]
     "  Return if frozen worthless:  not applicable"
@@ -287,7 +307,7 @@ FAIL Observed instead of Requested in summary (3 failures/errors)
     "No portfolio valuation was possible."
     ""
     "Valuation stopped on 2020-01-01 16:00:00."
-FAIL held heading instead of sealed heading (2 failures/errors)
+FAIL held heading instead of sealed heading in focused actions (2 failures/errors)
   Expected `capture.output(print(report))` to be identical to `ws136_display(paste0("actions-refused-", strict))`.
   Differences:
   actual[30:36] vs expected[30:36]
@@ -310,6 +330,11 @@ FAIL held heading instead of sealed heading (2 failures/errors)
     "    basis_unverified: 2"
     "  Late arrivals:               0"
     "  Affected marked exposure:    0"
+FAIL held heading instead of sealed heading in financial summary (4 failures/errors)
+  Expected `trimws(printed[at])` to be identical to `c("Refusal reasons:", "Sealed refusal reasons:")`.
+  Differences:
+  `actual`:   "Refusal reasons:" NA
+  `expected`: "Refusal reasons:" "Sealed refusal reasons:"
 FAIL incorrect exposure-basis suffix at width 120 (2 failures/errors)
   Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
   Differences:

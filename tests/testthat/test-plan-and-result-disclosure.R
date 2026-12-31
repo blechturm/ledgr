@@ -74,6 +74,11 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_identical(capture.output(print(summary(two, what = "valuation"))), ws136_display("valuation-declared"))
   for (width in c(48L, 80L, 120L)) {
     for (run in list(bt, two)) {
+      valuation <- summary(run, what = "valuation")
+      focused <- withr::with_options(list(width = width), capture.output(print(valuation)))
+      expect_identical(focused, ws136_display(if (identical(run$run_id, two$run_id)) {
+        "valuation-declared"
+      } else "valuation-assumed"))
       shown <- withr::with_options(list(width = width), capture.output(print(run)))
       at <- grep("^Assumption-backed facts:", shown)
       expect_length(at, 1L)
@@ -136,6 +141,7 @@ test_that("results name a membership universe and show no assumption label when 
       ))
       wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
       expect_identical(wrapped, expected)
+      expect_false(any(grepl("assumption", wrapped, ignore.case = TRUE)))
       expect_false(any(grepl("assumption-backed", wrapped, ignore.case = TRUE)))
     }
     close(bt)

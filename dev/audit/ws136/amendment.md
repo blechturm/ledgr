@@ -2,13 +2,13 @@
 
 Packages A, B and C1 cover the financial overview, financial summary and
 focused completion. The current displays include the WS12 text and
-independent close review corrections. Finding 8 remains with the maintainer.
+both close-review corrections, including the approved bar-native disclosure.
 
 | File | Correction |
 | --- | --- |
-| `R/backtest-results.R` | Keeps null endpoints and uses ordered metric drawdown. Restores schedule and diagnostic-summary validation, uses known valuation stops when completion is unavailable, formats large finite figures and revises the two notices. |
+| `R/backtest-results.R` | Keeps null endpoints and uses ordered metric drawdown. Restores schedule and diagnostic-summary validation, uses known valuation stops when completion is unavailable, formats large finite figures and discloses bar-native action knowledge assumptions. |
 | `R/availability-results.R` | Shares the affected-ID quoting rule with the financial displays. |
-| `R/corporate-action-results.R` and `NAMESPACE` | The S3 method prints the full focused actions value and returns it invisibly. |
+| `R/corporate-action-results.R` and `NAMESPACE` | The S3 method prints the full focused actions value, including any knowledge-time assumption. |
 | `R/sizing-evidence.R` | Restores the raw-quantity-target explanation in the focused sizing print. |
 | Contracts, three R documentation sources and their affected help pages, NEWS | Aligns the disclosure routes with the public displays. |
 | Topic tests, `helper-data.R`, `fixtures/result-displays/` | Pin moved evidence as exact blocks. [Expectation changes](expectation_changes.md) compares the whole amendment against 76a44fc49. |
@@ -39,26 +39,26 @@ independent close review corrections. Finding 8 remains with the maintainer.
   notice. An affected ID with a comma is quoted.
 - The two-pulse finite return prints `1.37e+309%` at width 48, and large
   currency values stay within the financial block.
-- Mixed supported and unsupported effects use the partial-disclosure sentence.
+- Mixed supported and unsupported effects use the same qualified sentence in all three views.
   The focused actions method returns invisibly, and focused sizing explains
   unavailable raw-target intent.
-- The 24 candidate gallery checks pass. Four planted gallery variants fail,
+- The 26 candidate gallery checks pass. Four planted gallery variants fail,
   including removed coverage, late status and displaced cash warnings.
 - `verify.R` passes nine clean cases and detects 16 planted faults. All eight
   formerly missed mutations are recorded in [the witness log](output/witnesses.txt).
 
 | Debug-on R 4.6.1 topic | Pass | Fail |
 | --- | ---: | ---: |
-| completion-and-valuation-disclosure | 617 | 0 |
-| corporate-actions-and-valuation | 213 | 0 |
-| persistence-completion-evidence | 231 | 0 |
-| plan-and-result-disclosure | 100 | 0 |
+| completion-and-valuation-disclosure | 645 | 0 |
+| corporate-actions-and-valuation | 238 | 0 |
+| persistence-completion-evidence | 237 | 0 |
+| plan-and-result-disclosure | 112 | 0 |
 | result-reads-and-explanations | 890 | 0 |
 | snapshot-off-session-bars | 29 | 0 |
 | standard-metrics | 86 | 0 |
 | units-price-basis-and-universe | 37 | 0 |
 | valuation-and-terminal-outcomes | 220 | 0 |
-| **Total** | **2423** | **0** |
+| **Total** | **2494** | **0** |
 
 ## Reads and handoff
 
@@ -68,8 +68,14 @@ integrity read runs only when completion and valuation would both skip it.
 The overview still avoids the sizing, sizing-currency and final-exposure
 queries. The summary keeps its own small equity-endpoint query.
 
-The correction adds 56 lines and removes 44 in `R/` (12 net), with roxygen.
-Verification used the installed correction package. The three adjusted topics
-were rerun after fixing test visibility and explicitly capturing the canonical
-missing-drawdown warning. Historical two-library replay, qualification and
-the release lead's timing assessment remain outside this verification.
+The corporate-action producer now reads the sealed provenance through the
+existing fact-header reader when an action family was supplied. The logical
+knowledge flag is carried into saved values. Declared-session financial views
+continue using their family notice, and focused actions shows the recorded
+assumption on either clock. Witnesses cover assumed, evidenced, audit-only
+and absent facts, including live, reopened and offline printing.
+
+Round 2 adds 25 R lines in total, including roxygen and both workstreams.
+Verification used the installed package with debug on. Historical two-library
+replay, qualification and the release lead's timing assessment remain outside
+this verification.

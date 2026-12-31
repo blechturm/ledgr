@@ -339,7 +339,9 @@
   for `insufficient_cash`. Read it with
   `summary(bt, what = "completion")$insufficient_cash_count`.
 - Printing `summary(bt, what = "actions")` shows the full policy record,
-  including each terminal outcome, proceeds and label.
+  including each terminal outcome, proceeds and label. Corporate-action
+  knowledge times assumed from event dates are disclosed on bar-native runs
+  and in the focused actions print.
 - The run list prints its achieved-prefix footer only when the listed
   runs include a status of `INCOMPLETE`, even if that row is beyond the
   display limit.

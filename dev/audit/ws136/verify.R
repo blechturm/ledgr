@@ -187,8 +187,13 @@ if (args[[2L]] == "base") {
       "ledgr_result_window(completion, completion$achieved_start_utc, completion$achieved_end_utc, width)",
       'sub("^Requested ", "Observed  ", ledgr_result_window(completion, completion$achieved_start_utc, completion$achieved_end_utc, width))',
       "Observed")
-  red("held heading instead of sealed heading", actions, refused, "ledgr_print_corporate_action_summary",
-      "  Sealed refusal reasons:", "  Refusal reasons:", "Sealed refusal reasons")
+  red("held heading instead of sealed heading in focused actions", actions, refused,
+      "ledgr_print_corporate_action_summary", "  Sealed refusal reasons:", "  Refusal reasons:",
+      "Sealed refusal reasons")
+  red("held heading instead of sealed heading in financial summary", actions, refused, "print.ledgr_backtest_summary",
+      "  annualization <-",
+      '  warnings <- sub("Sealed refusal reasons:", "Refusal reasons:", warnings, fixed = TRUE)\n  annualization <-',
+      "Sealed refusal reasons")
   red("incorrect exposure-basis suffix at width 120", presentation, lead, "print.ledgr_run_completion",
       '"Last accepted close (gross)"',
       'if (width == 120L) "Last accepted close (net)" else "Last accepted close (gross)"',

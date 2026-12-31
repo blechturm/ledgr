@@ -1698,7 +1698,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   LDG-3085). The overview identifies the families of assumption-backed
   facts when present. The focused valuation summary prints the universe,
   assumption-backed families and reasons, stale-mark horizon and history
-  policy. A run whose applied facts are all evidenced shows no assumption
+  policy. The focused actions value carries the logical `knowledge_assumed`
+  field from the sealed corporate-action family. Its print discloses a true
+  value on either clock. The financial displays include that notice on bar-native
+  runs and name the family in the point-in-time line on declared-session runs.
+  A run whose applied facts are all evidenced shows no assumption
   label (Cut 12 LDG-3010).
 - The focused valuation summary prints `Stale-mark horizon` and marks it
   `default` or `declared`. The plan and experiment retain their `Valuation:`
@@ -3877,6 +3881,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   The stop reason appears once, in the stop block, or in the Reason row of
   focused completion. The stop block identifies the recorded stop time
   and affected holdings when available.
+  In the financial displays, dollar amounts below a magnitude of 1e12 use
+  fixed cents and percentages below a ratio magnitude of 1e10 use fixed
+  notation. Larger amounts and percentages use scientific notation. Counts
+  use integer notation.
   The overview groups initial and final equity, total and annualized
   return, maximum drawdown, Sharpe ratio and closed trades. Initial equity
   is portfolio equity at the first recorded valuation, the denominator of
@@ -4093,8 +4101,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   fidelity states in sentences. The financial summary puts modeled events,
   supplied events with no effect on held instruments, and a declared price
   basis below annualization. It puts economic limits under Warnings when
-  present. The focused actions print labels the four states `NOT SUPPLIED`,
-  `NONE`, `MODELED`, and `UNSUPPORTED`.
+  present. All three displays say ?Economic events unsupported. At least one
+  supplied effect was not represented.? for unsupported fidelity.
   The focused actions print renders the full policy record and terminal
   outcomes. These disclosures cover the modeled event families (Cut 20 LDG-3108).
 - Terminal outcomes extend `summary(bt, what = "actions")` and
