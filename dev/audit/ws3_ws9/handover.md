@@ -5,7 +5,43 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 11:55, 2026-12-31 (newest of all)
+## State at 12:35, 2026-12-31 (newest of all)
+
+- Maintainer decisions today (plan branch, thirtieth to thirty-fourth
+  messages): option B for the private drivers; observer driver accepted at
+  `54c909196`, one qualification trial and one 15-minute attempt
+  authorized; budget decisions 2 to 6 settled (3: non-workspace deferrals
+  to Horizon; 4: workspace amendment, installed in obligation 24 and Q11
+  at `1e9b93f2c`; 5: noise margin option B with "difference within the
+  measurement resolution"; 6: fold-only `t_engine` clock). Night 1 first.
+  No night authorized.
+- Qualification trial: USED (one authorized). Finished, exit 0, 5.8 s,
+  nothing left alive; record `E:/ledgr-tmp/h1-trial/run-1/`. Do not rerun.
+- Observer attempt: READY, waits for the maintainer's host confirmation
+  and the coordinator's numbered update. Command: `powershell -NoProfile
+  -ExecutionPolicy Bypass -File E:/ledgr-tmp/h1-prep/run-controls.ps1
+  -Source <private checkout>/experiments/v0_2_2-reference -Record
+  E:/ledgr-tmp/h1-controls-2/run-1` (driver pinned from `54c909196`; the
+  source is the main private checkout, as yesterday: 11 of 11 frozen
+  hashes equal). Before launching: no R, Rterm, ark, Quarto, deno process
+  and no container, or the driver's host screen refuses and the record
+  location is used up. After: plan, affinity, leftover Python/R/ping.
+  Any failure returns to the maintainer; no second attempt.
+- Campaign branch at `5c2a17ca7`: wiring first correction round
+  (`1e13208e7`: verified-opening rows on the registered folder, reads row
+  trimmed to 103 commands, `night/scope_table.md` with six MISSING items,
+  pre-launch list in `night/wiring_report.md`); start-up rows removed
+  under decision 3 (night 2 = 334 in the sheet, 366 with additions).
+  Coordinator confirms the changed points.
+- Private round (option B): brief `night/codex_task_prep_39.md` committed,
+  NOT started; order is night 1 first. Start only with a slot.
+- Sent to the coordinator at 12:34: night-1 steps runnable today and the
+  proposal for tonight's partial rehearsal (needs the maintainer's
+  separate approval; nothing starts before). Blocking unknown: the path
+  of the Cut 57 input registry (`CUT33_INPUTS`) for the verified-opening
+  rows.
+
+## State at 11:55, 2026-12-31 (superseded where the section above differs)
 
 - Calibration record: recomputed independently by the coordinator, holds
   with limits (plan `e5b4b81e5`). Done.
