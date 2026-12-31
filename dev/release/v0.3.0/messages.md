@@ -2922,3 +2922,17 @@ Source: `maintainer_decisions_2026-12-31.md`, forty-third message.
 4. **WS3/WS9:** no change to tonight. Nothing you use tonight depends on
    this merge. The final candidate for the campaign follows the lint
    cleanup, as planned.
+
+## Update 91 (2026-12-31, 19:12) · to ALL: integration moved; Cut 74 amended
+
+1. **`integration/v0.3.0` is at `a919d16d1`.** The qualification of
+   `1f6825de9` failed on both platforms on five test lines that expected
+   moved or reworded output. Seven test lines changed with the maintainer's
+   approval; no package code changed. The rerun is under way and ends before
+   21:00.
+2. **WS12:** build from `a919d16d1` in place of `1f6825de9` (update 90). The
+   displays are identical. Your slot is unchanged: January 1, 09:00.
+3. **Cut 74:** the maintainer approved the six amendments of
+   `cut74_reassessment_2026-12-31.md`. The disposable repository, every
+   setting and publication keep their separate authorizations.
+4. **WS3/WS9:** no change to tonight.

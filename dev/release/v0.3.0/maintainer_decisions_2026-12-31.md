@@ -1226,3 +1226,20 @@ Continue unaffected work in parallel. Hold further investment in machinery whose
 The objective is a release process that is trustworthy, repeatable and inexpensive to operate and maintain across future ledgr releases.
 
 **Release lead's note.** Publisher and rehearsal implementation is held. Answer: `cut74_reassessment_2026-12-31.md`, submitted after an independent check.
+
+## Two approvals (19:12)
+
+Asked "Do you approve the six amendments to the accepted Cut 74 and
+certification decisions, so that I can resume work on the publisher and the
+playbook? This doesn't authorize the disposable repository, any setting or any
+publication." and "Separately, do you approve the changes to the existing test
+expectations from my earlier table, so that I can commit them, merge them into
+the integration branch and rerun the qualification on Windows and Linux?", the
+maintainer answered, verbatim:
+
+> I approve
+
+**Release lead's note.** Taken as approval of both. The amendments are those
+of `cut74_reassessment_2026-12-31.md`, section 7. The test changes are at
+`0e2f0fe89`, merged at `a919d16d1`; the first qualification, on `1f6825de9`,
+failed on both platforms on the five lines this corrects.
