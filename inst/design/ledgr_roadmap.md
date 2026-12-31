@@ -1113,6 +1113,57 @@ Unchanged by this extension: v0.3.0 scope, qualification requirements,
 governance, accepted decisions and schedule; the assessment remains after
 publication. Verbatim: the same file, "Twenty-seventh message".
 
+<a id="review-convergence"></a>
+**When has review converged? (2026-12-31).** Consider this stopping rule
+for *discretionary* inquiry in the v0.3.1 process review. A Hegelian
+reading of [dialectic](https://plato.stanford.edu/entries/hegel-dialectics/)
+inspires the approach. Let a concrete contradiction expose an assumption
+in the design. Preserve what survives the challenge. Challenge the remedy
+in turn. A valid objection can still lead to a harmful fix.
+
+Peirce's [account of doubt](https://peirce.org/writings/p107.html) and
+his economy of research (Collected Papers 7.139–140) suggest asking which
+uncertainty is worth reducing next. [Mayo's severe testing][review-severity]
+asks how readily a relevant error could have escaped.
+[Rational metareasoning][review-value] asks what another computation could
+change. [Assurance cases][review-case] identify challenges to a claim,
+its evidence or the inference between them.
+
+> What could another investigation teach us that would change the
+> decision, and how would it discover that information?
+
+- **Correctness.** Can we explain why the evidence would expose material
+  violations of each guarantee? Address credible counterexamples and
+  gaps in the evidence. A missed one-unit error in a parity comparison
+  warrants investigation even after thousands of successful comparisons.
+  An unmet obligation remains open if time or resources run out.
+- **Architecture.** Does the remedy improve the system as a whole?
+  Apply the deletion test selectively. Stop simplifying when further
+  removal would weaken a guarantee or save too little to justify the
+  change. A monitor that could disturb a timing run gives reason to
+  reconsider the monitor while retaining the timeout and restoration.
+- **Epistemic convergence.** What credible doubt remains? Prefer a
+  different way to test it, such as a hand calculation or a planted
+  fault. Weigh the likely gain against review, requalification,
+  maintenance, new failure risks and work displaced. A fresh reader can
+  share the same blind spot.
+
+Once required evidence and reviews are complete, stop discretionary work
+when no unresolved credible challenge is likely to change the decision
+and the best further inquiry no longer justifies its cost. Only the
+existing decision authority can accept a residual risk. Reopen for new
+evidence, a changed assumption or an edit that invalidates prior evidence.
+
+Try the question above at the existing escalation after two correction
+rounds. A few sentences in the usual handoff suffice. No new round,
+round cap, score, role or gate. All governance, independent review,
+qualification, escalation and acceptance requirements remain in force.
+This proposal leaves v0.3.0 scope and timing unchanged.
+
+[review-severity]: https://errorstatistics.com/wp-content/uploads/2021/02/mayo1997_article_severetestsarguingfromerrorand.pdf
+[review-value]: https://arxiv.org/abs/1408.2048
+[review-case]: https://www.csl.sri.com/~rushby/papers/confidence22.pdf#page=52
+
 <a id="validation-hot-loops"></a>
 **Repeated work in hot loops (2026-12-31).** Within the same bounded
 assessment after v0.3.0 publication, consider these performance questions
