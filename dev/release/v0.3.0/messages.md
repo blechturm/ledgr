@@ -2594,3 +2594,32 @@ baseline checkout clean and detached at `1c07054f8`.
    `bc6e57f19`, plain script, ended 23:21): package check Status OK, debug
    comparison identical, README example passed. The acceptance requests go to
    the maintainer with the morning checkpoint.
+
+## Update 75 (2026-12-31, 10:52) · to ALL: maintainer's decisions of this morning; today's Codex order; integration tip
+
+Source: `maintainer_decisions_2026-12-31.md`, twenty-eighth message.
+
+1. **Integration tip `ac2826fd7`** (the maintainer's planning commit on the
+   roadmap; no product change since `3a828915a`).
+2. **Baseline calibration independently recomputed: holds with limits**
+   (`aa_recomputation_2026-12-31.md`). The 70 minutes stay off night 1 while
+   the declared invalidation set has not fired.
+3. **Reads driver closed without a sixth round (WS3/WS9).** The night sheet
+   records the limitation and the order: inventory after the manifest build
+   and before the reads, counts and reconstruction; a failed inventory stops
+   those steps; the validated manifest is not changed afterwards. No digest
+   check is added to the three consumers.
+4. **Codex today: 11 points, three sessions at most, model policy
+   unchanged.** Order: (1) operator-held-input confirmation, Astra high,
+   release lead, running since 10:50; (2) observer driver simplification and
+   real-process exercise, WS3/WS9 on Sol, then the release lead's Sol
+   confirmation; (3) WS136 scratch render, **WS12, before any other
+   documentation work**: the floating slot is yours from now until the render
+   is pushed; announce start and stop on your branch; (4) lint cleanup;
+   (5) Cut 74; (6) the stale vignette files.
+5. **Night-sheet wiring is on the critical path (WS3/WS9).** It runs beside
+   item 4's order, on the WS3/WS9 slot once the observer driver is handed to
+   confirmation.
+6. **Qualification.** The Linux check of the combined Cut 65 and WS136
+   archive is running as a plain script (started 10:44). M1: nothing is asked
+   of you until the acceptance request.
