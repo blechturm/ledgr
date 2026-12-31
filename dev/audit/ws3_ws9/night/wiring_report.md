@@ -16,7 +16,7 @@ second peak size (20). Pending splits share the existing allowances. The two sta
 | 5 | The retained-candidate requalification below is outstanding for the frozen reads-family pins and Cut 56 references. |
 | 6 | Startup shares campaign D, so a later G4 or Cut 56 failure can skip startup even after G1 passed. |
 | 7 | A shared-runner host failure can be reported as campaign invalidity, and a script row can skip the shared diagnostic checker after runner failure. |
-| 8 | See scope_table.md. The reads row drops 14 daytime counts and 20 extra timed diagnostics. Reconstruction moves after F and E because campaign G retains the failure state across intervening rows (campaign_minimum.md:259, night.R:342,370). |
+| 8 | See scope_table.md. The reads row drops 14 daytime counts and 15 extra timed diagnostics (the five timed successive-point reads were put back after the confirmation; 108 commands). First written as: 14 daytime counts and 20 extra timed diagnostics. Reconstruction moves after F and E because campaign G retains the failure state across intervening rows (campaign_minimum.md:259, night.R:342,370). |
 | 9 | An interrupted V1 attempt can leave the receipt beside the attempt and require the documented manual copy. |
 
 ## Evidence

@@ -40,7 +40,7 @@ Decision 3 is in force. The maintainer approved the non-workspace deferrals of t
 | G R2 completed-run full diagnostics | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
 | G R2 completed-run point | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
 | G R2 completed-run history | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
-| G R2 successive points | Five extra timed synthetic commands removed from booked G. MISSING timed assignment. Daytime successive SQL command retained below. | M:89,185, measurement_matrix.md:180 |
+| G R2 successive points | Wired in the reads row: five timed commands on the 200x1000 input, restored on 2026-12-31 after the confirmation (they had been removed with the extra diagnostics in the first correction round). The daytime successive SQL command below stays. | M:89,185, measurement_matrix.md:180 |
 | G real cold preparation | reads_private PENDING, five real lifecycle observations. | M:89,143 |
 | G real feature preparation | reads_private PENDING, same five. Exact in-run split optional only with sufficient independent preparation evidence. | M:89, P:39-46 |
 | G real durable run through results | reads_private PENDING, same five. | M:89 |
