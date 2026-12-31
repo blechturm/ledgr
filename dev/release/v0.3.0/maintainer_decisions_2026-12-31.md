@@ -818,3 +818,71 @@ This is a small extension of the existing descriptive WS136 measurement.
 Please include the findings and recommendations in the WS136 implementation report and bring any decision-worthy finding to me with the revised visual review.
 
 The objective is to understand the cost of the new-user experience, capture inexpensive improvements where justified and leave larger architectural work for a properly evidenced future decision.
+
+# Thirty-eighth message to the release lead: feasibility of the closed-trade count without replay (2026-12-31, about 13:20)
+
+Verbatim.
+
+Please include one additional bounded feasibility question in the already authorized WS136 print profiling exercise.
+
+1. Closed-trade count
+
+My review of the qualified implementation identified an apparent opportunity to avoid redundant computation.
+
+- "R/fold-loop.R:680–682" already records the exact closing quantity, opening quantity and realized closing P&L for each applied fill.
+- "R/output-handler.R:692–701" retains the fill-leg projection for in-memory sweep candidates.
+- The durable backtest path persists the ledger events without retaining those aggregate trade statistics.
+- "R/backtest-results.R:502–563" subsequently retrieves all accounting event columns and invokes the accounting replay machinery to establish the single closed-trade count displayed by "print(bt)".
+
+Execution diagnostics also retain position information before and after fills, including the compactly encoded clean-fill cases.
+
+Please establish two things within the existing profiling exercise:
+
+1. How much of the observed printing cost is attributable to retrieving, preparing and replaying accounting events for the closed-trade count?
+2. Can the exact count be obtained from already persisted, validated information through an existing read path or a narrow database aggregation, without reconstructing the entire accounting state?
+
+One hypothesis worth examining is whether the direction of a fill relative to the existing position establishes the presence of a closing leg. The lot-accounting implementation already contains a related invariant at "R/lot-accounting.R:284–300".
+
+Treat this as a hypothesis requiring verification. The canonical accounting kernel remains authoritative.
+
+Consider opening positions, partial closures, multiple lots, reversals, fractional quantities, numerical residuals, corporate-action dispositions and incomplete runs. Preserve the existing corruption refusals and evidence requirements.
+
+Reuse existing tests, fixtures and profiling facilities. If equivalence cannot be established cheaply, record the reason and stop.
+
+This is a feasibility assessment only. Bring any worthwhile implementation opportunity to me before changing the product.
+
+2. Horizon — fold-derived aggregate trade statistics
+
+Please record a related investigation for consideration in v0.3.1, alongside the previously requested result-presentation and read-efficiency work.
+
+The objective is to extend the compute-once principle already implemented for sweep candidates to ordinary durable backtests.
+
+Investigate whether the canonical fold can retain a minimal set of authoritative aggregate trade statistics during execution, such as:
+
+- Number of closing fills.
+- Number of profitable closing fills.
+- Aggregate gross realized P&L attributable to closing fills.
+
+These could support closed-trade counts, win rates and average trade values without repeated accounting reconstruction across:
+
+- "print(bt)"
+- "summary(bt)"
+- "ledgr_compute_metrics(bt)"
+- "ledgr_run_compare()"
+
+Examine the existing "run_diagnostic_summary" mechanism as an architectural precedent. Evaluate whether an existing persistence or finalization mechanism can be reused.
+
+The investigation should consider numerical equivalence, interrupted runs, recovery, reconstruction, reopened stores, transaction consistency, evidence integrity, execution overhead and any storage-format implications.
+
+Avoid introducing a second accounting implementation or an independently maintained economic authority. The ledger and canonical accounting semantics must remain authoritative.
+
+This is a Horizon investigation candidate, without an implementation commitment. Its priority should follow the measured cost and expected benefit across the affected research workflows.
+
+3. Boundaries
+
+- No new storage format, persisted aggregate, cache or economic shortcut in v0.3.0 under this instruction.
+- No relaxation of existing correctness, validation, disclosure or performance requirements.
+- No additional mandatory review round, campaign measurement, exclusive window or benchmark infrastructure.
+- No change to agent responsibilities, concurrency limits or the existing resource budget.
+
+Please consolidate the findings into the existing WS136 profiling report. If the replay cost is immaterial, that is a useful result in itself and sufficient reason to leave the implementation alone for this release.
