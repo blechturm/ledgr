@@ -2936,3 +2936,24 @@ Source: `maintainer_decisions_2026-12-31.md`, forty-third message.
    `cut74_reassessment_2026-12-31.md`. The disposable repository, every
    setting and publication keep their separate authorizations.
 4. **WS3/WS9:** no change to tonight.
+
+## Update 92 (2026-12-31, 21:19) · to ALL: exclusive period OPEN for the observer qualification (WS3/WS9), 21:30 to 21:45
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message, part 6.
+
+1. **WS3/WS9: your slot runs from 21:30 to 21:45.** One attempt with the
+   accepted driver `54c909196` under the approved protocol. No retry: any
+   failure returns to the maintainer.
+2. **Host at 21:18.** No R, Python, Quarto, WSL or container process and no
+   job of the release lead. Balanced plan, 25 GiB of memory free, total load
+   6 to 7 percent. Desktop programs stay open as in the days before,
+   among them Snagit, Task Manager and Docker Desktop without its Linux
+   machine. Your driver's own host check decides.
+3. **Hand-back by message:** labels, exit code, and the three restoration
+   checks (surviving processes, power plan, affinity). Nothing else.
+4. **Everyone else:** no R, Python, Quarto, container, build or Codex job
+   until the hand-back update.
+5. **The 22:00 rehearsal is not open.** It needs its own numbered update after
+   a clean hand-back.
+6. Cut 72 is closed on `integration/v0.3.0` (`ac9083936`), qualified at
+   `a919d16d1`. This changes nothing tonight.
