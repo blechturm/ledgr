@@ -2737,3 +2737,10 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message.
    script. The release lead compares the changed rows before a night.
 3. WS3/WS9 has its Codex slot back. The implementation of WS136 runs on the
    release lead's slot.
+
+## Update 83 (2026-12-31, 13:16) · to ALL: WS136 measurement extended by a small profiling exercise
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-seventh message. The
+release lead does it on the Quickstart run and the existing 5,000-pulse
+fixture, in shared mode. No gate, no window, no new work for anyone else.
+The later opportunities go to one Horizon entry for v0.3.1.

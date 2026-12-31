@@ -732,3 +732,89 @@ Coordinate both windows through the established numbered updates, suspend compet
 Neither booking authorizes a binding campaign night or a relaxation of any existing requirement.
 
 Please proceed and include the revised implementation schedule, rehearsal findings and updated critical path in the next checkpoint.
+
+# Thirty-seventh message to the release lead: bounded profiling of print and summary (2026-12-31, about 13:16)
+
+Verbatim.
+
+Please extend the already authorized WS136 before-and-after performance assessment with a small, bounded profiling exercise.
+
+The default backtest print is one of the first interactions a new researcher has with ledgr. Its responsiveness deserves attention alongside its presentation.
+
+The preliminary measurement of approximately 450 ms on the existing fixture, with another 70 ms estimated for annualized return and Sharpe, warrants understanding where that time actually goes.
+
+1. Bounded assessment within WS136
+
+Please cover two existing workloads:
+
+- The genuine Quickstart backtest, representing the new-user experience.
+- The existing 5,000-pulse, 20-instrument, 9,997-fill measurement fixture.
+
+For both, distinguish first and subsequent calls to "print(bt)" and "summary(bt)", before and after the revised implementation. Where convenient, include the cost of reprinting an already materialized summary as a reference.
+
+Obtain a lightweight component-level breakdown covering, as far as readily measurable:
+
+- Connection management and snapshot verification.
+- Headline equity metrics.
+- Accounting replay for the closed-trade count.
+- Diagnostic validation and cash-refusal retrieval.
+- Corporate-action and valuation evidence.
+- Sizing and schedule evidence.
+- The additional annualized return and Sharpe calculations.
+- Actual formatting and console output.
+
+Use existing profiling facilities, separate diagnostic passes where necessary and the existing measurement fixtures. Approximate attribution is sufficient for this purpose.
+
+Please specifically investigate whether the revised overview can reuse equity data already being read, and whether removing routine disclosures from the overview also eliminates their underlying reads.
+
+Keep the exercise proportionate. If individual components cannot readily be isolated, report that limitation. Do not build instrumentation to obtain every figure.
+
+2. Implementation boundary for v0.3.0
+
+Within the authorized WS136 amendment, prefer straightforward reuse and avoidance of demonstrably redundant work where this requires no architectural change.
+
+Preserve the existing metric kernels, validation boundaries, economic semantics, evidence availability and refusal behaviour.
+
+Any material unexpected regression, broader optimization or change to a correctness boundary comes back to me for disposition.
+
+Do not introduce a new cache, persisted summary, accounting implementation, storage format or benchmark framework within this cut.
+
+3. Horizon — result presentation and read efficiency
+
+Please record the following opportunities together in Horizon for assessment alongside the planned v0.3.1 review of redundant defensive programming and repeated work.
+
+Accounting replay for headline statistics
+
+The current overview retrieves accounting events and invokes the accounting replay machinery to establish a single closed-trade count. Investigate whether an authoritative result already established during execution can be reused, preserving exact trade semantics for partial closures, reversals, opening positions and corporate actions.
+
+Shared equity retrieval
+
+Investigate consolidating overlapping equity reads across headline metrics, valuation evidence, sizing evidence and financial metrics.
+
+Proportionate diagnostic retrieval
+
+Assess the cost of establishing diagnostic coverage and retrieving refusal counts for routine overview requests. Preserve every substantive integrity guarantee while investigating opportunities to reuse valid evidence.
+
+Lightweight result presentation
+
+Assess whether the separation of computation and offline presentation already used by materialized summaries could inform a lightweight reusable overview. Explicitly consider invalidation, reopened stores, consistency and memory costs before proposing an implementation.
+
+User-facing latency
+
+Consider including the responsiveness of common interactive result operations in the future benchmark infrastructure consolidation.
+
+These are investigation candidates without an implementation commitment. Prioritize them by measured cost, researcher impact and maintenance burden.
+
+4. Governance and qualification
+
+This is a small extension of the existing descriptive WS136 measurement.
+
+- No new performance gate or binding latency target.
+- No relaxation of existing qualification requirements or evidence obligations.
+- No additional mandatory review round.
+- No expansion of the campaign or new exclusive measurement window.
+- No change to agent responsibilities, concurrency limits or the existing resource budget.
+
+Please include the findings and recommendations in the WS136 implementation report and bring any decision-worthy finding to me with the revised visual review.
+
+The objective is to understand the cost of the new-user experience, capture inexpensive improvements where justified and leave larger architectural work for a properly evidenced future decision.
