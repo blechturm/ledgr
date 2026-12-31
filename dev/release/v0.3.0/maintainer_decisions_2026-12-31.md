@@ -130,3 +130,27 @@ so a check of the list alone passes a dropped rule. The grids driver has
 the same gap by the release lead's own reading; the checker did not report
 it. The opening-clock finding (the read path starts its opening clock
 before the universe check, refuses all the same) stays as it is.
+
+# Thirty-first message to the release lead: benchmark consolidation planning commit (2026-12-31, about 12:02)
+
+Please incorporate planning commit "e83798207" from "plan/v0.3.1-safeguard-review" into "integration/v0.3.0", preserving authorship where possible.
+
+The amendment establishes a benchmark infrastructure consolidation initiative across v0.3.x, beginning with a deliberately bounded investment in v0.3.1.
+
+The objectives are to:
+
+- Develop permanent representative benchmarks alongside substantial new research capabilities.
+- Consolidate reusable infrastructure across ledgr, ledgr-bench and ledgr-research while preserving their respective responsibilities.
+- Establish measurement methods and rehearse workloads during development, reducing late-stage release preparation.
+- Maintain longitudinal performance evidence across releases and progressively retire redundant benchmark implementations.
+
+The initial v0.3.1 scope is limited to one reusable PIT fundamentals benchmark and the adaptations necessary to support it. Broader consolidation proceeds incrementally in subsequent releases.
+
+This is exclusively forward-looking planning work.
+
+It changes no v0.3.0 product scope, campaign obligation, qualification requirement, evidence-reuse rule, publication requirement or existing authorization. It creates no additional implementation, investigation or review work for the current release.
+
+Please incorporate the commit into the existing planning record and continue the current release work as scheduled. No separate administrative workstream is required.
+
+**Release lead's note.** Done: `integration/v0.3.0` fast-forwarded to
+`e83798207`, the maintainer's own commit, unchanged.
