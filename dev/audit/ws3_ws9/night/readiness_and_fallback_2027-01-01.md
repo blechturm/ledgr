@@ -178,7 +178,7 @@ The memory record's slots do not make the record ready by themselves: its
 state files, qualification commands and night row are still to be written
 and confirmed.
 
-## 8. Night 2 preparation: what must move to the candidate
+## 7. Night 2 preparation: what must move to the candidate
 
 Added 02:35. None of this is started; every item changes a confirmed or
 draft file and needs its authorization, one implementation round and one
@@ -231,7 +231,7 @@ Carried over from today: the binding private grid row should run under the
 same launch environment as its rehearsal, so that the rehearsal's prices
 transfer.
 
-## 7. What I do today, in order
+## 8. What I do today, in order
 
 1. Candidate steps for night 1 as soon as the commit exists; the sheet and
    its launch environment to confirmation before that.
