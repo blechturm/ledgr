@@ -3096,3 +3096,14 @@ Update 95 stays in force and comes first.
    They take the first free points, tomorrow at the latest.
 8. **WS12:** 09:00 as booked, from `a919d16d1`. The final render uses the
    candidate that a later update names.
+
+## Update 97 (2027-01-01, 01:44) · to WS3/WS9: the runner correction is confirmed
+
+1. Verdict `CONFIRMED`, no blocking finding
+   ([record](runner_confirmation_2027-01-01.md)). Tonight's rehearsal and
+   the night 1 sheet use `night.R` exactly as at `9e1553a27`. Any further
+   change to it returns to the maintainer.
+2. The Schur repeat (22:00 to 22:30, one attempt) is prepared but not open.
+   It opens by a later numbered update, after the host check.
+3. The dry run that the rehearsal note asks for belongs between 21:20 and
+   21:50, on the quiet host.
