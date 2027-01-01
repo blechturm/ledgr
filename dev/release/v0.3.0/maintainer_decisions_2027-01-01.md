@@ -717,3 +717,51 @@ discretionary optimization research. Any finding that affects an existing releas
 obligation comes back to me through the established process."
 
 The three approvals asked for after update 121 are not answered by this message.
+
+# Sixty-fourth message to the release lead and WS3/WS9: verified opening, assembly fingerprints, combined window (2027-01-01, 20:01)
+
+**1. Verified opening: exception for v0.3.0.** "I accept the measured verified-opening
+costs for this release. The evidence indicates that the additional costs were already
+present when Cut 57 was accepted and have subsequently decreased."
+
+- "Preserve the original measurements, limits and MISS verdicts exactly as recorded."
+- "Record my acceptance as a separate, release-specific disposition."
+- "Disclose the material costs in NEWS."
+- "Retain the optimization opportunities in Horizon, including the 800K-facts case and its
+  relevance to realistic research workloads."
+- "This establishes no permanent relaxation of the performance requirements."
+
+**2. Assembly fingerprints: replacement approved.** "I authorize replacing both
+installed-package fingerprints under the actual campaign launch locale, subject to the
+following conditions."
+
+- "Both installations must be reproduced from their designated, unchanged source archives."
+- "Confirm that the differences are attributable to the established serialization-header
+  encoding issue."
+- "Preserve the original fingerprints and failed attempt in the evidence record."
+- "Verify that the runner's actual installation reproduces both replacement fingerprints
+  before opening the exclusive window."
+- "Any additional unexplained difference returns to me."
+- "All other aspects of the registered assembly protocol remain unchanged."
+
+**3. Combined window: all four measurements stay.** "I decline the proposed omission of the
+same-version control and the second Sharadar measurement." Expected minutes: full Schur
+repeat 12, Cut 56 assembly 16, 500-instrument same-version control 7, second 100-candidate
+Sharadar measurement 20; total 55. "The 500-instrument result is among our strongest
+performance claims, and the unexpectedly favourable Sharadar scaling deserves
+confirmation." "Include the previously deferred memory measurements and private
+walk-forward workload in the same window wherever their prerequisites are satisfied and
+doing so is compatible with the registered protocols. Do not hold ready measurements
+unnecessarily for unrelated outstanding work." "Please bring me the earliest feasible
+combined schedule, including preparation still required, expected duration, maximum
+duration and any genuine dependencies. Consider the remaining availability tonight as well
+as January 2. Final authorization of the exclusive window remains separate."
+
+**4. Schur investigation.** "Please include the incremental cost of helper composition,
+strategy identity and provenance in the existing short-run investigation. Keep the three
+Schur comparisons distinct and preserve the agreed confirmation criteria."
+
+Scope: "All existing qualification requirements, governance, agent responsibilities, data
+restrictions and resource budgets remain unchanged. No additional product optimization,
+discretionary instrumentation or scope expansion is authorized. The January 2 product
+freeze remains our objective, subject to the actual qualification results."

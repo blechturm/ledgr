@@ -3659,3 +3659,29 @@ the last direct message about the profile mode: **the profile mode is not run no
    entries, consolidating with "Close the gap between the committed run and the
    ephemeral sweep" (2026-10-12).
 7. Work that leads to the freeze has priority.
+
+## Update 123 (2027-01-01, 20:01) · to WS3/WS9: prepare the combined window; priority over update 122
+
+The [sixty-fourth message](maintainer_decisions_2027-01-01.md) binds. The window itself is
+**not** authorized.
+
+1. **Assembly fingerprints, replacement approved.** Reinstall both builds from their
+   unchanged archives under the launch locale. Show for both that only the encoding label
+   differs from the original install. Keep the original roots and the failed attempt on
+   record. Replace only the two root values, in the draft and the registered copy. Then
+   show that the runner's own install, in the scheduled task's environment, gives both new
+   roots. Any other difference stops here and returns.
+2. **One sheet with the four approved rows:** full Schur repeat, Cut 56 assembly (its part
+   of the old row only: declaration, both preflights, runner, check, summary), the
+   `run_500x1260` control, the second 100-candidate Sharadar run at 1, 2 and 4 workers.
+   Separate groups, new labels, new report folder, commands otherwise unchanged. For the
+   Sharadar row change only what the smaller book needs; the frozen private drivers stay.
+3. **The deferred items** (four memory items, `walk_forward_private`): state for each what
+   is missing and when it can be ready. They join only if ready; they hold nothing up.
+4. **Reply first, before building:** realistic ready time for each row, so that the
+   maintainer can choose between tonight and January 2. Then build in this order: Schur and
+   control, assembly, Sharadar.
+5. The release lead confirms the changed lines independently before the maintainer is
+   asked for the window. No Codex session is needed for that.
+6. The assessment of update 122 also covers the composed Schur strategy: helper
+   composition, strategy identity, provenance. It waits behind this preparation.
