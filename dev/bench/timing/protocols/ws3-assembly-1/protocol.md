@@ -1149,8 +1149,8 @@ Historical expectations, matrix, thresholds and bounds are unchanged.
 ```csv
 <!-- install-roots -->
 build,root,format,archive,R,src,DESCRIPTION,NAMESPACE
-ed259ed09d3a11afc1d09ec6399ad7e741a5df32,41463f71022fbea49555f1f76951a57badee31c2d9d3c4eea720b02497b39bba,cut56-provision-v1,d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779,4ab644da1e0b5939006b7d677095693a50b70ad1,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,db7a7f894f15ce83835f670e936bd209159e77c9,0c8515ba3fb88f2c4871244178546f0c39910e95
-ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6,afc07c5ab72aa70eab042ae4befef058e6d760d1dcc1bfa8d5cc0166e742040a,cut56-provision-v1,049a23b2f605fe0ae4d1ea0e0c2041f4eb3ddbc00b75249d62f5075c9151c3a4,28d82df93b5a7b1f2fc76834abf0e473b807ed1f,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,371dbe2c426e4a798392a2f671c109978dac2d89,479086294008efabc2214420bfc2889c7eef940a
+ed259ed09d3a11afc1d09ec6399ad7e741a5df32,29a89442721020fc90a12dc706cb66aa0abadfe0e9a1c781f495b36e4b74d527,cut56-provision-v1,d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779,4ab644da1e0b5939006b7d677095693a50b70ad1,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,db7a7f894f15ce83835f670e936bd209159e77c9,0c8515ba3fb88f2c4871244178546f0c39910e95
+ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6,ec20f7d4ff7b08046ae9ca3d14c9a7ea05e8cd9940388ec42839e99826537737,cut56-provision-v1,049a23b2f605fe0ae4d1ea0e0c2041f4eb3ddbc00b75249d62f5075c9151c3a4,28d82df93b5a7b1f2fc76834abf0e473b807ed1f,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,371dbe2c426e4a798392a2f671c109978dac2d89,479086294008efabc2214420bfc2889c7eef940a
 <!-- /install-roots -->
 ```
 
@@ -1363,3 +1363,34 @@ rests on the commit, the runner's stored tree identities, the stable-file
 manifest, the label probe and the pre-window archive check. The independent
 review showed why these are complementary: an earlier install missing the
 CSV reader still passed the stable-file preflight and the untimed sweep.
+
+## Install roots replaced under the launch locale (2027-01-01)
+
+Authorized by the maintainer (sixty-fourth message of 2027-01-01, item 2).
+Only the two `root` values of the install-roots table changed; archive
+digests, source hashes, format and everything else in this protocol are as
+before.
+
+| Build | Root until 2027-01-01 (C locale) | Root now (launch locale) |
+| --- | --- | --- |
+| `ed259ed0` | `41463f71022fbea49555f1f76951a57badee31c2d9d3c4eea720b02497b39bba` | `29a89442721020fc90a12dc706cb66aa0abadfe0e9a1c781f495b36e4b74d527` |
+| `ebc9cb24` | `afc07c5ab72aa70eab042ae4befef058e6d760d1dcc1bfa8d5cc0166e742040a` | `ec20f7d4ff7b08046ae9ca3d14c9a7ea05e8cd9940388ec42839e99826537737` |
+
+The earlier roots were provisioned in a session with `LC_ALL=C.UTF-8`, which
+R cannot set on Windows, so R ran in the C locale. The launch sets
+`LC_ALL=English_United States.utf8`. R writes the session's native encoding
+into every serialization header. Ten installed files therefore differ
+between the two locales and no others: `Meta/Rd.rds`, `Meta/data.rds`,
+`Meta/features.rds`, `Meta/hsearch.rds`, `Meta/links.rds`, `Meta/nsInfo.rds`,
+`help/aliases.rds`, `data/Rdata.rds`, `data/Rdata.rdb`, `data/Rdata.rdx`.
+Decompressed, each serialized object differs in bytes 19 to 23 only (`ASCII`
+against `UTF-8`) and loads to an identical object; in `data/Rdata.rdb` that
+changes one compressed length by two bytes, which `data/Rdata.rdx` records.
+
+The failed attempt stays in the record: on 2027-01-01 the runner's own
+install of `ed259ed0` under the launch locale gave `29a89442...` against the
+pinned `41463f71...`, and slot 1 refused (`synthetic_grids`, command 24, no
+timing). Both builds were provisioned again with the command of the second
+correction round under the launch's environment lines; the archives
+reproduced the pinned digests. Before a window, the runner's own install of
+both builds is compared with these roots in the launch environment.
