@@ -318,3 +318,76 @@ The five limits, as listed to the maintainer, for this gate run only:
 
 The question also stated that none of the four authorizes night 1. Binding
 night 1 still needs the maintainer's separate explicit authorization.
+
+# Fifty-first message to the release lead: night 1, then the private grid rehearsal (2027-01-01, before 09:28)
+
+Addressed to the coordinator and WS3/WS9. It authorizes preparation only.
+
+> To the coordinator and WS3/WS9,
+>
+> Having considered the extended-window assessment and the subsequent preparation progress, I favour Scenario C — binding night 1 followed immediately by the private Sharadar grid rehearsal.
+>
+> Please prepare this as the preferred execution sequence for the January 1–2 overnight window.
+>
+> 1. Execution sequence
+>
+> Date| Time (CET)| Activity
+> January 1| 22:00| Previously authorized Schur rehearsal
+> January 1| 22:30| Proposed binding night 1, subject to separate authorization
+> January 2| Approximately 02:47| Expected completion of night 1
+> January 2| Immediately afterwards| Proposed private Sharadar grid rehearsal
+> January 2| Approximately 04:40| Estimated completion of both launches
+>
+> I remain prepared to make the host exclusively available until noon on January 2.
+>
+> Retain the existing runner and its 07:00 cutoff. No scheduling modification is requested.
+>
+> 2. Private Sharadar grid rehearsal
+>
+> Please complete the preparation of the representative private grid rehearsal using the existing confirmed drivers, prepared descriptors and approved workloads.
+>
+> The principal objectives are to establish:
+>
+> - Actual end-to-end runtime against the provisional 114-minute allowance.
+> - Whether the larger workloads fit within the existing inner timeout limits.
+> - Store-copying, verified-opening and preparation overhead.
+> - Successful execution of the intended workloads and their existing correctness checks.
+> - Memory behaviour, scratch-space requirements and successful host restoration.
+> - Any remaining operational blockers or necessary corrections before binding night 2.
+>
+> Use the existing instrumentation and evidence wherever possible. No additional optimization investigation or speculative tooling is requested.
+>
+> This remains a rehearsal. No resulting measurement is promoted to binding campaign evidence.
+>
+> 3. Unattended transition
+>
+> Prepare the simplest reliable transition between the two launches, using existing mechanisms.
+>
+> - Separate launch commands, sheets, report folders and evidence classifications.
+> - Preserve all applicable preflight, host admission, power-plan, affinity, memory, integrity and restoration checks.
+> - Permit preparation for an unattended transition without requiring me to wake during the night.
+> - The second launch must remain conditional on a healthy host, successful restoration and satisfaction of its own prerequisites.
+> - An independent performance miss in night 1 need not prevent a separately authorized rehearsal. A host failure, unresolved runner failure, integrity concern or condition that could invalidate the rehearsal must prevent it.
+> - No automatic retry of either launch.
+>
+> Please demonstrate that the proposed transition respects these conditions, bearing in mind that a zero runner exit status alone does not establish that every row succeeded.
+>
+> 4. Priorities and resources
+>
+> Protect binding night 1 readiness above all else.
+>
+> I prefer retiring the uncertainty surrounding the substantial private workloads over spending additional capacity bringing forward the three comparatively inexpensive public workloads from night 2.
+>
+> Keep the existing Codex budget, concurrency limits, model allocation, agent responsibilities and private-data restrictions unchanged.
+>
+> All private inputs and detailed outputs remain within the existing approved boundaries. Only authorized aggregate observations may leave them.
+>
+> 5. Final authorization
+>
+> Include the proposed combined execution sequence in this afternoon's readiness assessment, together with outstanding prerequisites, estimated and maximum durations, transition conditions and any remaining decision required from me.
+>
+> This instruction authorizes preparation only.
+>
+> The previously authorized Schur rehearsal remains unchanged. Binding night 1 and the subsequent private Sharadar grid rehearsal each require my separate explicit authorization. Please present both decisions so that I can settle them before the unattended execution begins.
+>
+> All existing substantive qualification requirements, governance, measurement protocols, performance gates, memory limits, evidence obligations, stop conditions, retry restrictions and product scope boundaries remain unchanged.

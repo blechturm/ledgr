@@ -3219,3 +3219,47 @@ The maintainer answered "yes" to four questions
    only. The candidate stays `ebc9cb24a`.
 4. Unchanged: quiet host from 21:20; the Schur repeat opens by its own
    update; no campaign night is authorized.
+
+## Update 104 (2027-01-01, 09:28) · to WS3/WS9: Scenario C is the preferred sequence, preparation only
+
+Basis: the maintainer's [fifty-first message](maintainer_decisions_2027-01-01.md).
+Neither launch is authorized. The Schur repeat is unchanged.
+
+1. **Registration of `ws3-integrated-1`** at `6d477afb2`: checked, equal to
+   the confirmed draft. The launch note at `775af9533` changed wording only.
+2. **Private grid rehearsal.** Finish the preparation with the confirmed
+   drivers and descriptors on `ebc9cb24a` instead of the stand-in: inventory
+   helper, one small real cell untimed, dry run. State the scratch space that
+   the store copies and the 1,000-candidate run need, and the free space on
+   that drive. Say from the small cell what the 100- and 1,000-candidate runs
+   can be expected to take, marked as an estimate. No larger cell before the
+   window.
+3. **Transition.** One paste in the same window, prepared as three parts:
+   the night 1 call, one read-only check of night 1's records, and the
+   rehearsal's own call, which runs only if that check exits 0. The runner,
+   its cutoff and its sheets stay unchanged. One short check script in the
+   night folder is enough; it changes nothing and retries nothing.
+4. **The check lets the rehearsal start only if all of these hold**, read
+   from night 1's own report folder:
+   - `steps.csv`, `actions.csv`, `not_reached.csv` and `preflight.csv` exist, belong
+     to a real run (not a dry run) and name exactly the seven rows;
+   - the last action is `restore` with "Balanced restored", and no action is
+     `failure`;
+   - every host check in `preflight.csv` passed;
+   - every row that ran has the verdict `pass` or `gate_miss`. Any of
+     `invalid`, `workload_fail`, `guard`, `host_fail`, `driver_error` stops it;
+   - a skipped row is allowed only if its reason leads back to a `gate_miss`;
+   - the rehearsal's report folder does not exist yet.
+   The night runner then does its own preflight for the second launch:
+   foreign R processes, power plan, memory, disk, mains power, cutoff.
+   Anything unreadable counts as a failure.
+5. **Demonstration,** with made-up report folders and no child process: all
+   passed; one gate miss; a missed calibration with its skipped comparison;
+   one case for each stopping verdict; runner exit 0 with a stopped row; failed
+   restoration; a dry-run folder; a missing file; an existing rehearsal folder.
+   Show for each case whether the second call would start.
+6. **Order of work:** everything night 1 needs comes first. Push the check,
+   the combined launch note and the demonstration by about 13:00, so that an
+   independent confirmation fits before the assessment.
+7. Not part of this: a change to the runner, a reordering of the 24 runs, the
+   three public rows of night 2.
