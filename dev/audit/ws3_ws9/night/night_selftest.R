@@ -261,8 +261,10 @@ for (name in names(unknown)) {
   cat(name, ": ", if (pass) "PASS" else "FAIL", "\n", sep = "")
   if (!pass) failures <- c(failures, name)
 }
-bad_until <- c(until_past = "2026-12-29T21:59:00", until_now = "2026-12-29T22:00:00",
-  until_too_far = "2026-12-30T22:00:01", until_malformed = "12:00")
+bad_until <- list(until_past = "2026-12-29T21:59:00", until_now = "2026-12-29T22:00:00",
+  until_too_far = "2026-12-30T22:00:01", until_malformed = "12:00",
+  until_zoned = "2026-12-30T11:00:00Z", until_impossible = "2026-12-30T11:59:60",
+  until_twice = c("2026-12-30T11:00:00", "2026-12-30T12:00:00"))
 for (name in names(bad_until)) {
   dir <- file.path(root, name)
   err <- tryCatch(night_main(c("--dry-run", paste0("--plan=", file.path(root, "fixture.csv")),

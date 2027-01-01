@@ -1,6 +1,6 @@
 # One night, from the package root. Preparation: invoke ONLY with --dry-run.
 # Rscript night.R --plan=<csv> --report=<dir> [--dry-run] [--simulate=<spec>]
-#   [--now=<ISO local time>] [--until=<ISO local time>] [--set name=value ...]
+#   [--now=<ISO local time>] [--until=<YYYY-MM-DDTHH:MM:SS, local>] [--set name=value ...]
 # CSV command chains use ' && ' solely as an ordered list of R invocations;
 # they are tokenized here, never passed to a shell. No retry or relabeling.
 # Pre-window prerequisite, in addition to the preflight checks below:
@@ -176,7 +176,7 @@ night_main <- function(args) {
   fixed_now <- value("now")
   parse_now <- function(s) {
     if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})?$", s))
-      stop("--now and --until must be ISO timestamps")
+      stop("--now must be an ISO timestamp")
     zoned <- nchar(s) > 19L
     t <- as.POSIXct(substr(s, 1L, 19L), format = "%Y-%m-%dT%H:%M:%S", tz = if (zoned) "UTC" else "")
     if (zoned && substr(s, 20L, 20L) != "Z") {
@@ -202,8 +202,10 @@ night_main <- function(args) {
   # hour, and a row starts only if its maximum ends by the stated time.
   until <- value("until")
   if (!is.null(until)) {
-    cutoff <- parse_now(until)
-    if (is.na(cutoff) || cutoff <= clock() || cutoff > clock() + 24 * 3600)
+    cutoff <- as.POSIXct(until, format = "%Y-%m-%dT%H:%M:%S", tz = "")
+    if (sum(startsWith(args, "--until=")) != 1L || !identical(format(cutoff, "%Y-%m-%dT%H:%M:%S"), until))
+      stop("--until must be given once, as a local time like 2027-01-02T12:00:00")
+    if (cutoff <= clock() || cutoff > clock() + 24 * 3600)
       stop("--until must lie within 24 hours after the launch")
     cutoff_reason <- format(cutoff, "%H:%M deadline")
   }
