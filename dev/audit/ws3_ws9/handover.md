@@ -42,12 +42,18 @@ and no extended window is authorized.
   maintainer: night 1, then the private grid row as a rehearsal in a second
   launch; not the pin move.
 - Private grid row (campaign E), preparation covered by the forty-seventh
-  message; running it on real inputs needs the maintainer. Operator script
-  `prepare_grids_real.R` (scratchpad) is RUNNING: it copies the sealed
-  current-format store to `E:/ledgr-data/reference/v0.3.0-campaign-e-1/`,
-  writes two reference runs and the descriptors
-  `grid-descriptor-regular.rds` and `grid-descriptor-five-year.rds`, and
-  checks them with the driver's own functions. Workload: the gate
+  message; running it on real inputs needs the maintainer. DONE at 02:31:
+  operator script `prepare_grids_real.R` (scratchpad) copied the sealed
+  current-format store to `E:/ledgr-data/reference/v0.3.0-campaign-e-2/`
+  (`-e-1` is a failed first attempt, unused), wrote two reference runs and
+  the descriptors `grid-descriptor-regular.rds` and
+  `grid-descriptor-five-year.rds`, and checked them with the driver's own
+  functions. The inventory helper passes on them and one real cell (10
+  candidates, full history, one worker) passed through the confirmed driver
+  in about 1.5 minutes (`E:/ledgr-tmp/night-prep/private-grid-smoke-1/`,
+  private tree, labels only). Sheet and note: campaign `96d09edef`
+  (`night/rehearsal_private_grids.csv`, `.md`); dry run passed. The
+  schedule stops at the first failed run. Workload: the gate
   protocol's real experiment (momentum, monthly, members universe, zero
   cost), full history and the last five years, grids of 10/100 and 10/1000
   candidates. The slot order is fixed in the confirmed helper (small cells
