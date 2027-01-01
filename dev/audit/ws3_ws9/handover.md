@@ -27,10 +27,21 @@ Authority: plan branch, update 130 and the coordinator's message of
   aggregate (one cell, count 2, pass). The sheet line went to the coordinator:
   `night2.csv` line 9 with 16 and 32 minutes. No sheet file is committed and
   no window is authorized; the window is the maintainer's.
-- **Waiting for the coordinator's confirmation before deleting:** the store
-  files of the two trial folders (`private-fg-smoke-3`: 2 files, 1.23 GiB;
-  `private-fg-smoke-4`: 4 files, 2.45 GiB). Worktree `prep-window-b` can be
-  removed.
+- **Window C prepared, NOT authorized (00:33):** sheet
+  `night/repeat_window_c.csv` on the campaign branch (`213088d60`, pushed),
+  launcher `E:/ledgr-tmp/night-prep/campaign-launch/repeat-window-c-launch.ps1`
+  (SHA-256 `fa7f8d24...`; end time = start + 64 minutes; report
+  `E:/ledgr-tmp/night-prep/repeat-window-c/run-1`, which does not exist).
+  Its dry run through the scheduler on the real clock passed (report
+  `.../repeat-window-c-dry/launcher-003259`: marker "dry-run; read-only
+  probes", no child launched, no result folder). The window opens only by a
+  numbered update from the coordinator after the maintainer's answer: one
+  attempt, no retry, host checks and restoration as in windows A and B
+  (start with the scratch `window-start.ps1`; rewrite it from the window B
+  record if the scratch folder is gone).
+- **Deleted after the coordinator's confirmation:** the six store files of
+  the two trial folders (3.68 GiB); records, logs and `aggregate.csv` stay.
+  Worktree `prep-window-b` removed (clean, tip on the remote).
 - **Memory items:** unchanged, observer not qualified.
 
 ## State at 21:36, 2027-01-01 (superseded where the section above differs): two repeat windows done
