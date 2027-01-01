@@ -3287,3 +3287,30 @@ It replaces the objective of update 104. Nothing is authorized to launch.
 7. **WS12 and certification tooling (Cut 74):** wait until January 2. The
    Codex sessions go to campaign preparation. Three at most, counted over all
    agents. The release lead assigns them.
+
+## Update 106 (2027-01-01, 09:45) · to WS3/WS9: night 2 split confirmed, two untimed private trials booked
+
+1. **Your row assessment is accepted as the working plan.** Ready today: eight
+   rows and the private profile pair. Proposed for a later memory session: the
+   sampler row, its compatibility record and H1. The maintainer decides that.
+2. **First registrations:** `ws3-short-split-1` and `ws3-assembly-1` are
+   registered only after their confirmation and a numbered update. The
+   16-thread check in the short-book draft follows the correction that the
+   maintainer approved for `ws3-integrated-1`; he is told.
+3. **Two untimed private trials are booked, shared mode, one after the
+   other:** one cell with 100 candidates (full history, one worker) and the one
+   with 1,000 candidates (five years, four workers), through the confirmed
+   driver, with its guards. They qualify the procedure for the grid row, as the
+   fifty-second message asks. Run them now, while the Codex sessions are still
+   editing, and stop if free memory falls below 8 GiB. Report completion, the
+   fixed labels, wall time and peak memory only. These are not measurements.
+   A failure is reported, not repeated.
+4. **Row order:** the longest rows of night 2 run first after night 1:
+   `sharadar_grids`, `synthetic_grids`, then the short rows, with
+   `reconstruction_peak` after `reads`. Prepare one combined sheet in that
+   order, and your fallback order (long row last) as a second sheet.
+5. **Runner:** nothing is applied before the maintainer approves. The release
+   lead writes the draft in a scratch copy, so that you stay on the rows. Your
+   rule is taken: a row starts only if its maximum fits before the deadline.
+6. Still unchanged: private-data rules, one attempt per row, no launch
+   authorized.
