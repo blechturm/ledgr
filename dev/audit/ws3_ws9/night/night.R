@@ -1,6 +1,6 @@
 # One night, from the package root. Preparation: invoke ONLY with --dry-run.
 # Rscript night.R --plan=<csv> --report=<dir> [--dry-run] [--simulate=<spec>]
-#   [--now=<ISO local time>] [--set name=value ...]
+#   [--now=<ISO local time>] [--until=<ISO local time>] [--set name=value ...]
 # CSV command chains use ' && ' solely as an ordered list of R invocations;
 # they are tokenized here, never passed to a shell. No retry or relabeling.
 # Pre-window prerequisite, in addition to the preflight checks below:
@@ -93,7 +93,7 @@ night_main <- function(args) {
       if (k > length(args)) stop("--set requires name=value")
       if (startsWith(args[[k]], "--") || !grepl("^[^=]+=", args[[k]]))
         stop("Invalid --set value: ", args[[k]])
-    } else if (arg != "--dry-run" && !grepl("^--(plan|report|simulate|now|set)=", arg)) {
+    } else if (arg != "--dry-run" && !grepl("^--(plan|report|simulate|now|until|set)=", arg)) {
       stop("Unknown argument: ", arg)
     }
     k <- k + 1L
@@ -176,7 +176,7 @@ night_main <- function(args) {
   fixed_now <- value("now")
   parse_now <- function(s) {
     if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})?$", s))
-      stop("--now must be an ISO timestamp")
+      stop("--now and --until must be ISO timestamps")
     zoned <- nchar(s) > 19L
     t <- as.POSIXct(substr(s, 1L, 19L), format = "%Y-%m-%dT%H:%M:%S", tz = if (zoned) "UTC" else "")
     if (zoned && substr(s, 20L, 20L) != "Z") {
@@ -197,6 +197,16 @@ night_main <- function(args) {
   day <- as.Date(format(clock(), "%Y-%m-%d"))
   if (as.integer(format(clock(), "%H")) >= 22L) day <- day + 1L
   cutoff <- as.POSIXct(paste(day, "07:00:00"), tz = "")
+  cutoff_reason <- "07:00 cutoff"
+  # --until replaces the 07:00 rule for this launch only: it may start at any
+  # hour, and a row starts only if its maximum ends by the stated time.
+  until <- value("until")
+  if (!is.null(until)) {
+    cutoff <- parse_now(until)
+    if (is.na(cutoff) || cutoff <= clock() || cutoff > clock() + 24 * 3600)
+      stop("--until must lie within 24 hours after the launch")
+    cutoff_reason <- format(cutoff, "%H:%M deadline")
+  }
   rows <- data.frame(step = character(), campaign = character(), start = character(), end = character(),
     exit_status = integer(), guard_line = character(), verdict = character(), reason = character())
   window_entered <- FALSE
@@ -355,6 +365,7 @@ night_main <- function(args) {
     rows <- data.frame(step = plan$step, campaign = plan$campaign, start = "", end = "", exit_status = NA_integer_,
       guard_line = "", verdict = "skipped", reason = "not reached", stringsAsFactors = FALSE)
     action("preflight", if (dry) "dry-run; read-only probes" else "read-only probes")
+    if (!is.null(until)) action("until", format(cutoff, "%Y-%m-%dT%H:%M:%S%z"))
     host_ok <- host("preflight")
     meta <- metadata(vapply(plan$command, fill, ""))
     if (any(plan$step %in% c("verified_open_calibration", "verified_open_comparison")) &&
@@ -370,7 +381,7 @@ night_main <- function(args) {
     if (outcome("preflight", "pass") != "pass") stop("simulated preflight failure")
     if (!host_ok) { rows$reason <- "preflight host check failed"; result_status <- 2L; return(result_status) }
     if (!dry && length(meta)) { rows$reason <- "preflight plan inputs failed"; result_status <- 2L; return(result_status) }
-    if (clock() >= cutoff) { rows$reason <- "07:00 cutoff"; return(result_status) }
+    if (clock() >= cutoff) { rows$reason <- cutoff_reason; return(result_status) }
     if (!dry) {
       window_entered <- TRUE
       power(night_high)
@@ -382,7 +393,7 @@ night_main <- function(args) {
     blocked <- list(); calibration_ok <- FALSE
     for (i in seq_len(nrow(plan))) {
       row <- plan[i, ]; campaign <- row$campaign
-      if (clock() >= cutoff) { rows$reason[i:nrow(plan)] <- "07:00 cutoff"; break }
+      if (clock() >= cutoff) { rows$reason[i:nrow(plan)] <- cutoff_reason; break }
       if (!is.null(blocked[[campaign]])) { rows$reason[i] <- blocked[[campaign]]; next }
       if (row$step == "verified_open_comparison" && !calibration_ok) {
         rows$reason[i] <- "calibration prerequisite not satisfied"; next
@@ -391,7 +402,12 @@ night_main <- function(args) {
         rows$reason[i:nrow(plan)] <- paste0("host check failed before ", row$step)
         result_status <- 2L; break
       }
-      if (clock() >= cutoff) { rows$reason[i:nrow(plan)] <- "07:00 cutoff"; break }
+      if (clock() >= cutoff) { rows$reason[i:nrow(plan)] <- cutoff_reason; break }
+      if (!is.null(until) && clock() + row$limit_min * 60 > cutoff) {
+        # Later rows of the campaign may read this row's output.
+        rows$reason[i] <- blocked[[campaign]] <- paste0(cutoff_reason, ": maximum of ", row$step, " does not fit")
+        next
+      }
       rows$start[i] <- stamp()
       action(paste0("step:", row$step), if (dry) "would run" else "started")
       res <- if (dry) {
