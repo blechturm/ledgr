@@ -5,7 +5,49 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 10:50, 2027-01-01 (newest of all)
+## State at 11:05, 2027-01-01 (newest of all)
+
+Campaign branch `337312b7a`. Nothing is authorized to launch. Read on the
+plan branch: updates 111 to 114 (maintainer's fifty-fifth and fifty-sixth
+messages).
+
+- Decided by the maintainer: sampler row, compatibility record, H1 and Q11's
+  workspace evidence are deferred to a memory session; the first complete
+  `sharadar_grids` run in the campaign is binding; one exclusive short-book
+  rehearsal after the Schur rehearsal; ONE launch with `campaign.csv`. The
+  computer is free today: rehearsals by day, each by its own numbered update.
+- Order of the exclusive time: host check, Schur rehearsal, short-book
+  rehearsal, then the campaign only after the maintainer's authorization.
+  While a period is open both sessions stay idle.
+- Schur rehearsal: line in `night/rehearsal_schur_2027-01-01.md`, report
+  `E:/ledgr-tmp/night-prep/rehearsal-schur-2027-01-01/run-1`, nothing set in
+  the environment, launched from this session with scratchpad `run-in.ps1`
+  from the campaign root. Short-book rehearsal: `night/rehearsal_short_books.md`,
+  with the campaign's environment lines (scratchpad `run-masked-in.ps1`
+  masks as well; the runner masks itself, so either works). Read completion,
+  verdict, slots, wall time, guard line; no ratios.
+- Sheet: the release lead checked `893665332` byte for byte. OPEN with the
+  maintainer: `synthetic_grids` 94 / 188 -> 170 / 260 (measured about 167
+  min under shared load). Do not commit the figures before his decision.
+- Running: (1) continuation of the `synthetic_grids` trial, commands 5 to 23,
+  from worktree `n2-assembly`, report
+  `E:/ledgr-tmp/night-prep/n2-assembly/owner-trial-1`; a file `STOP` in that
+  folder ends it after the command in progress; resume with scratchpad
+  `row_resume.R` from the first command not in `synthetic_grids-trial.csv`.
+  (2) the one private walk-forward trial through the changed driver
+  (`n2-walkref` `7e7e5048b`, accepted for that row only), records
+  `E:/ledgr-tmp/night-prep/private-fg-smoke-3`. If it passes: report labels,
+  wall, peak and whole quantities (scratchpad `whole_quantities.R`), merge
+  `7e7e5048b`, add the row after `reads_private` at 25 / 50
+  (`make_campaign_sheet.R ... with-walk-private`; the script still has
+  `B_calibration` and 94: the committed sheet has `B`, edit by hand or fix
+  the script first).
+- Then: the gate precheck with the report folder
+  `E:/ledgr-tmp/night-prep/campaign-<date>/run-1` on the sheet's last commit,
+  SHA-256 to the release lead; the eight version-comparison cells on both
+  arms once more.
+
+## State at 10:50, 2027-01-01 (superseded where the section above differs)
 
 Campaign branch `2860fae3c`. Nothing is authorized to launch. Everything
 below was read on the plan branch (updates 107 to 110).
