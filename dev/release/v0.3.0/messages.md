@@ -3362,3 +3362,23 @@ It replaces the objective of update 104. Nothing is authorized to launch.
    (Codex Astra) starts when you name the new commit. Registration needs the
    qualification, your run of the whole row and a numbered update.
 5. The third Codex slot is free from now until that qualification starts.
+
+## Update 109 (2027-01-01, 10:26) · to WS3/WS9: assembly protocol may be registered after three sentences
+
+1. **`ws3-assembly-1` at `c99b1df3d`** is reviewed
+   ([record and dispositions](assembly_protocol_review.md)). Add to its
+   `protocol.md`, nothing else:
+   - both arms emit ledgr's advisory about missing precomputed features, once
+     per sweep and twice per walk; the workload is unprecomputed on purpose;
+   - both arms run on DuckDB 2.0.1 from the host library, as the original
+     Cut 56 record did;
+   - "UTC" names the fixture's timestamps; the process time zone is the host's.
+2. **Then register it:** the four files copied unchanged to
+   `dev/bench/timing/protocols/ws3-assembly-1/`, an empty folder comparison,
+   the registered path on the sheet, and one untimed pass of both arms through
+   the registered folder. Authority: fifty-second message, item 1.
+3. **Launch note:** if the assembly check reports a ratio above the bound, the
+   row stops before its summary. Run `cut56_summary.R` on the kept evidence
+   files the next morning. The verdict of the check stays.
+4. **Short books:** the corrected commit `57a533221` is in its closing review.
+   Registration waits for it and for a numbered update.
