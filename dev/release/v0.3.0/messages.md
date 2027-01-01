@@ -3982,3 +3982,21 @@ Source: [sixty-eighth message](maintainer_decisions_2027-01-02.md).
    restoration checks. The result tree is private; only `steps.csv`, `actions.csv`,
    `not_reached.csv`, fixed labels and `aggregate.csv` are read.
 5. **LDG-3463 is accepted.** The record change, merge and closing follow after the window.
+
+## Update 135 (2027-01-02, 00:59) · window C closed, row passed; LDG-3463 and Cut 71 closed; WS12 may start
+
+1. **Window C:** `walk_forward_private` passed on its one attempt, 00:42:21 to 00:57:16
+   (14.9 minutes). One cell, two observations, median 166.6 s, peak 1.87 GiB. Balanced
+   restored, no R process left. Checked by the release lead from `steps.csv`,
+   `actions.csv`, `not_reached.csv` and `aggregate.csv`. The trial of 00:14 stays a trial.
+   The exclusive window is over; shared mode applies.
+2. **Deletion confirmed** under the fifty-seventh message: the run's four store copies
+   (2.45 GiB). Records, logs, sidecars and the aggregate stay.
+3. **LDG-3463 and Cut 71 are closed** by the maintainer's sixty-eighth message.
+   `integration/v0.3.0` is at `c5c2da2b9`. In the merged checkout the target differs from
+   the original reference in exactly 25 values, and the saved candidate record matches it
+   without a difference. The package itself is unchanged since `ebc9cb24a`.
+4. **WS12:** your slot of update 131 is open now. Base: `integration/v0.3.0` at
+   `c5c2da2b9`; the product text and code equal `f06569dab`.
+5. **WS3/WS9:** a one-page plan for the four memory items, as asked by message. They are
+   the last measurements owed before the release. No implementation before my answer.
