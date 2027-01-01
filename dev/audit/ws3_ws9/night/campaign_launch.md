@@ -7,15 +7,15 @@ by row", "Cut 43 declaration" and "In the morning" still apply as written.
 
 ## Sheet
 
-`campaign.csv`, 15 rows, one launch, one report folder. Estimates 482
-minutes, maxima 1,162. Header as in `night2.csv` (with the comment column).
+`campaign.csv`, 15 rows, one launch, one report folder. Estimates 558
+minutes, maxima 1,234. Header as in `night2.csv` (with the comment column).
 
 | Order | Row | Campaign | Estimate / maximum | Taken from | Differs from its source line in |
 | --- | --- | --- | --- | --- | --- |
 | 1 to 7 | `cut43_gate`, `schur_fold`, `verified_open_calibration`, `verified_open_comparison`, `verified_open_v2`, `b_aa`, `b_compare` | as before, except `b_aa` | 257 / 514 together | `night1_no_memory.csv` | an empty comment field appended; `b_aa` campaign `B_calibration` -> `B`, so that a failed or missed calibration also stops `b_compare` |
 | 8 | `sharadar_grids` | E | 70 / 228 | `night2.csv` | estimate 114 -> 70 |
 | 9 | `synthetic_grids_remaining` | E (was D_remaining) | 4 / 12 (the PENDING row had 4 / 8) | new text | the PENDING text is replaced by the private profile pair: `measure_private/grid-phases.R` profile, then check against `sharadar_grids`' first record; the maximum rose from 8 to 12 |
-| 10 | `synthetic_grids` | D | 94 / 188 | `night2.csv` | protocol path: draft folder -> registered `dev/bench/timing/protocols/ws3-assembly-1` (five places) |
+| 10 | `synthetic_grids` | D | 170 / 260 | `night2.csv` | protocol path: draft folder -> registered `dev/bench/timing/protocols/ws3-assembly-1` (five places); estimate 94 -> 170 and maximum 188 -> 260 |
 | 11 | `reads` | G | 6 / 50 | `night2.csv` | estimate 25 -> 6 |
 | 12 | `walk_forward` | F | 2 / 40 | `night2.csv` | estimate 20 -> 2 |
 | 13 | `reconstruction_peak` | G | 1 / 40 | `night2.csv` | estimate 20 -> 1 |
@@ -23,9 +23,17 @@ minutes, maxima 1,162. Header as in `night2.csv` (with the comment column).
 | 15 | `short_book_split` | C | 35 / 60 | `night2.csv` | protocol path: draft folder -> registered `dev/bench/timing/protocols/ws3-short-split-1` (two places); estimate 30 -> 35 |
 
 Every other byte of a row is its source line. The new estimates are the
-shared-mode trials of 2027-01-01 on the candidate, rounded up; no maximum
-changed. Minute figures inside the comment column are the budget paper's
-bookings, not these estimates.
+shared-mode trials of 2027-01-01 on the candidate, rounded up. Two maxima
+changed: the profile pair's (8 -> 12, a new row) and `synthetic_grids`'
+(188 -> 260). The maintainer allowed the latter on 2027-01-01 ("I allow the
+higher grid limit"): the row's fifteen 1,000-candidate runs alone measured
+124 minutes under shared load (one worker 783 s, two 431 s, four 271 s, five
+of each), the whole row about 167. Minute figures inside the comment column
+are the budget paper's bookings, not these estimates.
+
+With the end time of noon all maxima (20 h 34 min) fit if the launch starts
+by 15:26. Later launches still run everything on the estimates (9 h 18 min);
+the fit rule then refuses rows only if earlier rows ran long.
 
 Not on the sheet: `sampler_neutrality`, its compatibility record, `h1_record`
 and Q11's separate phase and workspace evidence (deferred by the maintainer
@@ -62,7 +70,13 @@ preflight checks the whole sheet, including rows that are later skipped.
 ## Launch
 
 This checkout at the confirmed commit, working tree clean. One fresh
-PowerShell window, no R process as parent, no script file.
+PowerShell window opened by the maintainer outside the editor, no R process
+as parent. The three steps below are run from that window through the
+operator-held launcher file `campaign-launch.ps1`, which holds exactly these
+lines and which the release lead checked line by line against this note;
+pasting the lines by hand is equivalent. A start from an agent's session is
+ruled out: it is not established that such a process survives for the
+length of the run.
 
 1. The environment lines of `night1_launch.md`, section "Launch", and with
    the line that clears `R_LIBS` also:
