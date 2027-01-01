@@ -26,3 +26,22 @@ fails. The five limits the maintainer accepted for this run (fiftieth message of
 the stores, a package or one of the ten files changes.
 
 The captures hold local paths and stay on the host.
+
+## Amended 12:50: new precheck from inside the scheduled task
+
+The precheck named above was taken from the WS3/WS9 session. The campaign starts as
+a scheduled task, and that environment differs, so the precheck was taken again
+there with the changed launch file. SHA-256:
+`668841b27622a2479663c0bb269010c3f293b58c32221dfda584f035cb92a3f0`. It replaces
+`b12b7dbc`.
+
+- **Against the calibration's precheck:** 316 of 329 entries are equal. The 13th
+  difference beside the 12 above is the folder of the Git program; its version is
+  equal. The ten frozen files are still equal. **The calibration applies.**
+- **A trial window capture in a task** exited 0 and showed mode `window`, mask
+  65535, 16 threads and this precheck's digest.
+- **Home folder:** set in the launch file to the calibration's; no personal R
+  settings file is found there.
+- **Accepted difference:** the calibration's builds ran their make recipes with
+  Git's shell, these run them with the shell of Rtools. Compiler and flags are
+  equal, and both arms of each comparison are built the same way in the same run.

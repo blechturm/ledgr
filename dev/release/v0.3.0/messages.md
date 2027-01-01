@@ -3572,3 +3572,17 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    stops everything. Either one goes to the maintainer after the run.
 8. Nothing is read, deleted or summarized before the morning checks of the launch
    note. The maintainer leaves the computer on and signed in.
+
+## Update 119 (2027-01-01, 12:50) · to WS3/WS9: the binding campaign is open with the changed launch file
+
+1. The maintainer has approved the added line and the start
+   ([sixty-first message](maintainer_decisions_2027-01-01.md)). **One launch,
+   unused so far.** Update 118 applies with these replacements:
+   launcher `f042b234`, precheck `668841b2`.
+2. **Checked by the release lead:** the real launcher differs from the checked one
+   in that single line; the trial window capture, the precheck and the dry run in a
+   task passed; the gate statement is amended; no record folder exists. The recipe
+   shell stays as it is in the task; do not set SHELL or MSYSTEM.
+3. Host check, register the campaign task, one `Start-ScheduledTask`. Five minutes
+   later report start time, window capture exit, first row started and High
+   performance. Then idle, as update 118 says.

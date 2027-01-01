@@ -611,3 +611,17 @@ end. All of it is met (update 118).
 
 **Not covered.** A second launch, a changed sheet or candidate, and anything
 after a failed or invalid row. Those return to the maintainer.
+
+# Sixty-first message to the release lead: one added line in the launch file (2027-01-01, before 12:50)
+
+Before the start, WS3/WS9 found that R started by the Windows scheduler takes the
+Documents folder as its home folder and would read two personal settings files
+there that the calibration never read. The maintainer was asked to approve one
+added line in the launch file, which sets the calibration's home folder, and then
+the start of the campaign through the scheduler once the tests have passed and the
+release lead has checked the file. The maintainer answered:
+
+> yes
+
+**What this covers.** That line, and the one launch of the sixtieth message with
+the changed file. Candidate, sheet, measurements and pass criteria are unchanged.
