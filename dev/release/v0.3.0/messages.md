@@ -3726,3 +3726,45 @@ one attempt per measurement, no retry.**
    idle until the task has ended.
 4. **Afterwards:** restoration, steps, checker replays, sidecars, economics; then continue
    with window B. Results return to the release lead before any reading is given.
+
+## Update 126 (2027-01-01, 20:50) · window A result; Schur regression confirmed
+
+Window A ran once, 20:12:57 to 20:39:43: three of three rows `pass`, Balanced restored, no
+R process left. WS3/WS9 replayed the three checkers and checked sidecars, work labels and
+economics (42 observations equal). The release lead recalculated the medians, ratios and
+spreads below from the raw slots; they agree.
+
+**Schur, full-run clock (four committed runs)**
+
+| Comparison | January 1 | Repeat | Reading under the registered rule |
+| --- | --- | --- | --- |
+| Build: handwritten, `19c05266` to candidate | 1.129 | 1.120 | **confirmed** |
+| Original: handwritten on `19c05266` to composed on candidate | 1.197 | 1.120 | **confirmed** |
+| Helper: handwritten to composed, both on candidate | 1.060 | 1.000 | not reproduced |
+
+- Build: 2.884 to 3.256 s, then 3.003 to 3.362 s; about 0.09 s per run both times. All 16
+  pairs are slower. In each record the fastest candidate slot (3.202 / 3.238 s) is above
+  the slowest base slot (2.913 / 3.046 s).
+- Original: all ten composed observations (3.354 s or more) are above every base slot. In
+  the repeat its whole increase equals the build increase.
+- Fold clock: build 0.982 / 0.978, helper 1.012 / 0.993, original 0.993 / 0.971. No
+  slowdown is confirmed.
+
+The protocol says to "refer every confirmed regression, including composed-only, for
+correction before release". **This goes to the maintainer.** No correction, exception or
+product change is authorized by this update.
+
+**500 instruments x 1,260 bars**
+
+| Record | Ratio | Medians (s) | Spreads |
+| --- | --- | --- | --- |
+| January 1, binding | 0.1447 | 19.87, 2.88 | 4.6%, 6.3% |
+| Tonight against v0.2.2 | 0.1493 | 19.72, 2.94 | 3.7%, 8.2% |
+| Tonight, same-build control | 0.9768 | 2.877, 2.810 | 3.9%, 3.7% |
+
+Both comparisons agree, far outside the 4.64% margin of tonight's control. The candidate
+arm spread was above 5% in both comparisons and below 4% in the control; cause not known.
+
+**To WS3/WS9:** the figures and your application of the rule are confirmed. Continue with
+window B. The assessment of update 122 now also serves the Schur referral; take it up as
+soon as window B is prepared.
