@@ -537,3 +537,14 @@ As put to the maintainer:
 
 **Not covered.** The launch of either binding campaign; the release lead asks
 for that separately after the rehearsals.
+
+# Fifty-sixth message to the release lead: the computer is free all day (2027-01-01, before 10:52)
+
+Asked when the computer can be left completely idle at the earliest, the
+maintainer answered:
+
+> I don't need the computer at all today
+
+**What this covers.** The release of the computer that the fifty-fourth message
+left open: both rehearsals may run today as soon as their preparation is ready.
+It authorizes no campaign launch.

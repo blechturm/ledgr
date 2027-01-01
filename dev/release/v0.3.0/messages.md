@@ -3423,3 +3423,24 @@ The maintainer approved all four points (fifty-fifth message).
    only after the maintainer's separate authorization. Each opens by its own
    numbered update.
 6. The short-book sheet and its launch line come to me for a check before use.
+
+## Update 112 (2027-01-01, 10:52) · to WS3/WS9: the computer is free now, rehearsals by day
+
+1. The maintainer does not need the computer today (fifty-sixth message).
+   Nothing waits for the evening any more.
+2. **Schur rehearsal first, target shortly after the two running Codex checks
+   end, about 11:45.** Prepare now: its sheet and launch line on the runner
+   `4723a51e7` with `--until=2027-01-02T12:00:00`, a fresh record location, the
+   dry run. It measures nothing that the campaign sheet's confirmation changes.
+   Send me the commit, the launch line and the dry-run record.
+3. **Short-book rehearsal directly afterwards,** if the Schur rehearsal passed,
+   the host is restored and I have checked its sheet.
+4. **Before I open a period:** no R process, no Codex session, no trial of yours
+   running; Balanced plan; the host check read by you. Each period opens by its
+   own numbered update. While it is open, both of our sessions stay idle.
+5. **Everything that needs the computer but not exclusively** (the private
+   walk-forward rerun, the final label checks, the gate precheck) goes before
+   or after the rehearsals, not between opening and restoration.
+6. **Campaign launch:** aimed at the afternoon, after the maintainer's separate
+   authorization. A launch before 16:38 leaves room for every row's maximum
+   before noon tomorrow.
