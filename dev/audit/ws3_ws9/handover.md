@@ -5,7 +5,51 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 19:47, 2027-01-01 (newest of all): the campaign has ended
+## State at 21:36, 2027-01-01 (newest of all): two repeat windows done
+
+Authority: plan branch, maintainer's sixty-third to sixty-sixth messages and
+updates 122 to 128. Campaign branch `audit/ws3-ws9-campaign` at `de3c6a4d8`
+(worktree `prep-window-b` = `prep/window-b`, same commit, can be removed).
+
+| Window | Rows | Result |
+| --- | --- | --- |
+| A, 20:12:57 to 20:39:43, sheet `night/repeat_window_a.csv` | `schur_fold` (label schur-run-2), `b_control_run500`, `b_compare_run500` | All pass. Schur full run 1.120 / 1.000 / 1.120 (build, helper, original), fold 0.978 / 0.993 / 0.971, economics equal. Build and original are confirmed regressions on the full-run clock; the maintainer accepted them for v0.3.0 only. Control 0.977 (margin 4.64%), comparison 0.149, candidate arm spread 8.2% |
+| B, 20:55:02 to 21:25:09, sheet `night/repeat_window_b.csv` | `assembly_recheck`, `sharadar_grids_second` | Both pass. Assembly sweep 0.713, walk 0.756 (trigger at 0.85 not fired). Second 100-candidate run 389.4, 210.3, 115.3 s at 1, 2, 4 workers (first run 391.6, 214.5, 119.2) |
+
+Reports `E:/ledgr-tmp/night-prep/repeat-window-a/run-1` and
+`.../repeat-window-b/run-1`, checks beside them in `checks/`. Launchers,
+task logs and the runner-install check: `E:/ledgr-tmp/night-prep/campaign-launch/`.
+Both tasks removed, Balanced restored both times. The second run's 12
+disposable copies are deleted; its 3 records stay.
+
+Assembly fingerprints replaced under the maintainer's five conditions
+(`f27ed2495`): roots `29a89442...` and `ec20f7d4...`; the protocol's closing
+section records the old ones and the cause. New libraries
+`E:/ledgr-tmp/night-prep/repeat-window-prep/assembly/lib-ed259ed0` and
+`lib-ebc9cb24`. `night_wiring_inputs.R` has the mode
+`private-grid-book-second` (three records).
+
+Open now:
+- Short-run and Schur assessment (sixty-third message): deliverable
+  `dev/audit/ws3_ws9/short_run_assessment.md`, at most three pages, held
+  until the coordinator sends the Codex source trace (starts 00:07 on
+  2027-01-02). Counts are done on both builds, untimed:
+  `E:/ledgr-tmp/night-prep/short-counts/`. One committed short book: 72
+  statements, 4 appends, 2 commits on v0.2.2; 178, 19 and 4 on the candidate.
+  New per-run appends: `parameter_nodes` and `parameter_owners` (3 each,
+  Cut 54), `run_features` (Cut 53), four `run_diagnostic_*` tables (Cut 43),
+  `run_diagnostics`, `run_completion`. No time is attributed to counts; a
+  clocked split would be one consolidated proposal (the driver's profile
+  mode was not run, by the coordinator's instruction).
+- `walk_forward_private`: the worker stops in `measure_private/walk-forward.R`
+  lines 198 to 214 (after the clock file, before the answers file); the
+  driver hides the cause. Proposed to the coordinator: an operator script
+  that repeats those calls on the kept study store and prints only the
+  failing call's number and the condition class. Then repair, confirmation,
+  merge of `prep/n2-walkref`, one private trial by day.
+- Memory items: unchanged, observer not qualified.
+
+## State at 19:47, 2027-01-01 (superseded where the section above differs): the campaign has ended
 
 The binding campaign ran once, 12:51:25 to 19:33:07. 15 of 15 rows reached,
 13 pass. Balanced restored, a fresh process's mask 16777215, no R process;
