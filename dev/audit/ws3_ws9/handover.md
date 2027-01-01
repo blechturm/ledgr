@@ -5,7 +5,108 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 11:34, 2027-01-01 (newest of all)
+## State at 19:47, 2027-01-01 (newest of all): the campaign has ended
+
+The binding campaign ran once, 12:51:25 to 19:33:07. 15 of 15 rows reached,
+13 pass. Balanced restored, a fresh process's mask 16777215, no R process;
+task `ledgr-campaign` removed. Nothing is repeated; every open item below
+goes to the maintainer through the release coordinator. No store copy is
+deleted until the coordinator confirms the list.
+
+Records: report `E:/ledgr-tmp/night-prep/campaign-2027-01-01/run-1`;
+morning checks `.../campaign-2027-01-01/morning-checks`; cause of the
+assembly stop `.../campaign-2027-01-01/assembly-cause`. Private trees
+(`sharadar_grids`, `synthetic_grids_remaining`, `reads_private`) stay
+private; only labels, `aggregate.csv` and the screened clock files were read.
+
+| Row | Verdict | Note |
+| --- | --- | --- |
+| `cut43_gate` | pass | `CUT43_GATES_PASS`, ten gates; labels equal 10 of 10; binding check holds |
+| `schur_fold` | pass | Fold clock 0.982 / 1.012 / 0.993 (build, helper, original); full run 1.129 / 1.060 / 1.197; economics equal, 42 observations. Four comparisons exceed 1.00: the revision-4 rule's full repeat is owed |
+| `verified_open_calibration` | pass | A/A valid, pair check pass |
+| `verified_open_comparison` | gate_miss | Pair check valid, MISS: `tiny_bars` +15.3 ms, `tiny_facts` +16.0 ms (limit 10), `sharadar_default` +7.1 ms (a saving was required), `sharadar_one` +10.9 ms (maintainer) |
+| `verified_open_v2` | pass | 14 main, 4 order controls, 2 traces; identities and books equal |
+| `b_aa` | pass | A/A valid; ratios 1.0019, 1.0029, 0.9990; margin 2.1% |
+| `b_compare` | pass | Against v0.2.2: runs 0.365, 0.208, 0.145, 0.279; cold book 1.380; 100 books 1.626; sweeps 0.932; grid 0.373. `run_500x1260` candidate spread 6.3%: its A/A returns |
+| `sharadar_grids` | pass | 24 of 24 planned records; 42.4 min. The second 100-candidate run fires as written at two and four workers (20% and 42% below the 10-candidate figure per candidate) |
+| `synthetic_grids_remaining` | pass | |
+| `synthetic_grids` | workload_fail | Commands 1 to 23 exit 0. The assembly runner refused at slot 1 on the install root. No timing exists |
+| `reads`, `walk_forward`, `reconstruction_peak` | pass | |
+| `reads_private` | pass | 30 clock files |
+| `short_book_split` | pass | `SHORT CHECK PASS 20 observations`; 1.658; +0.255 s per committed book, constant over the series |
+
+Morning checks (all hold): sidecars 48 of 48 and 128 of 128 with the pinned
+versions, 16 threads, debug off; ten checker replays identical to the row
+logs; both verified-opening receipts; window capture differs from the
+precheck `668841b2...` only in mode, command, affinity and the masked thread
+count; the ten frozen harness and protocol files equal the calibration's.
+
+Order of reading, 2027-01-01: a search for verdict words displayed the gate
+row's tables to the WS3/WS9 agent before the labels check had run; labels and
+window capture then held, and nothing was changed or rerun.
+
+Cause of the assembly stop: the install roots in `ws3-assembly-1` were
+provisioned in a session with `LC_ALL=C.UTF-8`, which R cannot set on
+Windows, so R ran in the C locale; the launch sets
+`English_United States.utf8`. R writes the native encoding into every
+serialization header, so ten serialized files of the installed package
+(`Meta/*.rds`, `help/aliases.rds`, `data/Rdata.*`) differ by the string
+`UTF-8` against `ASCII`. The runner's install in the launch environment
+gives root `29a89442...`; under `C.UTF-8` it gives the pinned `41463f71...`.
+The candidate pin was provisioned the same way. Both pins need
+re-provisioning under the launch's locale (a pin change, the maintainer's),
+and the runner's own install must be compared with them by day before any
+window. That comparison was never made before the launch.
+
+Owed, for one later exclusive session if the maintainer wants it (estimate /
+maximum minutes): Schur repeat 12 / 24, ready; A/A for `run_500x1260`
+7 / 14, one new sheet line; second 100-candidate Sharadar run 20 / 40, needs
+a three-record book in `night_wiring_inputs.R`; assembly recheck 16 / 32,
+needs the corrected pins. Still deferred as before: the four memory items
+(observer not qualified) and `walk_forward_private` (driver repair,
+`prep/n2-walkref` unmerged).
+
+## State at 12:57, 2027-01-01 (superseded by the section above)
+
+THE BINDING CAMPAIGN IS RUNNING. Do not start R, Codex, a trial, a commit or
+any git command in the campaign checkout until it has ended. No second
+launch for any reason.
+
+- Started once at 12:51:25 through the Windows scheduler: task
+  `ledgr-campaign` (priority 4), launcher
+  `E:/ledgr-tmp/night-prep/campaign-launch/campaign-launch.ps1` (SHA-256
+  `f042b234...`, with a line that sets `HOME` to `<home>`), precheck
+  `668841b2...` taken inside the scheduler, campaign checkout `5c0784c77`,
+  sheet `night/campaign.csv` (15 rows), end time 2027-01-02T12:00:00. Plan
+  branch: updates 118 and 119, maintainer's sixtieth and sixty-first
+  messages.
+- At 12:56: window capture exit 0, first row (`cut43_gate`) started, High
+  performance set, task running. Report folder
+  `E:/ledgr-tmp/night-prep/campaign-2027-01-01/run-1`; task console copy
+  `E:/ledgr-tmp/night-prep/campaign-launch/campaign-task.log`.
+- On the estimates it ends near 22:10 (558 minutes); at the maxima by noon.
+  A watcher in this session asks the scheduler every two hours whether the
+  task has ended. Look no more often than that.
+- When it has ended: read `steps.csv`, `not_reached.csv`, `actions.csv`,
+  `preflight.csv` and the label lines of the task log (`WINDOW_CAPTURE_EXIT`,
+  `RUNNER_EXIT`, `TASK_END`); check restoration by hand (plan Balanced, a
+  fresh process's affinity 16777215, no R process); report to the release
+  lead; then `Unregister-ScheduledTask -TaskName ledgr-campaign`. Nothing else
+  is read, deleted or summarized before the morning checks of
+  `night/campaign_launch.md` and `night/night1_launch.md` ("In the morning").
+  Private rows: labels, `aggregate.csv` and the clock files through
+  `night/read_private_clocks.R` only. If the power plan is still High
+  performance with no runner alive: `night/restore_plan.R`, and it goes to
+  the maintainer.
+- Both rehearsals passed today (Schur 9.5 min from this session; short books
+  20.1 min through the scheduler). A failed or invalid row in the campaign
+  goes to the maintainer after the run.
+- Found before the start, see memory `reference-scheduler-environment`: a
+  scheduled task has no HOME, so R would have read the user's Documents
+  `.Rprofile` and `.Renviron`; and the gate's window capture compares the
+  git executable's path with the precheck. Both fixed before the launch.
+
+## State at 11:34, 2027-01-01 (superseded where the section above differs)
 
 Campaign branch `5c0784c77`, tree clean. Nothing is authorized to launch.
 
