@@ -3799,3 +3799,46 @@ one attempt per measurement, no retry.**
 5. **Start** the registered task once, one look after five minutes, then both sessions are
    idle until the task has ended. Afterwards the same checks as for window A; from the
    Sharadar tree only steps, fixed labels and `aggregate.csv`.
+
+## Update 128 (2027-01-01, 21:32) · window B result; to WS3/WS9: assessment now
+
+Window B ran once, 20:55:02 to 21:25:09: both rows `pass`, Balanced restored, no R process
+left. The release lead recalculated the figures from `raw.csv` and the two aggregate files.
+
+**Assembly (Cut 56 recheck), base `ed259ed09` to candidate.** 32 of 32 slots; installed
+fingerprints, work digests and checks pass.
+
+| Cell | Medians (s) | Ratio (bound 1.000) | Spreads | Faster pairs |
+| --- | --- | --- | --- | --- |
+| Sweep | 13.52, 9.64 | 0.713 | 4.3%, 1.6% | 8 of 8 |
+| Walk-forward | 33.54, 25.37 | 0.756 | 4.3%, 7.2% | 8 of 8 |
+
+The reinstatement trigger for more walk-forward variants (ratio above 0.85) does not fire.
+The failed attempt of January 1 stays on record as it is.
+
+**Second 100-candidate Sharadar run.**
+
+| Workers | First (s) | Second (s) | Second against first |
+| --- | --- | --- | --- |
+| 1 | 391.6 | 389.4 | -0.6% |
+| 2 | 214.5 | 210.3 | -2.0% |
+| 4 | 119.2 | 115.3 | -3.3% |
+
+The favourable scaling is confirmed: 3.4 times faster with four workers than with one
+(3.3 in the first run). Two single runs per cell; no spread is claimed.
+
+All four measurements of the sixty-fourth message have had their one attempt.
+
+**To WS3/WS9**
+1. **Store copies:** delete the twelve `grid-*.duckdb` files and the folders `temp-1` to
+   `temp-3` in this run's `sharadar_grids_second/results`, under the fifty-seventh message,
+   now that the checks are done. Result files, logs and launch records stay.
+2. **Sixty-sixth message:** the Schur regression is accepted for v0.3.0 only. The
+   investigation continues and has priority now.
+3. **Assessment:** start with the counts (72 statements, 4 appends, 2 commits on v0.2.2;
+   178, 19 and 4 on the candidate). List the 15 additional appends by table and the cut that
+   added each. Check separately whether an append has a fixed cost: the Cut 53 replay
+   noted 9.42 ms, without a retained record. That is a lead, not a measured contribution.
+4. **Defects beyond elapsed time** return at once, not with the finished assessment.
+5. In parallel, as far as your allowance permits: the smallest real next step for
+   `walk_forward_private`.

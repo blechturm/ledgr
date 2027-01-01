@@ -799,3 +799,48 @@ later control, the maintainer wrote:
 comparison runs again beside its control. The January 1 record stays the binding version
 comparison and is not replaced. Tonight's comparison is read with tonight's control under
 the margin rule. Both are reported. If they disagree, the maintainer decides.
+
+# Sixty-sixth message to the release lead and WS3/WS9: Schur regression accepted for v0.3.0 (2027-01-01, received during window B, recorded 21:32)
+
+"I approve accepting the confirmed Schur performance regression as an explicit exception
+for v0.3.0 only."
+
+- "Preserve both measurement records, the original acceptance criteria and the confirmed
+  regression verdicts unchanged."
+- "Record the additional elapsed time of approximately 90 ms per saved run and disclose the
+  regression in NEWS."
+- "Record separately that the additional cost attributed to strategy composition in the
+  first measurement was not reproduced."
+- "Preserve the existing economic correctness and fold performance findings."
+
+"Continue the authorized investigation into the short-run and Schur regressions. Establish
+whether they share a common cause, with particular attention to registration, provenance,
+typed parameter persistence, integrity verification and other lifecycle costs."
+
+"Prioritize the resulting performance investigation and corrective work in v0.3.1.
+Consolidate the relevant Horizon entries and avoid treating the two regressions as
+independent optimization projects until their causes are established."
+
+"If the investigation reveals a correctness, integrity or architectural defect with
+consequences beyond elapsed time, return it to me before freeze."
+
+"This exception does not establish a general relaxation of performance requirements or
+authorize further exceptions."
+
+"The 500-instrument comparison and its accompanying control are accepted as reported, with
+the observed variation retained in the evidence."
+
+"Continue with Window B as authorized. All remaining qualification requirements,
+governance, agent responsibilities and resource budgets remain unchanged. The January 2
+product freeze remains our objective."
+
+## Disposition: Schur, v0.3.0 only
+
+| Comparison, full-run clock | Records | Verdict, unchanged | Disposition |
+| --- | --- | --- | --- |
+| Build (handwritten, `19c05266` to candidate) | 1.129, 1.120 | confirmed regression | accepted for v0.3.0 only; about 90 ms per saved run |
+| Original (older handwritten to composed on the candidate) | 1.197, 1.120 | confirmed regression | accepted for v0.3.0 only |
+| Helper (handwritten to composed, both on the candidate) | 1.060, 1.000 | not reproduced | none needed |
+
+Economics equal in both records (42 observations each). The fold clock shows no confirmed
+slowdown. Open: NEWS disclosure; correction first in line for v0.3.1.
