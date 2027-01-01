@@ -1,5 +1,10 @@
 # Night 1 without the memory record: sheet and launch
 
+SUPERSEDED FOR THE LAUNCH by `campaign_launch.md` (both campaigns in one
+launch, runner with `--until`). The sections "Environment, row by row",
+"Cut 43 declaration" and "In the morning" below still apply as written; the
+sheet, the runner call and the closed-hours statements do not.
+
 NOT AUTHORIZED. Binding night 1 needs the maintainer's separate explicit
 go-ahead and the release lead's numbered update. This file prepares the
 sheet so that its independent confirmation can start before the candidate
