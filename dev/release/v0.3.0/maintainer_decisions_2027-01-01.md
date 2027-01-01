@@ -481,3 +481,29 @@ fifty-first message. It authorizes accelerated preparation, no launch.
 > Please proceed on the assumption that we intend to finish the campaign within the available window unless concrete evidence establishes that this is infeasible.
 >
 > I do not want us to spend another calendar day waiting simply because the original plan was organized around two nights.
+
+# Fifty-third message to the release lead: why fixed hours (2027-01-01, before 09:51)
+
+Context: the release lead had asked for a deadline option of the night runner.
+
+> okay why do we have deadlines why not start these checks as soon as we have time for them?
+
+The release lead answered that no measurement reason exists, and asked:
+
+> Do you approve (1) changing the night runner so that a launch can start at any hour with an end time you set, after one independent confirmation, and (2) running the single Schur rehearsal as soon as preparation is ready and you release the computer, instead of at 22:00?
+
+# Fifty-fourth message to the release lead: both approved (2027-01-01, before 09:51)
+
+The maintainer answered:
+
+> approved
+
+**What this covers.** The runner change with one independent confirmation, and
+the start time of the one Schur rehearsal. The rehearsal keeps every other
+condition of the forty-fifth message and waits for the maintainer's release of
+the computer.
+
+**What it does not cover.** Either binding campaign, a second Schur attempt, or
+any other runner change. The rule that a row's maximum must fit before the end
+time came from WS3/WS9 after the request (the release lead's first proposal
+used the estimate); the maintainer is told of it.

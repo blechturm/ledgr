@@ -3314,3 +3314,32 @@ It replaces the objective of update 104. Nothing is authorized to launch.
    rule is taken: a row starts only if its maximum fits before the deadline.
 6. Still unchanged: private-data rules, one attempt per row, no launch
    authorized.
+
+## Update 107 (2027-01-01, 09:57) · to WS3/WS9: start when ready, runner change in confirmation, public drivers confirmed
+
+1. **Fixed start hours are dropped** (fifty-fourth message). The one Schur
+   rehearsal runs as soon as preparation is ready and the maintainer releases
+   the computer. It still opens only by a numbered update, one attempt, with
+   every other condition of the forty-fifth message. Binding launches still
+   need the maintainer's separate authorization.
+2. **Runner:** `95d271012` on `fix/night-until`, from `775af9533`.
+   `--until=<ISO local time>` allows a launch at any hour, at most 24 hours
+   before the end time. A row starts only if its maximum fits. A row that does
+   not fit also blocks the later rows of its campaign. Without the option
+   nothing changes. An independent confirmation (Codex Sol) is running. Do not
+   merge it before a numbered update says it is confirmed. The Schur rehearsal
+   and the campaigns then use the same runner.
+3. **Piece A confirmed by the release lead,** who did not write it:
+   `fb0550960` changes nine lines in four files, each only the build name. No
+   public driver on the sheet still names the stand-in. Merge it into the
+   campaign branch when your own trial of the three rows has passed; report a
+   failure before changing anything.
+4. **`tools/cut56_summary.R`:** the slot number as uniqueness key is accepted
+   as part of piece C and belongs to its confirmation.
+5. **Second reconstruction size:** accepted as you read Q11. The separate phase
+   and workspace evidence goes into the deferral request as its own item.
+6. **Codex slots:** the runner confirmation uses one. B and C use the others.
+   Do not start a further session before one of them ends.
+7. Order the combined sheet so that the maxima fit too: with an end time of
+   noon, `sharadar_grids` (228) must start by 08:12 and `synthetic_grids` (188)
+   by 08:52.
