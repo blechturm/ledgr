@@ -41,12 +41,19 @@ Open now:
   `run_diagnostics`, `run_completion`. No time is attributed to counts; a
   clocked split would be one consolidated proposal (the driver's profile
   mode was not run, by the coordinator's instruction).
-- `walk_forward_private`: the worker stops in `measure_private/walk-forward.R`
-  lines 198 to 214 (after the clock file, before the answers file); the
-  driver hides the cause. Proposed to the coordinator: an operator script
-  that repeats those calls on the kept study store and prints only the
-  failing call's number and the condition class. Then repair, confirmation,
-  merge of `prep/n2-walkref`, one private trial by day.
+- `walk_forward_private`: diagnosed at 21:38 on a disposable copy of the kept
+  study store (`E:/ledgr-tmp/night-prep/campaign-launch/walk_diagnosis.R`,
+  started by `walk-diagnosis-run.ps1`; labels only): the stop is
+  `stopifnot(nrow(history) > 0L)` in `p28_oracle`; the first fold's test run
+  has no decision history for the first universe instrument. Repair
+  `prep/walk-private-repair` `e8501f92a` (six lines, kind heldout only),
+  confirmed by the coordinator in update 130. On 2027-01-02, by day and
+  shared: (1) the diagnosis script once from the repair worktree
+  (`<home>/ledgr-wt/prep-window-b`) on a new disposable copy; (2) if all
+  calls pass, merge `7e7e5048b` (`prep/n2-walkref`) and `e8501f92a` into the
+  campaign branch and run the one private trial of the row; (3) if it
+  passes, send the coordinator the sheet line. The window is the
+  maintainer's.
 - Memory items: unchanged, observer not qualified.
 
 ## State at 19:47, 2027-01-01 (superseded where the section above differs): the campaign has ended
