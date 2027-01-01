@@ -593,3 +593,21 @@ As put to the maintainer:
 The maintainer had given WS3/WS9 the same answers directly before.
 
 **Not covered.** The launch of the campaign.
+
+# Sixtieth message to the release lead: the campaign may start (2027-01-01, before 12:36)
+
+Told that the Schur rehearsal had passed, that the short-book rehearsal was
+running, and that the release lead would ask for the campaign's go-ahead if it
+passed, the maintainer answered:
+
+> if it passes I am granting the permission in advance
+
+**What this covers.** One launch of both binding campaigns: the 15 rows of
+`campaign.csv` on the candidate `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6`,
+through the Windows scheduler, until 2027-01-02, 12:00. The release lead told the
+maintainer in the same exchange what counts as passed: verdict, 16 slots, eight
+commands, restoration, and a scheduler task at normal priority that ran to its
+end. All of it is met (update 118).
+
+**Not covered.** A second launch, a changed sheet or candidate, and anything
+after a failed or invalid row. Those return to the maintainer.

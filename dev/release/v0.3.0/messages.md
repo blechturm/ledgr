@@ -3541,3 +3541,34 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    and no medians. Then remove the task.
 5. One attempt. If anything fails, stop; it goes to the maintainer. The campaign
    is not authorized.
+
+## Update 118 (2027-01-01, 12:36) · to WS3/WS9: the binding campaign is open, one launch
+
+1. **The short-book rehearsal passed.** Read by the release lead: verdict `pass`,
+   exit 0, eight commands each with exit 0, both check lines, nothing left out,
+   Balanced restored at 12:35:03, no R process left, and the task's own lines
+   (Normal priority, launcher exit 0, its own end). Slots from your report. 20
+   minutes. Preparation evidence only.
+2. **The maintainer has authorized the campaign**
+   ([sixtieth message](maintainer_decisions_2027-01-01.md)). **Open from now: one
+   launch** of `campaign.csv` at commit `5c0784c77`, candidate
+   `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6`, record folder
+   `campaign-2027-01-01/run-1`, end 2027-01-02, 12:00.
+3. **How:** register one task from `campaign-task.ps1` (`edfe57db`) with
+   `campaign-launch.ps1` (`36fe4354`), no probe, no hold, no dry switch. Before
+   that, one dry run of the same runner line on the real clock. Then your host
+   check and one `Start-ScheduledTask`.
+4. **Checked by the release lead at 12:36:** launch files unchanged, checkout clean,
+   the five registered protocols equal to their drafts, the gate statement still
+   valid, 979 GiB free on the record drive, no R process, plan Balanced, record
+   folder absent.
+5. **Five minutes after the start,** look once: window capture exit 0, the first row
+   started, High performance set. Report that and the start time. If the window
+   capture failed, the runner was not called; stop and report.
+6. **Then both sessions stay idle.** No trial, no Codex session, no commit. Look at
+   `steps.csv` at most once every two hours, and only there. Do not resume the
+   `synthetic_grids` trial.
+7. **No second launch.** A failed or invalid row stops its own group; a host failure
+   stops everything. Either one goes to the maintainer after the run.
+8. Nothing is read, deleted or summarized before the morning checks of the launch
+   note. The maintainer leaves the computer on and signed in.
