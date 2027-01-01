@@ -107,3 +107,137 @@ already say for earlier changes of the value.
 **What is approved.** This one movement. The comparison on installed builds
 also covers the feature engine version, stored strategy sources and feature
 fingerprints. Any other movement still returns to the maintainer.
+
+# Forty-seventh message to the release lead: bring eligible release work forward, ranked fallback queue for January 1 to 2 (2027-01-01, before 01:34)
+
+To the coordinator and WS3/WS9,
+
+Update 95 is acknowledged. I would like to extend today's scheduling assessment beyond night 1 readiness.
+
+Please bring forward all remaining release work that can usefully proceed today without compromising existing qualification requirements, governance, resource limits or the integrity of the final evidence.
+
+Our objective is to minimize avoidable calendar delays and make productive use of the January 1–2 overnight window, even if binding night 1 cannot proceed.
+
+1. Bring forward eligible work
+
+In addition to the work already commissioned in update 95, please assess and advance the following.
+
+Cut 73 — LDG-3469 and LDG-3470, dependency floor
+
+- Prepare everything that does not require the settled product commit immediately.
+- Schedule the definitive qualification at the earliest eligible point following lint integration.
+- Establish whether the floor qualification and integrated qualification can share archive construction, preparation or other existing evidence while retaining their respective environments, checks and evidence requirements.
+- Clarify the exact sequencing dependency between Cut 73 integration and the binding campaign candidate.
+
+Cut 71 — LDG-3463, terminal identity transition
+
+- Begin or complete the attribution of the 25 observed identity paths to their responsible cuts and changes in identity inputs or encoding.
+- Prepare the comparison and explanatory record now wherever possible.
+- Reserve the definitive comparison, independent review and acceptance for the eligible integrated build.
+- Retain the original reference and all economic and recovery assertions unchanged.
+
+Integrated functional revalidation
+
+Bring forward the outstanding integrated revalidation obligations for:
+
+- Cut 63 — LDG-3447, candidate selection.
+- Cut 65 — LDG-3450 and LDG-3451, retained exports and persistence.
+- Cut 68 — LDG-3455, walk-forward fold alignment.
+
+Use the earliest eligible integrated build and existing qualification executions wherever they genuinely discharge the obligations. Avoid intermediate repetitions that would have to be performed again solely because of scheduling.
+
+Night 2 preparation
+
+Once night 1 preparation is protected, advance all independent work on:
+
+- Remaining protocol registration.
+- Private workload and input preparation.
+- Sampler compatibility and the second reconstruction size.
+- Outstanding executable sheet entries.
+- Preparation of the representative private rehearsal, including the unresolved runtime and timeout questions for the larger workloads.
+
+Preserve all private-data restrictions and operator responsibilities.
+
+Cut 74 — LDG-3471 through LDG-3474
+
+Continue work under the accepted simplified architecture wherever dependencies and available capacity permit. Prioritize work that can proceed independently of the final candidate and LDG-3463.
+
+The disposable repository, settings changes, publication operations and other separately reserved decisions remain subject to their existing authorizations.
+
+WS12
+
+The January 1 documentation and vignette preparation slot stands. Advance eligible preparation while retaining the existing frozen-build rendering requirements.
+
+2. Use available capacity efficiently
+
+Retain the existing Codex budget of 11 percentage points for January 1, the three-session concurrency limit, the standing slot allocation and the agreed model allocation and escalation policy.
+
+No additional Codex allowance is authorized.
+
+In particular:
+
+- Prefer existing deterministic scripts and commands for qualification, verification and preparation.
+- Run long deterministic jobs without continuous agent supervision where practical.
+- Use the existing allowance for two simultaneous shared heavy jobs where compatible with their resource requirements.
+- Reuse existing evidence only where its applicability is established.
+- Protect runner correction, lint and night 1 readiness from displacement by lower-priority work.
+- Avoid additional administrative artifacts or discretionary review rounds simply to support scheduling.
+
+If the budget prevents bringing an item forward, identify that explicitly.
+
+3. Prepare a ranked fallback queue for January 1–2
+
+The primary objective remains the authorized Schur rehearsal at 22:00 CET on January 1, followed by a potential binding night 1 start at 22:30 CET.
+
+If night 1 is unavailable, I want a productive alternative ready before the rehearsal begins.
+
+My proposed priority order is:
+
+1. Binding night 1, if fully ready and separately authorized.
+2. Representative private night 2 rehearsal, particularly the larger workloads whose runtime, resource use and timeout adequacy remain uncertain.
+3. Other outstanding campaign rehearsals and qualification exercises that materially reduce uncertainty or unblock a binding night.
+4. Heavy integrated qualification, dependency-floor qualification, functional revalidation and store preparation that can run unattended under their applicable machine rules.
+5. Other authorized release-critical work that would otherwise consume a later machine window.
+
+The coordinator may recommend a different ordering where it demonstrably shortens the critical path or retires a more material risk.
+
+For each realistic fallback, give me:
+
+- The exact work and owner.
+- Outstanding prerequisites.
+- Expected duration and maximum booking.
+- Required host conditions.
+- Whether the result is preparation evidence or binding qualification evidence.
+- What subsequent work it unlocks.
+- Any additional authorization required from me.
+
+Prepare executable alternatives in advance wherever this is inexpensive. Avoid building speculative machinery for unlikely contingencies.
+
+4. Scheduling principle
+
+Please distinguish genuine dependencies from inherited calendar assumptions.
+
+For every significant remaining release activity, establish whether it waits for:
+
+- A specific product commit or accepted predecessor.
+- A mandatory qualification or review result.
+- Exclusive machine access.
+- Agent or allowance capacity.
+- A maintainer decision.
+- An existing scheduling assumption that can be reconsidered.
+
+Where the final item is the only constraint, bring the work forward.
+
+Please include the findings in the January 1 readiness assessment and provide the ranked overnight alternatives early enough for me to authorize the selected option before 22:00 CET.
+
+5. Boundaries
+
+All existing substantive qualification requirements, governance, independent review obligations, agent responsibilities, private-data restrictions, product scope freeze and resource budgets remain unchanged.
+
+This instruction authorizes bringing forward work already within existing authority and preparing the fallback queue.
+
+It does not authorize either binding campaign night, additional rehearsal attempts, new exclusive windows, publication operations or any change to accepted evidence requirements.
+
+The January 1 Schur rehearsal retains its existing authorization and conditions.
+
+I want us to be ambitious about scheduling and conservative about correctness. If we can recover calendar time through better sequencing, parallel preparation and existing tooling, we should do so.

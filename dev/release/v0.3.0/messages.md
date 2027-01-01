@@ -3053,3 +3053,46 @@ session, nothing timed.
 6. **Codex, January 1, 11 points:** lint about 4, runner about 2, night 1
    sheet and H1 about 3, WS12 about 2. At most three sessions at once.
 7. **WS12:** unchanged, January 1, 09:00, from `a919d16d1` (update 91).
+
+## Update 96 (2027-01-01, 01:35) · to ALL: release work brought forward; one candidate for lint and dependency floors; fallback queue for tonight
+
+Authority: forty-seventh message, `maintainer_decisions_2027-01-01.md`. No
+binding night, further rehearsal or exclusive window is authorized by it.
+Update 95 stays in force and comes first.
+
+1. **One candidate commit.** The lint cleanup (Cut 75) and the accepted
+   dependency floors (Cut 73, `fix/ws137-measured-floor`) go into integration
+   before the candidate is qualified. Reason: the floors change
+   `DESCRIPTION`, which belongs to the declared inputs of the gate record.
+   Integrated after night 1, they would put a changed path between the
+   measured and the released commit. The campaign's dependency versions do
+   not change: the host library already holds the floor versions.
+2. **One archive, two qualifications.** One archive built with vignettes
+   serves the integrated qualification (current library, both platforms) and
+   the settled-tree floor qualification (floor library, both platforms).
+   The environments, checks and records stay separate. The floor part does
+   not hold up WS3/WS9's candidate steps; night 1 itself waits for it only
+   if it fails.
+3. **WS3/WS9, after the night 1 items of update 95:** by about 14:00, one
+   table of overnight alternatives in case night 1 cannot start: work,
+   prerequisites, expected and maximum minutes, host conditions, evidence
+   status, what it unlocks, what the maintainer must authorize. Cover at
+   least (a) the representative private rehearsal, large workloads and the
+   30-minute inner limit first; (b) the exclusive slots the memory record
+   needs: input builds for both arms and the sustained controls; (c) the
+   public rows that have never run under the night runner. Prepare an
+   executable sheet only where that is cheap.
+4. **WS3/WS9, then night 2:** protocol registration, private descriptors,
+   second reconstruction size, open sheet rows. The private-data rules and
+   the operator role are unchanged.
+5. **Release lead, without Codex:** attribution of the 25 identity paths
+   (LDG-3463) by running the existing terminal fixture on earlier commits;
+   the map from the owed revalidations (Cuts 63, 65 and 68) to existing tests
+   and scripts, to be run on the candidate build.
+6. **M1:** nothing now. If the map leaves a witness that only M1 can write, a
+   numbered update will say so.
+7. **Not brought forward today, for lack of Codex budget:** the publisher and
+   the certification changes of Cut 74. They do not wait for the candidate.
+   They take the first free points, tomorrow at the latest.
+8. **WS12:** 09:00 as booked, from `a919d16d1`. The final render uses the
+   candidate that a later update names.
