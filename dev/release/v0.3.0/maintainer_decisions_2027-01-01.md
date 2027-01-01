@@ -673,3 +673,47 @@ The maintainer answered:
 
 **What this covers.** The follow-up checks and the start of LDG-3463. It decides
 nothing about the two rows that did not pass; they return with a recommendation.
+
+# Sixty-third message to the release lead and WS3/WS9: investigate the short-run and Schur regressions (2027-01-01, 19:56)
+
+The maintainer asks for "a bounded investigation of the short-run and Schur
+regressions, with existing evidence reused wherever possible", to "understand where
+the additional time goes, establish whether the two regressions share a cause and
+inform our optimization priorities for v0.3.1".
+
+1. **Short runs.** Establish how much of the difference (about 270 ms per run) can be
+   attributed to: "Experiment construction and validation"; "Run registration, strategy
+   provenance and engine fingerprinting"; "Typed parameter storage and associated
+   database operations"; "Feature preparation and certification"; "Fold execution and
+   terminal publication"; "Result retrieval, accounting reconstruction, integrity checks
+   and cleanup". "Compare database queries, appends and transaction counts where existing
+   evidence permits." "Distinguish absolute costs from differences between versions.
+   Identify overlapping measurements and leave any unexplained remainder explicit."
+2. **Schur.** "Establish whether the same lifecycle costs identified above plausibly
+   explain this difference, taking account of the different baseline and clock
+   boundaries", in particular typed parameter storage and added registration and
+   publication work. "Preserve the existing mandatory Schur repeat and its acceptance
+   rules. Keep the three registered comparisons separate."
+3. **History panels.** "double-check that history access remains performant", reusing the
+   Cut 52 profiles and later investigations. Where possible: the Schur workload (4
+   instruments, ten periods); ideally 500 instruments and 252 periods; feature against
+   price history; first against repeated access. "Distinguish historical measurements from
+   evidence applicable to the current candidate."
+4. **Proportionality.** "If that evidence is insufficient, bring me one consolidated
+   proposal for the smallest additional diagnostic exercise needed, with its expected
+   information value, resource cost and duration." "Do not commission a new benchmark
+   framework, introduce product instrumentation or add qualification gates."
+5. **Deliverable.** "One concise assessment": established causes with measured
+   contributions; plausible contributors and strength of evidence; shared cause or not;
+   history panels and remaining uncertainty; ranked opportunities for v0.3.1. "Record
+   worthwhile optimization opportunities in Horizon, consolidating with existing entries
+   where applicable. Include opportunities to eliminate redundant work while preserving
+   trust boundaries, economic correctness and evidence integrity."
+
+Scope: "This authorizes investigation only. No product optimization is authorized for
+v0.3.0. All existing qualification requirements, mandatory repeats, acceptance criteria,
+agent responsibilities and resource budgets remain in force. Do not delay the freeze for
+discretionary optimization research. Any finding that affects an existing release
+obligation comes back to me through the established process."
+
+The three approvals asked for after update 121 are not answered by this message.

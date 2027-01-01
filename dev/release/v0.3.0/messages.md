@@ -3635,3 +3635,27 @@ release lead from the records. Nothing was repeated.
    and which repeats go into one later exclusive session with the deferred items.
 7. **WS3/WS9:** delete the listed store copies, commit the handover, and on January 2
    count the statements of short runs on both builds (obligation 6).
+
+## Update 122 (2027-01-01, 19:56) · to WS3/WS9: short-run and Schur investigation
+
+The [sixty-third message](maintainer_decisions_2027-01-01.md) binds. Replaces point 3 of
+the last direct message about the profile mode: **the profile mode is not run now.**
+
+1. **WS3/WS9 owns the assessment**, at most three pages, on the audit branch:
+   `dev/audit/ws3_ws9/short_run_assessment.md`. It starts from the campaign records and the
+   sources already indexed in `evidence_bench.md` ("Short runs and per-run fixed cost",
+   the Cut 52 rows), `dev/identity/run.md`, the Cut 51 statement counts, the Cut 43
+   localization and the history-read investigations.
+2. **The counts on both builds** (obligation 6, already owed) may run now with the
+   existing driver: shared, untimed. No other new run.
+3. **A source trace** by one read-only Codex session starts on January 2: which change added
+   which step per run, repeated work, and the history read path. The release lead
+   passes it on as input. WS3/WS9 starts no Codex session for this.
+4. **Report per lifecycle step:** absolute cost, difference between versions, source of the
+   number, overlap, and the unexplained remainder. A count is never turned into
+   milliseconds. The three Schur comparisons stay separate.
+5. **If a gap remains:** one consolidated proposal to the release lead, not a run.
+6. **The release lead** checks the assessment independently and writes the Horizon
+   entries, consolidating with "Close the gap between the committed run and the
+   ephemeral sweep" (2026-10-12).
+7. Work that leads to the freeze has priority.
