@@ -10,8 +10,21 @@ no role transfer. Kept current at checkpoints and material state changes.
 The binding campaign ran once, 12:51:25 to 19:33:07. 15 of 15 rows reached,
 13 pass. Balanced restored, a fresh process's mask 16777215, no R process;
 task `ledgr-campaign` removed. Nothing is repeated; every open item below
-goes to the maintainer through the release coordinator. No store copy is
-deleted until the coordinator confirms the list.
+goes to the maintainer through the release coordinator. Until he decides,
+nothing is prepared that changes a pin, a protocol, the sheet or the private
+drivers.
+
+Store copies deleted 2027-01-01 after the checks (maintainer's fifty-seventh
+message; list confirmed by the coordinator): exactly the patterns of
+`night/campaign_launch.md`, 96 + 7 copies, 30 single-copy folders, 26 empty
+folders, 79.9 GiB. All records stay, including the 24 grid records.
+
+Next, on 2027-01-02 by day, shared and untimed (coordinator's request,
+obligation 6): `night/measure/short-book-audit.R --mode=counts` once on
+v0.2.2 and once on `ebc9cb24`, to name the extra statements, appends and
+transactions of a short committed run; `--mode=profile` once per arm as a
+diagnostic, labelled as such, if it runs as it stands. No binding timing, no
+new driver.
 
 Records: report `E:/ledgr-tmp/night-prep/campaign-2027-01-01/run-1`;
 morning checks `.../campaign-2027-01-01/morning-checks`; cause of the
