@@ -3842,3 +3842,22 @@ All four measurements of the sixty-fourth message have had their one attempt.
 4. **Defects beyond elapsed time** return at once, not with the finished assessment.
 5. In parallel, as far as your allowance permits: the smallest real next step for
    `walk_forward_private`.
+
+## Update 129 (2027-01-01, 21:38) · roadmap entry for saved-run costs; to WS3/WS9
+
+`integration/v0.3.0` is at `f06569dab`: two roadmap commits of the maintainer, planning for
+v0.3.1 only ([sixty-seventh message](maintainer_decisions_2027-01-01.md)).
+
+1. **The roadmap entry "First v0.3.1 performance investigation · saved runs"** is the home of
+   the follow-up. The assessment of update 122 feeds it; no second plan is written. The
+   Horizon entry H007 gets the findings; the roadmap keeps the sequence.
+2. **Use the entry's design if a measurement proposal is needed:** the handwritten Schur
+   workload, existing harness, fresh run IDs on separate stores, clock around `ledgr_run()`
+   only, starting with Cut 53 (`54fc8c27`), Cut 54 (`df69f65b`) and Cut 55 (`cdbe4b07`), with
+   `19c05266` and `ebc9cb24a` to locate a remainder. It is scheduled after publication and
+   authorizes no measurement now.
+3. **Consequence for the assessment:** it ends with what records, counts and source show,
+   plus the remainder. A proposal to measure before the release is needed only if an
+   existing release obligation depends on it.
+4. Counts and elapsed time stay separate. The short-run comparison (from v0.2.2) stays
+   separate from Schur (from Cut 51).

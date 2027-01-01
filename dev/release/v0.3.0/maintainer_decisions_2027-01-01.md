@@ -844,3 +844,20 @@ product freeze remains our objective."
 
 Economics equal in both records (42 observations each). The fold clock shows no confirmed
 slowdown. Open: NEWS disclosure; correction first in line for v0.3.1.
+
+# Sixty-seventh message to the release lead: two roadmap commits for v0.3.1 (2027-01-01, 21:38)
+
+The maintainer asked to cherry-pick `b9a30b4f2` and `086295982` from
+`plan/v0.3.1-safeguard-review` into `integration/v0.3.0` in this order, to "preserve
+authorship, verify that the resulting changes are confined to the roadmap and push
+integration". The second "explicitly builds on the investigation already underway under
+WS3/WS9. Please consolidate the findings and avoid duplicating work."
+
+"Both amendments leave v0.3.0 scope, product implementation, qualification requirements,
+governance, resource budgets and release priorities unchanged. They introduce no
+additional release gate, measurement obligation or authorization for product changes." "No
+separate workstream or additional review round is requested."
+
+Done: `7f6a45fad` and `f06569dab` on `integration/v0.3.0`; patches identical to the
+originals, author and author dates kept, only `inst/design/ledgr_roadmap.md` changed (74
+lines added).
