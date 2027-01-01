@@ -3137,3 +3137,14 @@ narrower than the release lead's proposal; where they differ, it governs.
    stay, unless the candidate changes the format.
 8. Unchanged: preflight, integrity checks, work labels, clocks, repetitions,
    thresholds, private-data rules.
+
+## Update 99 (2027-01-01, 02:00) · to WS3/WS9: content check confirmed, registration released
+
+1. Verdict `CONFIRMED` for `3dd5ed537`, no blocking finding
+   ([record](content_check_confirmation_2027-01-01.md)).
+2. Order: run the preflight's content check on the eight registered stores
+   with exactly this code. If every fixture agrees across the two formats,
+   copy the confirmed draft to the registered folder unchanged, commit, and
+   report the commit and the file digests. If the private pair differs or a
+   link is refused, register nothing and report.
+3. Any further change to the rule returns to the maintainer.
