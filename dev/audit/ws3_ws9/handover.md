@@ -29,13 +29,15 @@ Authority: plan branch, update 130 and the coordinator's message of
   window is the maintainer's.
 - **Window C ran, 00:42:16 to 00:57:16 (maintainer's sixty-eighth message,
   update 134): `walk_forward_private` pass.** One attempt. Row 14.9 minutes,
-  four commands `PASS`, `aggregate.csv` one cell, count 2, pass. Balanced
-  restored, fresh mask 16777215, no R, task removed. Report
-  `E:/ledgr-tmp/night-prep/repeat-window-c/run-1`; task log
-  `.../campaign-launch/window-c-task.log`. Hand-back sent. Waiting for the
-  coordinator's confirmation before deleting the run's 4 store files
-  (2.45 GiB). The preparation entry below is kept as the record of how it
-  was started.
+  four commands `PASS`, `aggregate.csv` one cell, count 2, pass, median
+  166.6 s (the shared trial of 00:14 gave 170.5 s and stays a trial). Peak
+  1.87 GiB. Balanced restored, fresh mask 16777215, no R, task removed.
+  Report `E:/ledgr-tmp/night-prep/repeat-window-c/run-1`; task log
+  `.../campaign-launch/window-c-task.log`. Confirmed and closed by the
+  coordinator; binding evidence for the row. The run's 4 store files
+  (2.45 GiB) were deleted after the coordinator's confirmation; records,
+  logs, sidecars and `aggregate.csv` stay. The preparation entry below is
+  kept as the record of how it was started.
 - **Window C prepared (00:33):** sheet
   `night/repeat_window_c.csv` on the campaign branch (`213088d60`, pushed),
   launcher `E:/ledgr-tmp/night-prep/campaign-launch/repeat-window-c-launch.ps1`
@@ -63,6 +65,7 @@ updates 122 to 128. Campaign branch `audit/ws3-ws9-campaign` at `de3c6a4d8`
 | --- | --- | --- |
 | A, 20:12:57 to 20:39:43, sheet `night/repeat_window_a.csv` | `schur_fold` (label schur-run-2), `b_control_run500`, `b_compare_run500` | All pass. Schur full run 1.120 / 1.000 / 1.120 (build, helper, original), fold 0.978 / 0.993 / 0.971, economics equal. Build and original are confirmed regressions on the full-run clock; the maintainer accepted them for v0.3.0 only. Control 0.977 (margin 4.64%), comparison 0.149, candidate arm spread 8.2% |
 | B, 20:55:02 to 21:25:09, sheet `night/repeat_window_b.csv` | `assembly_recheck`, `sharadar_grids_second` | Both pass. Assembly sweep 0.713, walk 0.756 (trigger at 0.85 not fired). Second 100-candidate run 389.4, 210.3, 115.3 s at 1, 2, 4 workers (first run 391.6, 214.5, 119.2) |
+| C, 2027-01-02, 00:42:16 to 00:57:16, sheet `night/repeat_window_c.csv` | `walk_forward_private` | Pass. Two observations, median 166.6 s, peak 1.87 GiB, row 14.9 minutes |
 
 Reports `E:/ledgr-tmp/night-prep/repeat-window-a/run-1` and
 `.../repeat-window-b/run-1`, checks beside them in `checks/`. Launchers,
