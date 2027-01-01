@@ -3382,3 +3382,22 @@ It replaces the objective of update 104. Nothing is authorized to launch.
    files the next morning. The verdict of the check stays.
 4. **Short books:** the corrected commit `57a533221` is in its closing review.
    Registration waits for it and for a numbered update.
+
+## Update 110 (2027-01-01, 10:36) · to WS3/WS9: short-book protocol qualified, register it
+
+1. **`ws3-short-split-1` is qualified at `57a533221`**
+   ([record](short_book_protocol_review.md)). Merge it and register it as you
+   did with the assembly protocol: four files copied unchanged, empty folder
+   comparison.
+2. **Paths.** On the sheet, commands 1 and 2 of the row name the registered
+   folder. `short-book-audit.R` line 6 sources the draft folder: change that
+   one line to the registered folder. The helper default inside `workloads.R`
+   stays, because its bytes are pinned. Then one untimed short series per arm
+   through the registered folder, and the manifest and final check once.
+3. **Private walk-forward:** the repair of the independent reference is
+   authorized within the limits of my message of 10:34: several lots, first in
+   first out, independent of ledgr's accounting, exact equality without a
+   tolerance, synthetic fixtures only, a fresh independent confirmation before
+   any private rerun. Cut-off about 15:00; otherwise the row is proposed for
+   deferral.
+4. **Combined sheet:** expected about 11:30, without that row.
