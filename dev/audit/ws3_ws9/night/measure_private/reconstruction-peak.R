@@ -100,23 +100,88 @@ p28_reconstruction <- function(m, workflow, scratch) {
     store_bytes = file.size(path), workspace = "OUTSTANDING: no public workspace/native phase observer")
 }
 p28_fill_reference <- function(e, opening = list(positions = numeric(), cost_basis = numeric())) {
-  # Independent complete-lot arithmetic; ordered scalar scan preserves binary operation order.
-  stopifnot(all(is.finite(e$fee)), all(e$fee >= 0), all(e$side %in% c("BUY", "SELL")), !anyDuplicated(opening$carried$lots$instrument_id))
-  ids <- union(names(opening$positions), unique(e$instrument_id)); q <- p <- cost <- numeric(length(ids)); total <- r <- comp <- 0
-  if (length(opening$positions)) { k <- match(names(opening$positions), ids); q[k] <- opening$positions; p[k] <- opening$cost_basis; cost[k] <- q[k] * p[k]; for (v in cost) total <- total + v }
+  # Independent FIFO queues; ordered scalar updates preserve binary operation order.
+  positions <- unlist(opening$positions)
+  if (any(positions < 0)) stop("Reference requires a covered long close")
+  stopifnot(all(is.finite(positions)), !anyDuplicated(names(positions)),
+    length(names(positions)) == length(positions), all(is.finite(e$fee)), all(e$fee >= 0),
+    all(e$side %in% c("BUY", "SELL")), all(is.finite(e$qty)), all(e$qty > 0),
+    all(is.finite(e$price)), !anyNA(e$instrument_id))
+  lots <- opening$carried$lots
+  if (is.null(lots)) {
+    prices <- unlist(opening$cost_basis)
+    stopifnot(setequal(names(positions), names(prices)), !anyDuplicated(names(prices)))
+    held <- which(positions > 0)
+    lots <- list(instrument_id = names(positions)[held], qty = positions[held],
+      price = prices[names(positions)[held]])
+  }
+  lot_ids <- unlist(lots$instrument_id, use.names = FALSE)
+  seed_qty <- unlist(lots$qty, use.names = FALSE)
+  seed_price <- unlist(lots$price, use.names = FALSE)
+  stopifnot(length(lot_ids) == length(seed_qty), length(seed_qty) == length(seed_price),
+    all(is.finite(seed_qty)), all(seed_qty > 0), all(is.finite(seed_price)),
+    setequal(lot_ids, names(positions)[positions > 0]))
+  ids <- union(names(positions), e$instrument_id)
+  seed <- match(lot_ids, ids)
+  instrument <- match(e$instrument_id, ids)
+  capacity <- tabulate(c(seed, instrument[e$side == "BUY"]), nbins = length(ids))
+  tail <- cumsum(capacity) - capacity
+  head <- tail + 1L
+  qty <- price <- numeric(sum(capacity))
+  net <- cost <- numeric(length(ids))
+  total <- r <- comp <- 0
+  for (i in seq_along(seed)) {
+    k <- seed[i]
+    tail[k] <- tail[k] + 1L
+    qty[tail[k]] <- seed_qty[i]
+    price[tail[k]] <- seed_price[i]
+    net[k] <- net[k] + seed_qty[i]
+    old <- cost[k]
+    cost[k] <- old + seed_qty[i] * seed_price[i]
+    total <- total - old + cost[k]
+  }
+  stopifnot(all(net[match(names(positions), ids)] == positions))
   delta <- basis <- realized <- numeric(nrow(e))
   for (j in seq_len(nrow(e))) {
-    k <- match(e$instrument_id[j], ids); old <- cost[k]
+    k <- instrument[j]
+    size <- e$qty[j]
+    old <- cost[k]
     if (e$side[j] == "BUY") {
-      if (q[k] != 0) stop("Reference requires one complete lot per instrument")
-      q[k] <- e$qty[j]; p[k] <- e$price[j]; cost[k] <- q[k] * p[k]
+      tail[k] <- tail[k] + 1L
+      qty[tail[k]] <- size
+      price[tail[k]] <- e$price[j]
+      net[k] <- net[k] + size
+      change <- 0 + size * e$price[j]
     } else {
-      if (q[k] <= 0 || q[k] < e$qty[j]) stop("Reference requires a covered long close")
-      delta[j] <- 0 + ((e$price[j] - p[k]) * 1) * e$qty[j]; q[k] <- q[k] - e$qty[j]
-      cost[k] <- old + (0 + -1 * (e$qty[j] * p[k])); if (q[k] == 0) cost[k] <- 0
+      if (size > net[k]) stop("Reference requires a covered long close")
+      whole <- size == net[k]
+      left <- size
+      change <- 0
+      while (head[k] <= tail[k] && (whole || left > 0)) {
+        slot <- head[k]
+        take <- if (whole) qty[slot] else min(qty[slot], left)
+        delta[j] <- delta[j] + ((e$price[j] - price[slot]) * 1) * take
+        change <- change + -1 * (take * price[slot])
+        qty[slot] <- qty[slot] - take
+        left <- left - take
+        dust <- .Machine$double.eps * max(1, size, qty[slot])
+        if (abs(left) <= dust) left <- 0
+        if (qty[slot] <= dust) head[k] <- slot + 1L
+      }
+      net[k] <- 0
+      if (head[k] <= tail[k]) {
+        for (slot in head[k]:tail[k]) net[k] <- net[k] + qty[slot]
+      }
     }
-    total <- total - old + cost[k]; y <- (delta[j] - e$fee[j]) - comp; t <- r + y; comp <- (t - r) - y; r <- t
-    basis[j] <- total; realized[j] <- r
+    cost[k] <- old + change
+    if (abs(cost[k]) <= .Machine$double.eps * max(1, abs(cost[k]), net[k], size, abs(e$price[j]))) cost[k] <- 0
+    total <- total - old + cost[k]
+    y <- (delta[j] - e$fee[j]) - comp
+    t <- r + y
+    comp <- (t - r) - y
+    r <- t
+    basis[j] <- total
+    realized[j] <- r
   }
   e$realized_pnl <- delta
   list(fills = e, basis = basis, realized = realized)
