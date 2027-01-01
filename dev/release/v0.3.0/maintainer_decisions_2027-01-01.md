@@ -572,3 +572,24 @@ the normal way; some did not react and were left running. Positron was on the
 list and was left open, because the WS3/WS9 session runs inside it.
 
 **Not covered.** Item 1, which is asked again.
+
+# Fifty-ninth message to the release lead: four points before the rehearsals (2027-01-01, before 12:02)
+
+The Schur launch of 11:13 was refused by the runner's argument check: its end
+time lay more than 24 hours ahead. No slot ran and no record folder was made.
+The maintainer was asked to confirm four points and answered:
+
+> yes
+
+As put to the maintainer:
+
+1. The refused launch does not count as the one attempt; the Schur rehearsal
+   starts now.
+2. The row `synthetic_grids` may take up to 260 minutes instead of 188.
+3. The row `walk_forward_private` moves to a later session. It stays owed.
+4. The short-book rehearsal starts through the Windows scheduler. If that works,
+   the campaign starts that way too, after a separate go-ahead.
+
+The maintainer had given WS3/WS9 the same answers directly before.
+
+**Not covered.** The launch of the campaign.

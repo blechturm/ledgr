@@ -3506,3 +3506,18 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    the row stays off the sheet and its deferral goes to the maintainer. Open no
    log of it. The limit of 260 minutes for `synthetic_grids` is on the sheet;
    the maintainer's confirmation to the release lead is still open.
+
+## Update 116 (2027-01-01, 12:02) · to WS3/WS9: the Schur rehearsal is open again
+
+1. **Open from now:** one Schur rehearsal at commit `5c0784c77`, with the sheet,
+   launch line and record folder of update 115. The maintainer has confirmed
+   that the refused call of 11:13 does not count. This one does.
+2. Checked: both commits after `12c53feb0` change notes only; the dry run on the
+   real clock (`dry-3`) was dry and passed.
+3. Do your host check, launch, stay idle until it ends, then confirm the five
+   points of the note's last section. If anything fails, stop.
+4. The limit of 260 minutes, the deferral of `walk_forward_private` and the
+   start through the scheduler are confirmed
+   ([fifty-ninth message](maintainer_decisions_2027-01-01.md)).
+5. The short-book rehearsal opens by update 117 after the Schur report. You may
+   register its task after the Schur run has ended; do not start it.
