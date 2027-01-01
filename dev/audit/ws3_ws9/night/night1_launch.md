@@ -175,8 +175,17 @@ by the operator as plain commands. No new script.
 | In the morning | Binding check: the captured command, label, output folder and attempt against the gate's `session.csv` (the session records the output folder's name, `window`, as its label; the command line's label is `retained`) | by hand, as in `record_declarations.md`, section A |
 
 `<records>` is a folder beside the report folder, not inside the gate row's
-output folder. The capture files hold store paths and the host name and
-stay local.
+output folder. Create it before the capture; `declare.R` does not. The
+capture files hold store paths and the host name and stay local.
+
+`declare.R` does not inventory the ten frozen files (six harness files,
+four protocol files). Compare their SHA-256 separately with the frozen
+copies in the calibration attempt (`<calibration attempt>/harness` and
+`/protocol`); the result belongs to the applicability statement.
+
+The binding check compares the command token by token after parsing: the
+captured string quotes the executable, and section A's form quotes
+differently.
 
 Two differences from the calibration, stated plainly:
 
@@ -187,7 +196,10 @@ Two differences from the calibration, stated plainly:
   the harness samples the plan in every slot.
 - The window is masked to `0xFFFF` by the operator's line before the
   capture, so that the capture sees the same DuckDB default (16 threads) as
-  the calibration's window capture. The runner masks itself again.
+  the calibration's window capture. The runner masks itself again. The
+  launch window stays masked after the runner ends, so the restoration
+  check reads a fresh process's affinity from a shell opened independently
+  of it.
 
 Maintainer dispositions that exist for the calibration only and are needed
 for the gate window ("None of these acceptances applies to the gate window
