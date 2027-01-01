@@ -1250,6 +1250,46 @@ This proposal leaves v0.3.0 scope and timing unchanged.
 [review-value]: https://arxiv.org/abs/1408.2048
 [review-case]: https://www.csl.sri.com/~rushby/papers/confidence22.pdf#page=52
 
+<a id="saved-run-cost"></a>
+**First v0.3.1 performance investigation · saved runs (2027-01-01).**
+After v0.3.0 publication, start the performance part of the bounded
+assessment with [H007](horizon.md#h007), ahead of further fold tuning.
+PIT research stays primary. Reuse the WS3/WS9 assessment and statement
+counts from [update 122](https://github.com/blechturm/ledgr/blob/6ed4145a079e8bc6d210076e738a891143594efc/dev/release/v0.3.0/messages.md#L3639-L3659).
+Which changes explain the extra time to save a Schur run? How much, if
+any, of the short independent run regression has the same cause?
+
+The [Schur repeat](https://github.com/blechturm/ledgr/blob/6ed4145a079e8bc6d210076e738a891143594efc/dev/release/v0.3.0/messages.md#L3730-L3755)
+confirmed about 90 ms more per saved run against Cut 51. The helper penalty
+did not reproduce. The in-memory fold omits durable diagnostic validation.
+Keep the short-book comparison separate. It starts at v0.2.2 and includes
+experiment construction, fills, equity and close. The [Cut 54 pairs](../../dev/identity/qualification.md#end-to-end-observations)
+and [Cut 55 observations](ledgr_v0_2_3_spec_packet/cut55_baseline.md#ws103-installed-comparisons)
+used different fixtures under load. Use them to prioritise questions.
+Their timings cannot be added or assigned to Schur.
+
+If attribution remains open, use the existing handwritten Schur workload
+and timing harness. Check compatibility first. Compare warm, interleaved
+fresh IDs on separate stores with equal inputs and economic outcomes.
+Time only `ledgr_run()` through return. Start with Cut 53 (`54fc8c27`),
+Cut 54 (`df69f65b`) and Cut 55 (`cdbe4b07`). Use Cut 51 (`19c05266`)
+and the measured candidate (`ebc9cb24a`) to locate any residual. Stop
+once the evidence is sufficient to choose the next action.
+
+- Trace registration, typed owner and node appends, transaction checks
+  and configuration reconstruction during validation before commit.
+  Separate fresh writes from same-ID reads. Check feature preparation
+  and later membership proof costs if the earlier changes fall short.
+- Keep diagnostic counts and profiles separate from elapsed comparisons.
+  Report the difference per run, variation, overlap and unexplained time.
+  Apply the deletion test before proposing fewer checks or batched writes.
+  Preserve identity, transaction boundaries, persisted evidence, economic
+  results, recovery and contracted refusals.
+
+Bring the smallest supported remedy or a reason to stop to planning.
+This schedules investigation only. It adds no v0.3.0 work, measurement
+authorisation, release gate or implementation commitment.
+
 <a id="validation-hot-loops"></a>
 **Repeated work in hot loops (2026-12-31).** Within the same bounded
 assessment after v0.3.0 publication, consider these performance questions
