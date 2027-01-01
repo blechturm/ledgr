@@ -1,0 +1,21 @@
+trying URL 'https://packagemanager.posit.co/cran/2026-10-24/src/contrib/Archive/cpp11/cpp11_0.5.4.tar.gz'
+Content type 'binary/octet-stream' length 303652 bytes (296 KB)
+==================================================
+downloaded 296 KB
+
+* installing *source* package ‘cpp11’ ...
+** this is package ‘cpp11’ version ‘0.5.4’
+** package ‘cpp11’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (cpp11)
+0.5.4 

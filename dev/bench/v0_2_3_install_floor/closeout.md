@@ -1,5 +1,7 @@
 # M4 closeout: measured minimum-environment manifest
 
+**Historical M4 evidence.** See the [Cut 73 implementation record](../../audit/ws137/implementation.md) for the refreshed graph.
+
 **Outcome: green.** Brief Section 2 asks for the oldest coherent CRAN
 environment that satisfies ledgr's declared requirements and on which ledgr
 installs and passes its floor checks. That environment is P3M CRAN snapshot
@@ -23,7 +25,7 @@ condition in brief Section 5 fired.
    1 `linking_to`, 9 `transitive` and 90 `check_only` packages. It checked
    all 216 version constraints inside the set, plus every `R (>= x)`
    requirement against R 4.6.0. None is unmet (`coherence.csv`). It then
-   installed into `C:/Users/maxth/ledgr-wt/m4-libs/lib-min`: 105 Windows
+   installed into `<home>/ledgr-wt/m4-libs/lib-min`: 105 Windows
    binaries and 3 source builds.
 3. `run_floor_checks.R` ran four steps, with R_LIBS set to that library and
    the user and site libraries pointed at a path that does not exist
@@ -101,7 +103,7 @@ unless the repository URL is changed to the `__linux__` form.
 5. **Timing is not evidence.** The fast profile took 140.9 s against the
    112 s advisory bound (`GATE_HINT exceeded=true`). The machine was shared
    with another R job, and timing is not part of the floor check.
-6. **Cleanup.** `C:/Users/maxth/ledgr-wt/m4-libs/lib` is the partial first
+6. **Cleanup.** `<home>/ledgr-wt/m4-libs/lib` is the partial first
    build, kept as the real-world `verify.R` failure. It is safe to delete.
 
 ## Reproduce

@@ -212,6 +212,5 @@
 "xfun","Depends","R",">= 3.2.0","R 4.6.0",TRUE
 "xts","Depends","R",">= 3.6.0","R 4.6.0",TRUE
 "xts","Depends","zoo",">= 1.7-12","1.9-1",TRUE
-"yyjsonr","Depends","R",">= 4.1.0","R 4.6.0",TRUE
 "zoo","Depends","R",">= 3.1.0","R 4.6.0",TRUE
 "zoo","Imports","lattice",">= 0.20-27","0.23-1",TRUE

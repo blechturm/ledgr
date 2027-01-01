@@ -1,0 +1,5 @@
+verify: manifest <wslhome>/ws137-floor-328df2cdb-a2/src/dev/bench/v0_2_3_install_floor/manifest.csv, library <wslhome>/ws137-floor-328df2cdb-a2/lib-wrong
+verify: 107 manifest packages, 107 installed (ledgr absent)
+ package expected installed problem
+   cpp11    0.5.5     0.5.4 version
+VERIFY_FAIL differences=1
