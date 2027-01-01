@@ -3707,3 +3707,22 @@ numbered update.**
 5. **Between and after the windows:** the repair of the private walk-forward driver, then the
    list of steps for the memory observer. Both start with the smallest real next step.
 6. During a window both sessions are idle: no R, no Codex, no commits.
+
+## Update 125 (2027-01-01, 20:12) · to WS3/WS9: window A is open
+
+Authorized by the [sixty-fifth message](maintainer_decisions_2027-01-01.md). **One start,
+one attempt per measurement, no retry.**
+
+1. **Contents:** `repeat_window_a.csv` at campaign commit `ab9032439`: `schur_fold`,
+   `b_control_run500`, `b_compare_run500`. Expected 31 minutes, maxima 62, end time start
+   plus 124 minutes. Launcher SHA-256 `a327b520…`. Record
+   `E:/ledgr-tmp/night-prep/repeat-window-a/run-1`.
+2. **Checked by the release lead:** the first two lines are byte-identical to the confirmed
+   ones; the comparison line equals the campaign line except for step name, folder, label,
+   `--cells=run_500x1260` and 12 / 24 minutes; the launcher digest; checkout clean; no R
+   process; the Codex desktop processes are idle (at most 0.16 s processor time in about
+   15 seconds).
+3. **Start** the registered task once. One look after five minutes, then both sessions are
+   idle until the task has ended.
+4. **Afterwards:** restoration, steps, checker replays, sidecars, economics; then continue
+   with window B. Results return to the release lead before any reading is given.
