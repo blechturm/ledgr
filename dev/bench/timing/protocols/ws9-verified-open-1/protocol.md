@@ -86,7 +86,9 @@ Run verified-open-preflight.R fresh for each such attempt by absolute path with 
 --protocol and --out arguments, the same --label, and the absolute registry
 path. The output folder basename must equal the label recorded by the runner.
 Preflight verifies sealed headers and recomputes the content digests for both
-formats. It prints the absolute path of a version-4 receipt. Pass that exact
+formats using common-content v2 for Sharadar and v1 for the three public
+fixtures. Each fixture must have equal digests across formats.
+It prints the absolute path of a version-4 receipt. Pass that exact
 path to the runner through CUT33_RECEIPT and the registry through CUT33_INPUTS.
 Preflight leaves the receipt in the output folder. After the runner returns,
 copy that exact receipt into the reserved attempt folder as `preflight-receipt.rds`,
@@ -108,9 +110,9 @@ preserves size and modification time is invisible to this slot check.
 Preflight's digest verification establishes content identity. The verified
 open still checks its own root and returns the digest-bearing label outside
 the clock.
-The exact common-content v1 rule and exclusions are in
-`dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`; this is content
-parity of the listed fields, not equivalence of format-specific provenance.
+The common-content rules and exclusions are in
+`dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`. The digests
+establish parity of the fields listed there.
 Sidecars are written to `<attempt>/observations/`, with attempt path, label,
 ordinal, slot, effective threads and OS peak bytes; the pair checker derives
 that directory and refuses cross-attempt rows. No free sidecar path is accepted.
