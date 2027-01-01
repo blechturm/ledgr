@@ -5,7 +5,66 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 22:17, 2026-12-31 (newest of all)
+## State at 01:50, 2027-01-01 (newest of all)
+
+Authority: maintainer's forty-fifth to forty-eighth messages
+(`maintainer_decisions_2027-01-01.md` on the plan branch), updates 95 to
+98. No binding night is authorized. Shared mode, one R job at a time.
+
+- Runner corrections A, B, C: DONE and independently CONFIRMED (update 97).
+  Campaign `9e1553a27` on base `e6c34894a`; note
+  `night/runner_correction_2027-01-01.md` (`ddd3aadfa`). `night.R` stays
+  exactly as at `9e1553a27`; any further change returns to the maintainer.
+  Never call `night.R` without a standalone `--dry-run` outside a window.
+- Schur repeat, January 1, 22:00 to 22:30, ONE attempt, authorized
+  (forty-fifth message): sheet `night/rehearsal_schur_2027-01-01.csv`,
+  launch line and before/after list in `night/rehearsal_schur_2027-01-01.md`
+  (campaign `ddd3aadfa`), report
+  `E:/ledgr-tmp/night-prep/rehearsal-schur-2027-01-01/run-1`. Dry run on the
+  quiet host between 21:20 and 21:50 (new dry folder; `dry-1` is used);
+  opens only by the coordinator's numbered update. Any failure returns to
+  the maintainer.
+- Night 1 readiness: `night/night1_readiness_2027-01-01.md` (audit
+  `58a712f3a`). The memory record is not ready and moves to the reserve
+  night (thirty-third message, decision 2); prepare it only after the
+  night 1 items. Night 1 without it: 244 to 257 minutes; sheet copy
+  `night/night1_no_memory.csv` in the campaign worktree (not yet
+  committed).
+- Verified-opening pair: the registered content rule refused the real
+  private pair (`night/verified_open_registry_2027-01-01.md`, audit
+  `4b804ac6e`): the product generates `fact_id` and `set_id` differently in
+  the two store formats. The maintainer approved a bounded correction
+  (forty-eighth message): `fact_id` out of lifetime, membership and
+  corporate actions only; membership sets without `set_id`; a member's list
+  compared by its four content fields; missing, NULL, ambiguous links and
+  identical-looking lists refused; trading status and public fixtures as
+  before; no store rebuild. One Codex session is RUNNING (session
+  `01a2ceb9`, brief `E:/ledgr-tmp/night-prep/vo-rule-v2/brief.md`, draft
+  side only). Then: review, commit, send the commit with its base to the
+  coordinator, who runs the one confirmation; only after the verdict copy
+  the draft to `dev/bench/timing/protocols/ws9-verified-open-1/`, rerun the
+  real preflight and write the registry with digests. Any finding returns
+  to the maintainer.
+- Registry material (local, private folder, never committed):
+  `E:/ledgr-data/reference/v0.3.0-verified-open-1/` with `public-134/`,
+  `public-137-standin-5bec69a3/` (keep; no rebuild) and
+  `registry_before_digest.csv` (eight rows, no digests for the private
+  rows). A preflight costs about 20 seconds. Scratch scripts:
+  `make_vo_registry.R`, `vo_sections.R`, `vo_fields.R`,
+  `vo_sections_noids.R`, `vo_v2_check.R` (all print aggregates only).
+- Stand-in `ac9083936`: worktree `ws3-standin-ac908`, library
+  `ws3-ws9-env/lib-ac908393`. Cut 43 cell exercise on it running
+  (`E:/ledgr-tmp/night-prep/standin-ac908393/`); then the label check
+  against the calibration record and the B-row two-arm exercise
+  (`tools/run_workloads.R`, protocol `ws3-integrated-1`, `first=` the
+  DuckDB 2.0.0 pin, a fresh `sidecar=` folder per arm).
+- Owed to the coordinator by 14:00: the overnight alternatives table
+  (drafted: `night/overnight_alternatives_2027-01-01.md`, not yet
+  committed). Then night 2 items (update 96, item 4).
+- Dependency floors (Cut 73) enter the candidate; none of my pinned
+  libraries holds codetools, DBI, digest, rlang, tibble or cpp11.
+
+## State at 22:17, 2026-12-31 (superseded where the section above differs)
 
 Both of tonight's windows are USED. Do not rerun either.
 
