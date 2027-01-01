@@ -3768,3 +3768,34 @@ arm spread was above 5% in both comparisons and below 4% in the control; cause n
 **To WS3/WS9:** the figures and your application of the rule are confirmed. Continue with
 window B. The assessment of update 122 now also serves the Schur referral; take it up as
 soon as window B is prepared.
+
+## Update 127 (2027-01-01, 20:54) · to WS3/WS9: window B is open
+
+Authorized by the [sixty-fifth message](maintainer_decisions_2027-01-01.md). **One start,
+one attempt per measurement, no retry.**
+
+1. **Contents:** `repeat_window_b.csv` at campaign commit `de3c6a4d8`: `assembly_recheck`
+   (group D), `sharadar_grids_second` (group E2). Expected 36 minutes, maxima 72, end time
+   start plus 144 minutes. Launcher SHA-256 `b08ee371…`. Record
+   `E:/ledgr-tmp/night-prep/repeat-window-b/run-1`.
+2. **Assembly fingerprints, checked by the release lead** with a separate byte comparison of
+   the old, the new and the runner-made install of both builds (commit `f27ed2495`):
+   - the commit changes the two roots and adds one section; draft and registered folder equal;
+   - both archives give the pinned digests;
+   - of the fingerprinted files exactly ten differ per build, only in the encoding label and
+     the length that follows from it (4915 against 4917 bytes);
+   - the new and the runner's manifests are equal for both builds.
+
+   Eight further files differ in raw bytes: the seven the manifest leaves out and the build
+   time in `DESCRIPTION`. The same eight differ between two installs under one locale. "No
+   others" in the protocol's new section means the fingerprinted files.
+3. **Sheet and launcher, checked:** the assembly line is byte-identical to the confirmed
+   one; the Sharadar line changes only step name, group, book command, folder and minutes;
+   schedule, check and aggregate are unchanged; the launcher's environment lines equal
+   window A's. The private descriptor value was compared by script and not displayed.
+4. **Three-record book:** read against the frozen driver's code. Its column, name, worker,
+   process and completeness checks accept the book; none needs the 10-candidate cells. Not
+   executed before this window.
+5. **Start** the registered task once, one look after five minutes, then both sessions are
+   idle until the task has ended. Afterwards the same checks as for window A; from the
+   Sharadar tree only steps, fixed labels and `aggregate.csv`.
