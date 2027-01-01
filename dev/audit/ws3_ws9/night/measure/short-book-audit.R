@@ -3,7 +3,7 @@
 # Optional: --reset=yes (audit/profile), --prices=flat, --n=100 (smaller sizing only).
 source("dev/bench/timing/protocol.R")
 source("dev/audit/ws3_ws9/night/measure/common.R")
-source("dev/audit/ws3_ws9/protocol_draft/ws3-short-split-1/workloads.R")
+source("dev/bench/timing/protocols/ws3-short-split-1/workloads.R")
 opt <- timing_args(); mode <- opt("mode"); out <- measure_scratch(opt("out"))
 write_csv <- function(x, suffix) utils::write.csv(x, file.path(out, paste0(opt("label"), suffix)), row.names = FALSE)
 if (mode %in% c("check", "negative")) {
