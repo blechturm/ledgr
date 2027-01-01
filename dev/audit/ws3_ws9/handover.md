@@ -27,7 +27,16 @@ Authority: plan branch, update 130 and the coordinator's message of
   aggregate (one cell, count 2, pass). The sheet line went to the coordinator:
   `night2.csv` line 9 with 16 and 32 minutes. No window is authorized; the
   window is the maintainer's.
-- **Window C prepared, NOT authorized (00:33):** sheet
+- **Window C ran, 00:42:16 to 00:57:16 (maintainer's sixty-eighth message,
+  update 134): `walk_forward_private` pass.** One attempt. Row 14.9 minutes,
+  four commands `PASS`, `aggregate.csv` one cell, count 2, pass. Balanced
+  restored, fresh mask 16777215, no R, task removed. Report
+  `E:/ledgr-tmp/night-prep/repeat-window-c/run-1`; task log
+  `.../campaign-launch/window-c-task.log`. Hand-back sent. Waiting for the
+  coordinator's confirmation before deleting the run's 4 store files
+  (2.45 GiB). The preparation entry below is kept as the record of how it
+  was started.
+- **Window C prepared (00:33):** sheet
   `night/repeat_window_c.csv` on the campaign branch (`213088d60`, pushed),
   launcher `E:/ledgr-tmp/night-prep/campaign-launch/repeat-window-c-launch.ps1`
   (SHA-256 `fa7f8d24...`; end time = start + 64 minutes; report
