@@ -1,7 +1,8 @@
-# This tests orchestration only. Invoke ONLY with --dry-run. No child R,
-# step, benchmark, package load, power mutation or affinity mutation runs.
+# --dry-run tests orchestration. --processes tests the guard with small child
+# processes. Neither mode runs a night step or changes host settings.
 args <- commandArgs(TRUE)
-if (!"--dry-run" %in% args) stop("Self-test requires --dry-run")
+modes <- intersect(args, c("--dry-run", "--processes"))
+if (length(modes) != 1L) stop("Self-test requires either --dry-run or --processes")
 source("dev/audit/ws3_ws9/night/night.R")
 root <- sub("^--report=", "", grep("^--report=", args, value = TRUE))
 if (length(root) != 1L) root <- file.path("E:/ledgr-tmp/night-prep", paste0("selftest-", format(Sys.time(), "%Y%m%dT%H%M%S")))
@@ -11,6 +12,111 @@ if (grepl("(^|/)\\.\\.(/|$)", root_slash) ||
   stop("Self-test report must be below an authorized output root")
 dir.create(root, recursive = TRUE, showWarnings = FALSE)
 if (file.exists(file.path(root, "fixture.csv"))) stop("Choose a fresh self-test directory")
+if (modes == "--processes") {
+  failures <- character()
+  check <- function(name, expr) {
+    result <- tryCatch({ force(expr); "PASS" },
+      error = function(e) paste("FAIL", conditionMessage(e)))
+    cat(name, ": ", result, "\n", sep = "")
+    flush.console()
+    if (result != "PASS") failures <<- c(failures, name)
+  }
+  write_script <- function(code) {
+    path <- tempfile(tmpdir = root, fileext = ".R")
+    writeLines(code, path)
+    path
+  }
+  with_child <- function(code, check_child, args = character()) {
+    child <- processx::process$new(night_rscript, c("--vanilla", write_script(code), args),
+      env = c("current", TMPDIR = root, TMP = root, TEMP = root),
+      stdout = tempfile(tmpdir = root, fileext = ".log"), stderr = "2>&1", cleanup_tree = TRUE)
+    on.exit(if (child$is_alive()) { child$kill_tree(); child$wait() })
+    check_child(child)
+  }
+  with_tree <- function(code, check_tree) {
+    ready <- tempfile(tmpdir = root)
+    script <- write_script(c(code, 'writeLines(as.character(Sys.getpid()), commandArgs(TRUE)[[1L]])',
+      'Sys.sleep(12)'))
+    with_child(c('args <- commandArgs(TRUE)',
+      'quit(save = "no", status = system2(args[[1L]], c("--vanilla", shQuote(args[2:3]))))'),
+      function(child) {
+        for (i in seq_len(100L)) {
+          if (isTRUE(file.size(ready) > 0) || !child$is_alive()) break
+          Sys.sleep(0.05)
+        }
+        stopifnot(child$is_alive(), isTRUE(file.size(ready) > 0))
+        check_tree(child, scan(ready, what = integer(), quiet = TRUE))
+      }, c(night_rscript, script, ready))
+  }
+  pids <- function(handles) vapply(handles, ps::ps_pid, 0L)
+  check("descendant_and_limit", with_tree(c('x <- numeric(8e7)',
+    'x[seq.int(1L, length(x), by = 512L)] <- 1'), function(child, allocating_pid) {
+      handles <- night_tree(child)
+      stopifnot(allocating_pid %in% pids(handles), allocating_pid != child$get_pid(),
+        night_rss(list(child$as_ps_handle())) < 0.25 * 2^30)
+      watch <- night_watch(child, 0.25, 10, 0, 1)
+      # A killed process ends shortly after the kill returns (0.26 s observed).
+      for (i in seq_len(100L)) {
+        if (!any(vapply(handles, ps::ps_is_running, TRUE))) break
+        Sys.sleep(0.05)
+      }
+      stopifnot(watch$reason == "memory limit", watch$peak > 0.25,
+        !child$is_alive(), !any(vapply(handles, ps::ps_is_running, TRUE)))
+    }))
+  check("same_tree_as_old_listing", with_tree(character(), function(child, descendant_pid) {
+    root_handle <- child$as_ps_handle()
+    old <- c(list(root_handle), ps::ps_children(root_handle, recursive = TRUE))
+    stopifnot(descendant_pid %in% pids(old), setequal(pids(night_tree(child)), pids(old)))
+  }))
+  check("ended_process_dropped", {
+    ended <- with_child('Sys.sleep(10)', function(other) {
+      handle <- other$as_ps_handle()
+      other$kill_tree()
+      other$wait()
+      stopifnot(!ps::ps_is_running(handle))
+      handle
+    })
+    with_child('Sys.sleep(10)', function(child) {
+      readings <- night_rss(list(ended, child$as_ps_handle()))
+      stopifnot(length(readings) == 1L, !anyNA(readings))
+    })
+  })
+  check("running_unreadable_process", {
+    foreign <- NULL
+    for (pid in ps::ps_pids()) {
+      foreign <- tryCatch({
+        handle <- ps::ps_handle(pid)
+        readable <- tryCatch({ ps::ps_memory_info(handle); TRUE }, error = function(e) FALSE)
+        if (!readable && isTRUE(ps::ps_is_running(handle))) handle
+      }, error = function(e) NULL)
+      if (!is.null(foreign)) break
+    }
+    # Where an unelevated user gets no handle to a process it cannot read, the
+    # entry is an object whose memory and liveness both cannot be established.
+    real <- !is.null(foreign)
+    if (!real) foreign <- "not a process handle"
+    cat("unreadable entry: ", if (real) "a real running process" else "not a process handle (no real one on this host)", "\n", sep = "")
+    stopifnot(identical(night_rss(list(foreign)), NA_real_))
+    with_child('Sys.sleep(10)', function(child) {
+      watch <- night_watch(child, 0.25, 10, 0, 1,
+        tree = function(ch) c(night_tree(ch), list(foreign)))
+      stopifnot(watch$reason == "process memory unreadable", !child$is_alive(),
+        !real || ps::ps_is_running(foreign))
+    })
+  })
+  check("healthy_short_row", with_child(c('for (i in seq_len(20L)) {',
+    '  stopifnot(system2("cmd.exe", c("/d", "/c", "exit", "0")) == 0L)',
+    '  Sys.sleep(0.1)', '}'), function(child) {
+      watch <- night_watch(child, 0.25, 10, 0, 1)
+      stopifnot(watch$reason == "", identical(child$get_exit_status(), 0L))
+    }))
+  check("sampling_cost", with_child('Sys.sleep(10)', function(child) {
+    elapsed <- replicate(5L, system.time(night_tree(child), gcFirst = FALSE)[["elapsed"]])
+    stopifnot(child$is_alive())
+    cat(sprintf("Median night_tree elapsed seconds (5 calls): %.3f\n", median(elapsed)))
+  }))
+  quit(save = "no", status = if (length(failures)) 1L else 0L)
+}
 plan <- data.frame(
   step = c("cut43_gate", "verified_open_calibration", "verified_open_comparison", "verified_open_v2", "b_compare", "b_tail", "last"),
   campaign = c("cut43", "H", "H", "H", "B", "B", "Z"),
@@ -127,4 +233,15 @@ reads_order <- tryCatch({
 }, error = function(e) paste("FAIL", conditionMessage(e)))
 cat("reads_inventory_failure_and_sheet_parse: ", reads_order, "\n", sep = "")
 if (reads_order != "PASS") failures <- c(failures, "reads_inventory_failure_and_sheet_parse")
+unknown <- c(unknown_option = "--dryrun", joined_option = "--dry-run,--now=2026-12-29T22:00:00")
+for (name in names(unknown)) {
+  dir <- file.path(root, name)
+  stopifnot(!file.exists(dir))
+  err <- tryCatch(night_main(c("--dry-run", paste0("--plan=", file.path(root, "fixture.csv")),
+    paste0("--report=", dir), unknown[[name]])), error = identity)
+  pass <- inherits(err, "error") && grepl(unknown[[name]], conditionMessage(err), fixed = TRUE) &&
+    !file.exists(dir)
+  cat(name, ": ", if (pass) "PASS" else "FAIL", "\n", sep = "")
+  if (!pass) failures <- c(failures, name)
+}
 quit(save = "no", status = if (length(failures)) 1L else 0L)

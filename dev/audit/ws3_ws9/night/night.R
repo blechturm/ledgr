@@ -34,7 +34,70 @@ night_shared_verdict <- function(status, output) {
   "invalid"
 }
 
+night_tree <- function(child) tryCatch({
+  root <- child$as_ps_handle()
+  root_pid <- ps::ps_pid(root); born <- as.numeric(ps::ps_create_time(root))
+  handles <- Filter(Negate(is.null), lapply(setdiff(ps::ps_pids(), root_pid),
+    function(pid) tryCatch(ps::ps_handle(pid), error = function(e) NULL)))
+  created <- vapply(handles, function(h) as.numeric(ps::ps_create_time(h)), 0)
+  young <- which(created >= born)
+  handles <- c(list(root), handles[young]); created <- c(born, created[young])
+  pids <- vapply(handles, ps::ps_pid, 0L)
+  parents <- c(NA_integer_, vapply(handles[-1L],
+    function(h) tryCatch(ps::ps_ppid(h), error = function(e) NA_integer_), 0L))
+  keep <- 1L
+  repeat {
+    parent <- match(parents, pids[keep])
+    next_keep <- union(keep, which(created >= created[keep[parent]]))
+    if (length(next_keep) == length(keep)) break
+    keep <- next_keep
+  }
+  handles[keep]
+}, error = function(e) list())
+
+night_rss <- function(handles) {
+  readings <- lapply(handles, function(h) tryCatch(as.numeric(ps::ps_memory_info(h)[["rss"]]),
+    error = function(e) {
+      if (isTRUE(tryCatch(ps::ps_is_running(h), error = function(e) TRUE))) NA_real_
+    }))
+  as.numeric(unlist(readings))
+}
+
+night_watch <- function(child, limit_gib, limit_min, used_min, mem_floor, tree = night_tree) {
+  started <- Sys.time()
+  peak <- 0; lowest <- Inf; reason <- ""
+  repeat {
+    free <- as.numeric(ps::ps_system_memory()[["avail"]]) / 2^30
+    readings <- night_rss(tree(child))
+    used <- sum(readings, na.rm = TRUE) / 2^30
+    peak <- max(peak, used); lowest <- min(lowest, free)
+    elapsed <- as.numeric(difftime(Sys.time(), started, units = "mins"))
+    # Limits cover the whole step, including checker children, not each command.
+    if (used > limit_gib) reason <- "memory limit"
+    if (elapsed + used_min > limit_min) reason <- "time limit"
+    if (!is.finite(free) || free < mem_floor) reason <- "free memory floor or unreadable"
+    if (child$is_alive() && (!length(readings) || anyNA(readings))) reason <- "process memory unreadable"
+    if (nzchar(reason)) { child$kill_tree(); child$wait(); break }
+    if (!child$is_alive()) break
+    Sys.sleep(1)
+  }
+  list(reason = reason, peak = peak, lowest = lowest, elapsed = elapsed)
+}
+
 night_main <- function(args) {
+  k <- 1L
+  while (k <= length(args)) {
+    arg <- args[[k]]
+    if (arg == "--set") {
+      k <- k + 1L
+      if (k > length(args)) stop("--set requires name=value")
+      if (startsWith(args[[k]], "--") || !grepl("^[^=]+=", args[[k]]))
+        stop("Invalid --set value: ", args[[k]])
+    } else if (arg != "--dry-run" && !grepl("^--(plan|report|simulate|now|set)=", arg)) {
+      stop("Unknown argument: ", arg)
+    }
+    k <- k + 1L
+  }
   value <- function(name, default = NULL) {
     hit <- grep(paste0("^--", name, "="), args, value = TRUE)
     if (length(hit)) sub(paste0("^--", name, "="), "", tail(hit, 1L)) else default
@@ -234,34 +297,15 @@ night_main <- function(args) {
     log <- tempfile(tmpdir = scratch)
     child <- processx::process$new(tokens[[1L]], tokens[-1L], env = env,
       stdout = log, stderr = "2>&1", cleanup_tree = TRUE)
-    started <- Sys.time()
-    peak <- 0; lowest <- Inf; reason <- ""
     on.exit(if (child$is_alive()) child$kill_tree(), add = TRUE)
-    repeat {
-      free <- as.numeric(ps::ps_system_memory()[["avail"]]) / 2^30
-      handles <- tryCatch(c(list(child$as_ps_handle()), ps::ps_children(child$as_ps_handle(), recursive = TRUE)),
-        error = function(e) list())
-      readings <- vapply(handles, function(h) tryCatch(as.numeric(ps::ps_memory_info(h)[["rss"]]),
-        error = function(e) NA_real_), 0)
-      used <- sum(readings, na.rm = TRUE) / 2^30
-      peak <- max(peak, used); lowest <- min(lowest, free)
-      elapsed <- as.numeric(difftime(Sys.time(), started, units = "mins"))
-      # Limits cover the whole step, including checker children, not each command.
-      if (used > row$limit_gib) reason <- "memory limit"
-      if (elapsed + stage$used_min > row$limit_min) reason <- "time limit"
-      if (!is.finite(free) || free < mem_floor) reason <- "free memory floor or unreadable"
-      if (child$is_alive() && (!length(readings) || anyNA(readings))) reason <- "process memory unreadable"
-      if (nzchar(reason)) { child$kill_tree(); child$wait(); break }
-      if (!child$is_alive()) break
-      Sys.sleep(1)
-    }
-    status <- if (nzchar(reason)) 9L else child$get_exit_status()
+    watch <- night_watch(child, row$limit_gib, row$limit_min, stage$used_min, mem_floor)
+    status <- if (nzchar(watch$reason)) 9L else child$get_exit_status()
     output <- if (file.exists(log)) readLines(log, warn = FALSE) else character()
     unlink(log)
     writeLines(scrub(output), file.path(dir, paste0("command-", stage$index, ".log")))
-    list(status = status, output = output, guard = reason,
-      line = sprintf("GUARD peak %.2f GiB | lowest free %.1f GiB | %.1f min | %s", peak, lowest, elapsed,
-        if (nzchar(reason)) paste("STOPPED:", reason) else paste("exit", status)), minutes = elapsed)
+    list(status = status, output = output, guard = watch$reason,
+      line = sprintf("GUARD peak %.2f GiB | lowest free %.1f GiB | %.1f min | %s", watch$peak, watch$lowest, watch$elapsed,
+        if (nzchar(watch$reason)) paste("STOPPED:", watch$reason) else paste("exit", status)), minutes = watch$elapsed)
   }
   execute <- function(cmd, row) {
     chains <- strsplit(cmd, " && ", fixed = TRUE)[[1L]]
