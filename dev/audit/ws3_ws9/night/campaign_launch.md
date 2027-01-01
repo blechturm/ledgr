@@ -127,6 +127,24 @@ workloads, checkers and tails were exercised separately, not as one chain:
 `b_compare`, `short_book_split`, and the paired part of `synthetic_grids`.
 Their first run under the night runner is the binding one, with one attempt.
 
+## Store copies: what may be deleted, and when
+
+Nothing is deleted before the morning checks are done and their results are
+with the release lead. Then, and only these, by the operator:
+
+| Row | May be deleted | Why they are not evidence |
+| --- | --- | --- |
+| `sharadar_grids` | `<report>/sharadar_grids/results/grid-*.duckdb` (this pattern includes `grid-qualification-*.duckdb`) and the folders `results/temp-<n>/` | Disposable copies of the sealed store that each run, the schedule's validation and the check open; four per run, about 58 GiB. The sealed original is unchanged and named by the descriptor |
+| `synthetic_grids_remaining` | `<report>/synthetic_grids_remaining/profiles/grid-*.duckdb` and `profiles/temp<n>/` | The same kind of copy, seven at the trial of 2027-01-01 |
+| `reads_private` | the folders `<report>/reads_private/results/temp-<n>/` | Each holds one disposable copy (`lifecycle.duckdb` or `reader.duckdb`), 30 in all |
+
+Everything else in these three trees stays: every `.rds` record with its
+`.launch.csv`, `.csv`, `.sha256`, `.stdout.log` and `.stderr.log`, the `driver.*.log`
+files, `expected.csv`, the descriptors the row wrote (`regular.rds`,
+`five-year.rds`), `aggregate.csv`, the profiles' `.Rprof`, `.phases.csv` and
+`.functions.csv`, and the runner's `command-<n>.log` files. The trees stay
+private after the deletion as before.
+
 ## Reading the results
 
 - Night 1 rows: `night1_launch.md`, section "In the morning".
