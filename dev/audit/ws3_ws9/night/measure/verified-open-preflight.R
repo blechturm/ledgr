@@ -19,7 +19,9 @@ if (length(a) == 2L) {
   stopifnot(!file.exists(a[2L]))
   x <- verified_open_registry(a[1L])$inputs
   paths <- verified_open_store_files(x)$path
-  x$content_digest <- vapply(seq_len(nrow(x)), function(i) verified_open_content(paths[i], x$id[i], x$root[i]), "")
+  x$content_digest <- vapply(seq_len(nrow(x)), function(i) {
+    verified_open_content(paths[i], x$id[i], x$root[i], fixture = x$fixture[i])
+  }, "")
   write.csv(x, a[2L], row.names = FALSE)
 }
 cat(verified_open_issue_receipt(tail(a, 1L), protocol, label, out, repo), "\n", sep = "")

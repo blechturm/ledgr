@@ -1,5 +1,5 @@
-# Common-content v1 is specified in protocol.md. Never called inside a slot clock.
-verified_open_content <- function(path, id, root = NULL) {
+# Common-content rules are specified in protocol.md. Never called inside a slot clock.
+verified_open_content <- function(path, id, root = NULL, fixture = NULL) {
   con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), path, read_only = TRUE)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
   header <- DBI::dbGetQuery(con, "SELECT status, snapshot_hash FROM snapshots WHERE snapshot_id = ?", params = list(id))
@@ -17,10 +17,41 @@ verified_open_content <- function(path, id, root = NULL) {
     observation_quarantine = "quarantine_id,supplied_instrument_id,supplied_ts_utc,reason",
     equity_corporate_actions = paste0("fact_id,subtype,parent_instrument_id,entitlement_time,effective_time,knowledge_time,payment_time,complete,refusal_reason,provenance_tier,upstream_build_id,bar_vintage_id,",
       "gross_cash_per_parent_unit,gross_cash_validated,recipient_instrument_id,recipient_identity_validated,recipient_quantity_per_parent_unit,recipient_quantity_validated"))
+  v2 <- identical(fixture, "sharadar")
+  membership_source <- "snapshot_membership"
+  if (v2) {
+    set_fields <- c("universe_id", "effective_from", "knowledge_time", "complete")
+    invalid <- DBI::dbGetQuery(con, paste0(
+      "WITH sets AS (SELECT * FROM snapshot_membership_sets WHERE snapshot_id = ?), ",
+      "members AS (SELECT set_id FROM snapshot_membership WHERE snapshot_id = ?), ",
+      "set_ids AS (SELECT set_id, count(*) n FROM sets GROUP BY set_id) ",
+      "SELECT CASE ",
+      "WHEN EXISTS (SELECT 1 FROM members WHERE set_id IS NULL) THEN 'NULL membership set_id' ",
+      "WHEN EXISTS (SELECT 1 FROM members m LEFT JOIN set_ids s USING (set_id) WHERE s.n IS NULL) ",
+      "THEN 'missing membership set_id' ",
+      "WHEN EXISTS (SELECT 1 FROM members m JOIN set_ids s USING (set_id) WHERE s.n > 1) ",
+      "THEN 'ambiguous membership set_id' ",
+      "WHEN EXISTS (SELECT 1 FROM sets GROUP BY ", paste(set_fields, collapse = ", "),
+      " HAVING count(*) > 1) THEN 'duplicate membership set content' END AS reason"),
+      params = list(id, id))$reason[[1L]]
+    if (!is.na(invalid)) stop("Verified-open common content v2: ", invalid)
+
+    omit_fact_id <- c("lifetime", "membership", "equity_corporate_actions")
+    fields[omit_fact_id] <- sub("^fact_id,", "", fields[omit_fact_id])
+    fields[["membership_sets"]] <- paste(set_fields, collapse = ",")
+    member_fields <- strsplit(sub(",set_id,", ",", fields[["membership"]]), ",", fixed = TRUE)[[1L]]
+    set_columns <- paste0("set_", set_fields)
+    fields[["membership"]] <- paste(c(member_fields, set_columns), collapse = ",")
+    membership_source <- paste0("(SELECT m.snapshot_id, ", paste0("m.", member_fields, collapse = ", "),
+      ", ", paste0("s.", set_fields, " AS ", set_columns, collapse = ", "),
+      " FROM snapshot_membership m JOIN snapshot_membership_sets s",
+      " ON m.snapshot_id = s.snapshot_id AND m.set_id = s.set_id) AS membership")
+  }
   sections <- vapply(sort(names(fields), method = "radix"), function(name) {
     table <- paste0("snapshot_", name)
+    if (name == "membership") table <- membership_source
     columns <- sort(strsplit(fields[[name]], ",", fixed = TRUE)[[1L]], method = "radix")
-    info <- DBI::dbGetQuery(con, paste("DESCRIBE", table))
+    info <- DBI::dbGetQuery(con, paste("DESCRIBE SELECT * FROM", table))
     types <- info$column_type[match(columns, info$column_name)]
     stopifnot(!anyNA(types))
     encoded <- vapply(seq_along(columns), function(i) {
@@ -35,7 +66,8 @@ verified_open_content <- function(path, id, root = NULL) {
     row <- DBI::dbGetQuery(con, sql, params = list(id))
     paste(name, paste(paste(columns, types, sep = ":"), collapse = ","), sprintf("%.0f", row$n), row$h, sep = "|")
   }, "")
-  digest::digest(paste0("ledgr-common-content-v1\n", paste(sections, collapse = "\n"), "\n"), algo = "sha256", serialize = FALSE)
+  prefix <- if (v2) "ledgr-common-content-v2" else "ledgr-common-content-v1"
+  digest::digest(paste0(prefix, "\n", paste(sections, collapse = "\n"), "\n"), algo = "sha256", serialize = FALSE)
 }
 
 verified_open_check_inputs <- function(inputs, recompute = FALSE) {
@@ -49,7 +81,7 @@ verified_open_check_inputs <- function(inputs, recompute = FALSE) {
       stop("Verified-open common content differs across arms: ", fixture)
   }
   if (recompute) for (i in seq_len(nrow(inputs))) {
-    actual <- verified_open_content(inputs$path[i], inputs$id[i], inputs$root[i])
+    actual <- verified_open_content(inputs$path[i], inputs$id[i], inputs$root[i], fixture = inputs$fixture[i])
     if (!identical(actual, inputs$content_digest[i])) stop("Verified-open content digest is stale: ", inputs$fixture[i])
   }
   invisible(TRUE)

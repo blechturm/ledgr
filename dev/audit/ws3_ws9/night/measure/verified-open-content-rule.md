@@ -1,4 +1,10 @@
-# Common-content v1
+# Verified-opening common content
+
+The registry selects v2 for `sharadar` and v1 for `tiny_bars`,
+`tiny_facts` and `large_facts`. Both formats use the same rule for a
+given fixture and must have equal digests.
+
+## Common-content v1
 
 `verified_open_content()` in the draft workload implements this rule for
 schemas 134 and 137. Each query filters exactly the supplied snapshot_id.
@@ -43,3 +49,22 @@ source metadata, session overrides and observation fields/levels tables.
 This explicitly limited common-field parity digest does not establish equivalence
 of those excluded values. Sealed status and each registered root are checked
 separately. Changing this projection or encoding requires a new digest rule.
+
+## Common-content v2 (Sharadar)
+
+Omit `fact_id` from lifetime, membership and equity corporate actions.
+Omit `set_id` from membership sets. In membership, replace `set_id`
+with four fields from the membership set it names in the same snapshot:
+`set_universe_id`, `set_effective_from`, `set_knowledge_time` and
+`set_complete`. These fields use the referenced columns' types and the
+v1 value encodings. Each member still contributes a row hash, including
+duplicate member rows.
+
+Refuse a NULL member `set_id` or one that matches zero or multiple sets
+in the snapshot. Also refuse two sets with identical universe, effective
+time, knowledge time and completeness, even if neither has any members.
+A member moved to a different distinguishable set changes the digest.
+
+Trading status retains both `fact_id` and `supersedes_fact_id`. All other
+fields, type strings, hashing, aggregation and section lines follow v1.
+The prefix is `ledgr-common-content-v2`.
