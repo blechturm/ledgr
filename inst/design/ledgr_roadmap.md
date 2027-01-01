@@ -735,6 +735,11 @@ its replacement covers the required evidence and historical results remain
 reproducible. Use actual preparation time, reruns and maintenance effort
 to decide which recurring steps merit automation.
 
+**Maintainer decision, 2027-01-01.** Make measurement windows configurable
+in this consolidation, each explicitly authorized. The v0.3.0 campaign
+runner starts only between 22:00 and 07:00 and begins no step after 07:00,
+whatever was authorized. That restriction stays unchanged for v0.3.0.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
