@@ -77,7 +77,7 @@ all seven rows.
 | `schur_fold` | `LEDGR_INTERNAL_DEBUG` unset or `0` | no calibration record; both arms run inside the row | `0`, thread variables 1 | allowed by the protocol. The rehearsal of 2026-12-31 and the repeat run with all of these unset; both cells also run under this environment (untimed exercise, 2027-01-01) |
 | `verified_open_calibration`, `verified_open_comparison` | release debug off (each slot sets it), DuckDB 2.0.1 on both arms, threads per cell on the connection; nothing from the environment | calibration and comparison run in the same launch | the common environment | yes, by construction |
 | `verified_open_v2` | nothing from the environment | none | the common environment | not applicable |
-| `b_aa`, `b_compare` | `LEDGR_INTERNAL_DEBUG` unset or `0`; all five thread variables exactly `1`; DuckDB 2.0.0 and TTR 0.24.4; a fixed DuckDB thread count on the snapshot's connection | `b_aa` is the same-build calibration of the same launch | the five variables at 1, debug `0`; the runner puts the pinned library first; DuckDB's default under the runner's mask `0xFFFF` is 16 threads | **NO as registered**: the registered protocol demands 24 threads and refuses every slot under the mask. See "Open before these rows can run" |
+| `b_aa`, `b_compare` | `LEDGR_INTERNAL_DEBUG` unset or `0`; all five thread variables exactly `1`; DuckDB 2.0.0 and TTR 0.24.4; a fixed DuckDB thread count on the snapshot's connection | `b_aa` is the same-build calibration of the same launch | the five variables at 1, debug `0`; the runner puts the pinned library first; DuckDB's default under the runner's mask `0xFFFF` is 16 threads | yes since the correction registered at `6d477afb2` (the check at 16). See "Corrected in `ws3-integrated-1` before these rows can run" |
 
 Why the two additional variables are neutral for the gate row:
 `VECLIB_MAXIMUM_THREADS` is read only by Apple's Accelerate library and
@@ -96,39 +96,37 @@ without the five variables every cell of `b_aa` and `b_compare` stops in its
 first slot ("thread environment differs"). A dry run cannot show this,
 because it launches no child.
 
-## Open before these rows can run
+## Corrected in `ws3-integrated-1` before these rows can run
 
-Found by the sheet's independent confirmation (2027-01-01). Both concern
-the registered protocol `ws3-integrated-1`; changing it is the maintainer's
-decision. No record exists under it yet.
+Found by the sheet's independent confirmation (2027-01-01). Both concerned
+the registered protocol `ws3-integrated-1`. The maintainer approved the
+correction (fiftieth message of 2027-01-01), and it is registered at
+`6d477afb2`. No record existed under the protocol before.
 
-1. Thread count. `workloads.R` line 104 requires 24 DuckDB threads on the
+1. Thread count. `workloads.R` line 104 required 24 DuckDB threads on the
    snapshot's connection, and `protocol.md` asks for affinity `0xFFFF` and
    "default 24" together. DuckDB's default follows the process mask: 24
    unmasked, 16 under `0xFFFF`. Under the night runner both rows would be
    refused in their first slot. The exercises of that morning ran unmasked
    and could not show it.
-2. Sidecar names. Line 241 writes `slot_<process id>.csv`. Windows reuses
+2. Sidecar names. Line 241 wrote `slot_<process id>.csv`. Windows reuses
    process ids within a window (the gate calibration did, twice), so a later
    slot can silently overwrite an earlier one, and the shared checker would
    not notice.
 
-Prepared in the draft folder only (`protocol_draft/ws3-integrated-1`): the
-check at 16 with the matching sentence in `protocol.md`, and one sidecar per
-harness slot number, `slot_<n>.csv`, that refuses to overwrite (an untimed
-exercise has no slot number and falls back to its process id). Both arms of
-all eight cells were exercised through the draft under the mask `0xFFFF`.
-From now on every exercise for a night row runs under that mask.
-
-Until the decision, the registered folder differs from the draft, and the
-pre-launch comparison of the two (item 3 below) fails on purpose. The same
-holds for the fallback sheet, which contains both rows.
+The correction: the check at 16 with the matching sentence in `protocol.md`,
+and one sidecar per harness slot number, `slot_<n>.csv`, that refuses to
+overwrite (an untimed exercise has no slot number and falls back to its
+process id). The registered folder equals the draft, file by file. Both arms
+of all eight cells ran through the registered folder under the mask `0xFFFF`
+on the candidate `ebc9cb24` and on v0.2.2, untimed, with equal work labels.
+Every exercise for a night row runs under that mask.
 
 ## Settings still open
 
 | Setting | State |
 | --- | --- |
-| `candidate`, `candidate-library` | wait for the qualified candidate commit; install with `SOURCE_COMMIT.txt` (about 3 minutes) |
+| `candidate`, `candidate-library` | `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6` and `<home>/ledgr-wt/ws3-ws9-env/lib-ebc9cb24` (release lead's updates 100 and 103); installed with `SOURCE_COMMIT.txt`. If qualification changes the commit: install, both label checks and the precheck again |
 | all others | in place; the verified-opening registry carries digests under the confirmed content rule (`5117f2abc`) |
 
 ## Before the launch
@@ -201,9 +199,13 @@ Two differences from the calibration, stated plainly:
   check reads a fresh process's affinity from a shell opened independently
   of it.
 
-Maintainer dispositions that exist for the calibration only and are needed
-for the gate window ("None of these acceptances applies to the gate window
-in B", `record_declarations.md`). His words for the calibration:
+Maintainer dispositions that existed for the calibration only ("None of
+these acceptances applies to the gate window in B",
+`record_declarations.md`). The maintainer accepted the five limits for the
+gate run on the release candidate, for this run only (fiftieth message of
+2027-01-01, item 2). The evening's window capture must match the
+calibration statement, and the work labels must be equal before any gate
+result is read. His words for the calibration:
 
 1. Native binary: "I explicitly accept the disclosed limitation that the
    frozen harness does not record a digest of the compiled native binary
