@@ -1,0 +1,332 @@
+{
+  "ticket": "LDG-3463",
+  "prepared_on": "2027-01-01",
+  "acceptance": "pending",
+  "pin": {
+    "path": "dev/bench/v0_2_2_long_window_regression/evidence/terminal_release/expected.json",
+    "commit": "bdf950b9dac51244e3df9da7c003eded12fbfc45",
+    "blob": "f2563a8c7822d37390eaf62149a9eda002f3ed49",
+    "r_version": "4.6.1",
+    "r_version_basis": "R 4.6.1 installed build of pin commit reproduces the pinned identities with the old fixture; see pin_probe_old.csv and pin_probe_new.csv."
+  },
+  "reviewed_strategy_change": {
+    "ticket": "LDG-3462",
+    "commit": "32e1d8f13143f093d17e32f44ddf87eeb0138cc7",
+    "file": "dev/bench/v0_2_2_long_window_regression/terminal_release.R",
+    "old": "isTRUE(getOption(\"ledgr.probe.interrupt\"))",
+    "new": "!is.null(findRestart(\"ledgr.probe.interrupt\"))",
+    "interruption": "The first attempt supplies the named restart; retry runs without it under the same ID and parameters."
+  },
+  "integrated_build": {
+    "commit": "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
+    "package_version": "0.3.0",
+    "compiler": "using C++ compiler: 'G__~1.EXE (GCC) 14.2.0'",
+    "outputs_sha256": {
+      "src/cpp11.o": "50b0f1e45b25b7f67e01f2928b89ab4ccb0603b33dbbb202a1cd7f94cdcef573",
+      "src/history_compact.o": "30b6f83e7442a804a752ef2a162f1f7aed355f8ce5bb0c73d41c8078aea6cae5",
+      "src/spot_fifo.o": "62a12af6f422ffb028a066e7e981ca55f3762380b814bef5caf5c63adf6d8d5e",
+      "src/ledgr.dll": "c8f5dc44ef42e18e83b6540aadb9d0c775a0fd7cf8b7ac2dc61a6b3cd94b7277"
+    },
+    "r_version": "R version 4.6.1 (2026-06-24 ucrt)",
+    "platform": "x86_64-w64-mingw32",
+    "packages": {
+      "base": "4.6.1",
+      "brio": "1.1.5",
+      "cli": "3.6.6",
+      "codetools": "0.2-20",
+      "collapse": "2.1.9",
+      "compiler": "4.6.1",
+      "datasets": "4.6.1",
+      "DBI": "1.3.0",
+      "desc": "1.4.3",
+      "digest": "0.6.39",
+      "duckdb": "2.0.1",
+      "glue": "1.8.1",
+      "graphics": "4.6.1",
+      "grDevices": "4.6.1",
+      "jsonlite": "2.0.0",
+      "ledgr": "0.3.0",
+      "lifecycle": "1.0.5",
+      "magrittr": "2.0.5",
+      "methods": "4.6.1",
+      "otel": "0.3.0",
+      "parallel": "4.6.1",
+      "pillar": "1.11.1",
+      "pkgconfig": "2.0.3",
+      "pkgload": "1.5.3",
+      "R6": "2.6.1",
+      "Rcpp": "1.1.2",
+      "rlang": "1.3.0",
+      "rprojroot": "2.1.1",
+      "stats": "4.6.1",
+      "testthat": "3.3.2",
+      "tibble": "3.3.1",
+      "tools": "4.6.1",
+      "utils": "4.6.1",
+      "vctrs": "0.7.3",
+      "withr": "3.0.3"
+    }
+  },
+  "evidence_sha256": {
+    "build.json": "f60b06cfd3a2cd198781f007c0fb43009f480c08919afdddba1eec30bb0f3508",
+    "build.log": "995e629c15ad2892594b6b2ba9937de4050304ddcf3aa3dfabda7eac135bf10d",
+    "terminal_diagnostic.json": "8f6d6a3a7e6eac061b118ef70d64773003ace930cbe382f4a768c28a3f69b1b3",
+    "terminal_diff.csv": "c356f4ca8d39abffed412ca6b4624e8c28e037ca8cc9a93ca80ed76b6e85faa5",
+    "terminal_release.json": "cd0113ea5c513a9ae2bff3795e291bb0dda8b28cc0932046946acbe0c1782870",
+    "moves.csv": "85318de034b4934ac97e6a31c84a91ade9c008bea145fcd4bcef59878d921d8d",
+    "attribute.py": "987f3c423f75d20959450b4c40f35ce07b732d2fea37142d71e9998e90920f23",
+    "attribute.log": "eea5e9b089e1af9373eab01ed5753a1b209869217eff28ba9c455b343c652783",
+    "probe.R": "b245b7a2304a20c9384ba36142a1c0c4527cc93037b57f823d3d6d7fe13a7fb5",
+    "family.R": "bc652948f53ceac625d2c1a744e325fd0f9a346420eee2126f84ec9d3fc03530",
+    "attribution.md": "be7af9b3c074ad2896cc492e74f596f76d60b4ef0376b33b34036f00f6673da9",
+    "family.log": "50a6411d5c3e4f7925077ca2b7ef68e1b70526a5fb4cc9c60d29343c91694e34",
+    "pin_probe_old.csv": "6073bdfba024890b06eb64eb55c15ed693d45366de840ad07ff462507f2ead1c",
+    "pin_probe_new.csv": "cb3c0c41744fdeecfbe92bdbc0e1efc5dd9916703612ad9b356dc953f412e3a5",
+    "config_inputs.R": "fdbf90dff72228aa640ab183a74d9813b7f55ad1d1abc534d57a0497ac88302f",
+    "config_inputs.py": "40a405f7ccb6627d9f2db472b38a2a4d5ab92e3821eaf365af1dd69bbff9474e",
+    "config_inputs.log": "66d8285a2200275e16334346c212bc9c427369234aa22585a37475058e1a0359"
+  },
+  "edits": [
+    {
+      "path": "/snapshot/snapshot_hash",
+      "old": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+      "new": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+      "family": "snapshot_hash",
+      "responsible_commits": [
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/snapshot_hash",
+      "old": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+      "new": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+      "family": "snapshot_hash",
+      "responsible_commits": [
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/config_hash",
+      "old": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+      "new": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd",
+      "family": "config_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7",
+        "36d210b8788d0bac894b7df150a9f7342d174f5b",
+        "b41c7aeea52e7d137b8394457a945e171d090cde",
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b",
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/feature_set_hash",
+      "old": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+      "new": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+      "family": "feature_set_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/strategy_source_hash",
+      "old": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+      "new": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+      "family": "strategy_source_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/strategy_params_hash",
+      "old": "e38c4b72ccb64db384abf65d10a5d7f979366c031478f369c7911470793e0d83",
+      "new": "8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38",
+      "family": "strategy_params_hash",
+      "responsible_commits": [
+        "b41c7aeea52e7d137b8394457a945e171d090cde"
+      ]
+    },
+    {
+      "path": "/native_identities/straight/risk_chain_hash",
+      "old": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+      "new": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675",
+      "family": "risk_chain_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/snapshot_hash",
+      "old": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+      "new": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+      "family": "snapshot_hash",
+      "responsible_commits": [
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/config_hash",
+      "old": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+      "new": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd",
+      "family": "config_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7",
+        "36d210b8788d0bac894b7df150a9f7342d174f5b",
+        "b41c7aeea52e7d137b8394457a945e171d090cde",
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b",
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/feature_set_hash",
+      "old": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+      "new": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+      "family": "feature_set_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/strategy_source_hash",
+      "old": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+      "new": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+      "family": "strategy_source_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/strategy_params_hash",
+      "old": "e38c4b72ccb64db384abf65d10a5d7f979366c031478f369c7911470793e0d83",
+      "new": "8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38",
+      "family": "strategy_params_hash",
+      "responsible_commits": [
+        "b41c7aeea52e7d137b8394457a945e171d090cde"
+      ]
+    },
+    {
+      "path": "/native_identities/reopened/risk_chain_hash",
+      "old": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+      "new": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675",
+      "family": "risk_chain_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/snapshot_hash",
+      "old": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+      "new": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+      "family": "snapshot_hash",
+      "responsible_commits": [
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/config_hash",
+      "old": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+      "new": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+      "family": "config_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7",
+        "36d210b8788d0bac894b7df150a9f7342d174f5b",
+        "b41c7aeea52e7d137b8394457a945e171d090cde",
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b",
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/feature_set_hash",
+      "old": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+      "new": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+      "family": "feature_set_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/strategy_source_hash",
+      "old": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+      "new": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+      "family": "strategy_source_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/strategy_params_hash",
+      "old": "41f505cddad7d5a02043875956c39b29c3283badf2d86ac8caedc673357c1ab0",
+      "new": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5",
+      "family": "strategy_params_hash",
+      "responsible_commits": [
+        "b41c7aeea52e7d137b8394457a945e171d090cde"
+      ]
+    },
+    {
+      "path": "/native_identities/interrupted/risk_chain_hash",
+      "old": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+      "new": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675",
+      "family": "risk_chain_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/snapshot_hash",
+      "old": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+      "new": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+      "family": "snapshot_hash",
+      "responsible_commits": [
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/config_hash",
+      "old": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+      "new": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+      "family": "config_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7",
+        "36d210b8788d0bac894b7df150a9f7342d174f5b",
+        "b41c7aeea52e7d137b8394457a945e171d090cde",
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b",
+        "e8287b3bde21a405c7eb9245e6d88b19855bc333"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/feature_set_hash",
+      "old": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+      "new": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+      "family": "feature_set_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/strategy_source_hash",
+      "old": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+      "new": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+      "family": "strategy_source_hash",
+      "responsible_commits": [
+        "32e1d8f13143f093d17e32f44ddf87eeb0138cc7"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/strategy_params_hash",
+      "old": "41f505cddad7d5a02043875956c39b29c3283badf2d86ac8caedc673357c1ab0",
+      "new": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5",
+      "family": "strategy_params_hash",
+      "responsible_commits": [
+        "b41c7aeea52e7d137b8394457a945e171d090cde"
+      ]
+    },
+    {
+      "path": "/native_identities/resumed/risk_chain_hash",
+      "old": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+      "new": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675",
+      "family": "risk_chain_hash",
+      "responsible_commits": [
+        "2b5a36fd6d1f8cbd5a9c350b540cabd7298a611b"
+      ]
+    }
+  ]
+}

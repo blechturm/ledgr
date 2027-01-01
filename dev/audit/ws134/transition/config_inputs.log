@@ -1,0 +1,121 @@
+== reference (old fixture) | exit 0
+   straight recorded 9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431 recomputed TRUE 
+   interrupted recorded b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd recomputed TRUE
+== fixture edit | exit 0
+   straight recorded c157855bbfa3db63e7631d28871b6e7b8b1c272f8c37d372fa3b6922f267f8b2 recomputed TRUE 
+   interrupted recorded a39269834fd059223702435232ec875ea26820e21bd51b7007d3be02251bba95 recomputed TRUE
+   straight leaves 70
+     ~ /strategy/params/strategy_key 062d1f9e709a29d01fedaca82b9cb863d92df935377d13c953bb1d52a00c9a48 -> e4876749638c929958915cf2dcb55b50ab001b58a67461e6132413201ead7026
+     ~ /strategy/provenance/strategy_source function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && isTRUE(getOption(" -> function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && !is.null(findResta
+     ~ /strategy/provenance/strategy_source_hash 42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658 -> 233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb
+   interrupted leaves 70
+     ~ /strategy/params/strategy_key 062d1f9e709a29d01fedaca82b9cb863d92df935377d13c953bb1d52a00c9a48 -> e4876749638c929958915cf2dcb55b50ab001b58a67461e6132413201ead7026
+     ~ /strategy/provenance/strategy_source function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && isTRUE(getOption(" -> function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && !is.null(findResta
+     ~ /strategy/provenance/strategy_source_hash 42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658 -> 233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb
+== 36d210b87 Cut 52 | exit 0
+   straight recorded 62f73b1f692463c6c7c6aa364afdb6537aba3b48e757d144c88f9bd2b340b4e5 recomputed TRUE 
+   interrupted recorded e849f1c6e5edbd8052650e01b2c9be0e1892039e21f8ddc58d8227009f52e788 recomputed TRUE
+   straight leaves 69
+     ~ /strategy/params/strategy_key e4876749638c929958915cf2dcb55b50ab001b58a67461e6132413201ead7026 -> 8114ca9891edea085fd8ab905b6f9739e3711f1b7edda138f95f6fe4d24d6799
+     - /strategy/provenance/strategy_source function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && !is.null(findResta
+   interrupted leaves 69
+     ~ /strategy/params/strategy_key e4876749638c929958915cf2dcb55b50ab001b58a67461e6132413201ead7026 -> 8114ca9891edea085fd8ab905b6f9739e3711f1b7edda138f95f6fe4d24d6799
+     - /strategy/provenance/strategy_source function (ctx, params) 
+
+{
+
+    if (isTRUE(params$interrupt) && !is.null(findResta
+== b41c7aeea Cut 54 | exit 0
+   straight recorded 3c1f29bb9ce2983016a1c8fe863ea29e22e5865ebceaece9a946ce7c0e957c98 recomputed TRUE 
+   interrupted recorded 960de77ed6577b3534041cdb87f2968bcde6d2bb7d0d822186281a896956ac06 recomputed TRUE
+   straight leaves 63
+     - /feature_params <list:0>
+     ~ /feature_params_hash 1ea0937c818097b81d749096dc3188a84f3b5795bebda75cfcbcd515a20f8f9d -> bf35f9e4306931aa853a19f176d82c32e187bf65f22fd081f048558b6dda7def
+     - /feature_params_json []
+     ~ /identity_rule_version 7 -> 8
+     - /strategy_params/interrupt FALSE
+     - /strategy_params/interrupt_at 1998-07-17T21:00:00Z
+     - /strategy_params/rebalance_at <character:24>
+     ~ /strategy_params_hash e38c4b72ccb64db384abf65d10a5d7f979366c031478f369c7911470793e0d83 -> 8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38
+     - /strategy_params_json {"interrupt":false,"interrupt_at":"1998-07-17T21:00:00Z","rebalance_at":["1998-0
+   interrupted leaves 63
+     - /feature_params <list:0>
+     ~ /feature_params_hash 1ea0937c818097b81d749096dc3188a84f3b5795bebda75cfcbcd515a20f8f9d -> bf35f9e4306931aa853a19f176d82c32e187bf65f22fd081f048558b6dda7def
+     - /feature_params_json []
+     ~ /identity_rule_version 7 -> 8
+     - /strategy_params/interrupt TRUE
+     - /strategy_params/interrupt_at 1998-07-17T21:00:00Z
+     - /strategy_params/rebalance_at <character:24>
+     ~ /strategy_params_hash 41f505cddad7d5a02043875956c39b29c3283badf2d86ac8caedc673357c1ab0 -> 4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5
+     - /strategy_params_json {"interrupt":true,"interrupt_at":"1998-07-17T21:00:00Z","rebalance_at":["1998-01
+== 2b5a36fd6 Cut 55 | exit 0
+   straight recorded aed27a4af02d4c696943adbad94a27cc3a9da30a1402e69e44b04d24978a528b recomputed TRUE 
+   interrupted recorded 44b7c6fa3609e03d3407c18a740180a15d7ea80e3fbf474e7305410891ded728 recomputed TRUE
+   straight leaves 70
+     + /alias_identity_map <NULL:0>
+     + /alias_map <NULL:0>
+     - /alias_map_json NA
+     ~ /cost_model/cost_model_hash 4011132b5979fc370e524ebbc525ac7f4158b4de43639ec985f4c90969b4b9d0 -> 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681
+     + /cost_model/cost_plan/args <list:0>
+     + /cost_model/cost_plan/cost_schema_version 1
+     + /cost_model/cost_plan/steps <list:0>
+     + /cost_model/cost_plan/type_id zero
+     + /cost_model/cost_plan/version 1
+     - /cost_model/cost_plan_json {"args":[],"cost_schema_version":1,"steps":[],"type_id":"zero","version":1}
+     ~ /identity_rule_version 8 -> 9
+     ~ /risk_chain/risk_chain_hash 71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11 -> ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675
+     + /risk_chain/risk_plan/risk_schema_version 1
+     + /risk_chain/risk_plan/steps <list:0>
+     + /risk_chain/risk_plan/type_id none
+     - /risk_chain/risk_plan_json {"risk_schema_version":1,"steps":[],"type_id":"none"}
+     ~ /strategy/params/strategy_key 8114ca9891edea085fd8ab905b6f9739e3711f1b7edda138f95f6fe4d24d6799 -> 269484a7892eb34ba549c5950717361afa03aa0e0ff28ce774e6b27d0ea7fbd8
+   interrupted leaves 70
+     + /alias_identity_map <NULL:0>
+     + /alias_map <NULL:0>
+     - /alias_map_json NA
+     ~ /cost_model/cost_model_hash 4011132b5979fc370e524ebbc525ac7f4158b4de43639ec985f4c90969b4b9d0 -> 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681
+     + /cost_model/cost_plan/args <list:0>
+     + /cost_model/cost_plan/cost_schema_version 1
+     + /cost_model/cost_plan/steps <list:0>
+     + /cost_model/cost_plan/type_id zero
+     + /cost_model/cost_plan/version 1
+     - /cost_model/cost_plan_json {"args":[],"cost_schema_version":1,"steps":[],"type_id":"zero","version":1}
+     ~ /identity_rule_version 8 -> 9
+     ~ /risk_chain/risk_chain_hash 71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11 -> ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675
+     + /risk_chain/risk_plan/risk_schema_version 1
+     + /risk_chain/risk_plan/steps <list:0>
+     + /risk_chain/risk_plan/type_id none
+     - /risk_chain/risk_plan_json {"risk_schema_version":1,"steps":[],"type_id":"none"}
+     ~ /strategy/params/strategy_key 8114ca9891edea085fd8ab905b6f9739e3711f1b7edda138f95f6fe4d24d6799 -> 269484a7892eb34ba549c5950717361afa03aa0e0ff28ce774e6b27d0ea7fbd8
+== e8287b3bd Cut 57 | exit 0
+   straight recorded 91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd recomputed TRUE 
+   interrupted recorded 9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708 recomputed TRUE
+   straight leaves 70
+     ~ /data/snapshot_hash 871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed -> f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc
+   interrupted leaves 70
+     ~ /data/snapshot_hash 871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed -> f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc
+== candidate ebc9cb24a | exit 0
+   straight recorded 91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd recomputed TRUE 
+   interrupted recorded 9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708 recomputed TRUE
+   straight leaves 70
+   interrupted leaves 70

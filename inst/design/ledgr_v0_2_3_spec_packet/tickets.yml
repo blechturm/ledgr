@@ -30228,6 +30228,8 @@ tickets:
     acceptance:
       - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build. Scope widened by the maintainer on 2026-12-29 from eight to all 25 identity paths observed in the LDG-3462 diagnostic run (strategy_source_hash, config_hash, snapshot_hash, strategy_params_hash, risk_chain_hash, feature_set_hash across the run arms): for each identity family, establish the responsible accepted cut, the precise change to the identity inputs or encoding, and why it accounts for the observed differences, grouped by family across arms. Read-only target construction in both checkers with refusal witnesses; original reference unchanged; existing economic assertions, schema comparisons, recovery checks and positive controls retained. Any unexplained difference, unintended identity change or economic discrepancy is escalated before acceptance."
       - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
+    evidence:
+      - "[Integrated comparison and checker witnesses](../../../dev/audit/ws134/transition/) on ebc9cb24a. Transition prepared for independent review and maintainer acceptance."
   - id: "LDG-3447"
     title: "Extract a candidate from a review by explicit position or unique ID"
     workstream: 125

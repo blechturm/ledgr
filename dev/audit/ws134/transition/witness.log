@@ -1,0 +1,100 @@
+R version 4.6.1 (2026-06-24 ucrt) | LC_ALL = English_United States.utf8 
+Pin blob before, both checkouts: f2563a8c7822d37390eaf62149a9eda002f3ed49 
+clean pending review / child / exit 2 
+LDG-3463 PENDING: child comparison matches (review only)
+clean pending review / standalone / exit 2 
+LDG-3463 PENDING: standalone comparison matches (review only)
+wrong base blob / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 base pin does not match the original Git blob
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+wrong base blob / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 base pin does not match the original Git blob
+Execution halted
+missing entry / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 requires exactly 25 transition entries
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+missing entry / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 requires exactly 25 transition entries
+Execution halted
+extra entry / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 requires exactly 25 transition entries
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+extra entry / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 requires exactly 25 transition entries
+Execution halted
+duplicate entry / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Duplicate LDG-3463 transition path
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+duplicate entry / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Duplicate LDG-3463 transition path
+Execution halted
+altered old value / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 old value mismatch: /snapshot/snapshot_hash
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+altered old value / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 old value mismatch: /snapshot/snapshot_hash
+Execution halted
+altered new value / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 transition entry differs from its evidence: /snapshot/snapshot_hash
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+altered new value / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 transition entry differs from its evidence: /snapshot/snapshot_hash
+Execution halted
+out-of-scope path / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Out-of-scope LDG-3463 transition path
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+out-of-scope path / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Out-of-scope LDG-3463 transition path
+Execution halted
+missing acceptance state / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Invalid LDG-3463 acceptance record
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+missing acceptance state / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  Invalid LDG-3463 acceptance record
+Execution halted
+economic value changed / child / exit 1 
+Error in eval(last) : Terminal record differs from its oracle
+Calls: eval -> eval
+Execution halted
+economic value changed / standalone / exit 1 
+Error: Terminal record differs from its oracle
+Execution halted
+pending in normal mode / child / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 acceptance is pending
+Calls: eval -> eval -> terminal_transition_target
+Execution halted
+pending in normal mode / standalone / exit 1 
+Error in terminal_transition_target(repo, script, review_pending) : 
+  LDG-3463 acceptance is pending
+Execution halted
+legacy --accept / child / exit 1 
+Error in terminal_update_target(repo, script) : 
+  --accept requires the original LDG-3363 pin
+Calls: eval -> eval -> terminal_update_target
+Execution halted
+Pin blob after, both checkouts: f2563a8c7822d37390eaf62149a9eda002f3ed49 
