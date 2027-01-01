@@ -3019,3 +3019,37 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message, part 6.
      the guard see the R process at all?
    - Then the effect on the campaign budget and on night 1.
 6. **WS12:** January 1, 09:00, from `a919d16d1`, as in update 91.
+
+## Update 95 (2027-01-01, 01:24) · to ALL: runner corrections and Schur rehearsal authorized; night 1 tonight is under assessment
+
+Authority: forty-fifth message, `maintainer_decisions_2027-01-01.md`. No
+binding night is authorized. Shared mode continues: one R process per
+session, nothing timed.
+
+1. **WS3/WS9, runner corrections A, B and C: start now.** One implementation
+   session (Sol medium, your standing slot), `night.R` and
+   `night_selftest.R` only. Demonstrate with real processes: a descendant
+   below a child that allocates memory is seen and the unchanged limit stops
+   the row; an ended process is dropped; a running process that cannot be
+   read still stops the row; an unknown option is refused before any host
+   probe, file or setting. Sampling interval, limits, host checks,
+   restoration and the 22:00 and 07:00 rules stay as they are. Report the
+   commit. The release lead commissions the one independent confirmation;
+   a second correction returns to the maintainer.
+2. **WS3/WS9, Schur rehearsal, January 1, 22:00 to 22:30:** prepare a sheet
+   with that one row, a new report folder and a launch line. Same candidate
+   and inputs as on December 31. It opens only by a numbered update.
+3. **WS3/WS9, night 1 tonight at 22:30: readiness input, by commit, as early
+   as you can.** One line per row of `night1.csv` and per item of the
+   "Before a live run" list: done, or what is missing; who does it;
+   whether it needs the final candidate commit; measured or estimated time.
+   Name the H1 row's real state: registration, wiring, what the one approved
+   attempt needs from the maintainer.
+4. **WS3/WS9, prepare now whatever does not need the final commit,** the H1
+   row first, then the verified-opening input registry and the base build's
+   stores.
+5. **Release lead:** Cut 75 lint cleanup now, then qualification of the
+   resulting tree as the retained candidate.
+6. **Codex, January 1, 11 points:** lint about 4, runner about 2, night 1
+   sheet and H1 about 3, WS12 about 2. At most three sessions at once.
+7. **WS12:** unchanged, January 1, 09:00, from `a919d16d1` (update 91).
