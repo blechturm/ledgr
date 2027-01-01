@@ -44,7 +44,7 @@ if (mode == "short-manifest") {
 
 
 # Materialize the frozen private drivers' expected.csv launch inventories.
-if (mode %in% c("private-grid-book", "private-reads-book", "private-walk-book")) {
+if (mode %in% c("private-grid-book", "private-grid-book-second", "private-reads-book", "private-walk-book")) {
   source(file.path(night, "measure_private/common.R"))
   book <- function(cell, reps, input, grid, workers, n, minutes) {
     repetition <- seq_len(reps)
@@ -57,7 +57,27 @@ if (mode %in% c("private-grid-book", "private-reads-book", "private-walk-book"))
     write.csv(rows, path, row.names = FALSE)
   }
   tryCatch({
-    if (mode == "private-grid-book") {
+    if (mode == "private-grid-book-second") {
+      # The second 100-candidate run on the regular window (reinstatement
+      # trigger of campaign_minimum.md, section 6): repetition 2 at one, two
+      # and four workers, with the first book's cell names and file pattern.
+      stopifnot(length(args) == 2L)
+      out <- measure_scratch(args[[2L]])
+      spec <- measure_read_rds(args[[1L]])
+      stopifnot(identical(sort(names(spec)), c("grids", "input")),
+        is.character(spec$grids), identical(sort(names(spec$grids)), c("10", "100")))
+      descriptor <- measure_output(file.path(out, "regular.rds"))
+      stopifnot(!file.exists(descriptor))
+      saveRDS(spec$input, descriptor)
+      measure_input(descriptor)
+      rows <- lapply(c(1L, 2L, 4L), function(w) {
+        row <- book(paste0("n100_w", w, "-single"), 1L, descriptor, spec$grids[["100"]], w, 100L, 30)
+        row$repetition <- 2L
+        row$file <- paste0("n100_w", w, "_r2.rds")
+        row
+      })
+      write_book(do.call(rbind, rows), file.path(out, "expected.csv"))
+    } else if (mode == "private-grid-book") {
       stopifnot(length(args) == 3L)
       out <- measure_scratch(args[[3L]])
       window <- function(path, label, sizes) {
