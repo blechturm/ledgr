@@ -2,7 +2,7 @@
 # or historical protocol is loaded. WS3_HELPERS can name a frozen copy later.
 short_helper_path <- Sys.getenv("WS3_HELPERS", "dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 short_helper_bytes <- readBin(short_helper_path, "raw", n = file.info(short_helper_path)$size)
-short_helper_pin <- "373ec20e510cdf14a7c51287c39b59f6f3ec0241457cad416008892a593a9010"
+short_helper_pin <- "0233710809b1320cab4186a40006b132f5df9f694595221aca79f39a8a294af2"
 if (!identical(digest::digest(short_helper_bytes, algo = "sha256", serialize = FALSE), short_helper_pin))
   stop("short books: helper bytes differ from frozen digest")
 short_helper_con <- rawConnection(short_helper_bytes)
@@ -27,7 +27,7 @@ short_build <- function() {
   if (!length(stamps)) stop("short books: missing build stamp")
   build <- unique(trimws(unlist(lapply(stamps, readLines, warn = FALSE))))
   if (length(build) != 1L || !build %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b",
-      "5bec69a3e7e5846789bbb221d46d12dae865450d")) stop("short books: unqualified build")
+      "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6")) stop("short books: unqualified build")
   build
 }
 short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
@@ -36,10 +36,10 @@ short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
   stopifnot(length(mode) == 1L, mode %in% c("clock", "reset", "counts", "profile"), identical(x[["mode", exact = TRUE]], mode),
     identical(x[["timed", exact = TRUE]], mode %in% c("clock", "reset")), mode != "reset" || x[["reset", exact = TRUE]], mode != "clock" || !x[["reset", exact = TRUE]])
   stopifnot(x[["n", exact = TRUE]] >= 2L, length(x[["books", exact = TRUE]]) == x[["n", exact = TRUE]], identical(x[["clocks", exact = TRUE]][["book", exact = TRUE]], seq_len(x[["n", exact = TRUE]])),
-    x[["build", exact = TRUE]] %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+    x[["build", exact = TRUE]] %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"),
     identical(x[["clocks", exact = TRUE]][["segment", exact = TRUE]], 1L + as.integer(x[["reset", exact = TRUE]] & seq_len(x[["n", exact = TRUE]]) >= 51L)),
     identical(x[["axis", exact = TRUE]], sort(unique(as.double(x[["bars", exact = TRUE]][["ts_utc", exact = TRUE]])))),
-    identical(x[["input_digest", exact = TRUE]], ws3_input_digest(x[["bars", exact = TRUE]])), x[["default_threads", exact = TRUE]] == 24L,
+    identical(x[["input_digest", exact = TRUE]], ws3_input_digest(x[["bars", exact = TRUE]])), x[["default_threads", exact = TRUE]] == 16L,
     x[["duckdb", exact = TRUE]] == "2.0.0", x[["TTR", exact = TRUE]] == "0.24.4", !x[["debug_requested", exact = TRUE]],
     identical(x[["numeric_threads", exact = TRUE]], stats::setNames(rep("1", 5L), ws3_thread_vars)),
     identical(x[["rng", exact = TRUE]], c("Mersenne-Twister", "Inversion", "Rejection")))

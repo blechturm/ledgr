@@ -3,8 +3,9 @@
 Preparation only. No registration, timing result, speed gate or night approval.
 Read `night/codex_task_prep_26.md` Part 26 and the revision-4 maintainer record.
 Base `7539be452ad15f5ee39e408d14c25f83aa58389b`; candidate
-`5bec69a3e7e5846789bbb221d46d12dae865450d`; pinned DuckDB 2.0.0,
-TTR 0.24.4; debug off before loading; five numeric-library thread variables 1.
+`ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6`; pinned DuckDB 2.0.0,
+TTR 0.24.4; DuckDB's default thread count under the registered affinity, 16;
+debug off before loading; five numeric-library thread variables 1.
 
 One cell: eight alternating cross-build pairs, 16 fresh processes, unchanged
 `dev/bench/timing/runner.R` and `check.R`. Bound 1000 is a validity sentinel.
