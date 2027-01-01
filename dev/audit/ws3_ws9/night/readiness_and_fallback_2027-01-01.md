@@ -41,7 +41,7 @@ authorized by it. Minutes are estimated unless marked (m) for measured.
 | Schur repeat, 22:00 to 22:30 | Sheet and launch line committed; dry run passed; opens by numbered update |
 | Verified-opening pair | The registered content check refused the real private pair on identifiers that each store format generates in its own way. Corrected under your forty-eighth message, confirmed, registered again (`5117f2abc`). The eight real stores agree; a preflight takes 15 to 20 seconds (m) |
 | Gate row inputs | On the stand-in `ac9083936` all ten cells run and carry the calibration record's labels; the existing stores open (m) |
-| Version-comparison rows | New finding: the protocol refuses every slot unless five thread variables are set, and the runner does not set them. Both rows would have failed in their first slot. The launch now declares one environment for all rows; stand-in arm 8 of 8 cells ok under it (m), v0.2.2 arm running |
+| Version-comparison rows | New finding: the protocol refuses every slot unless five thread variables are set, and the runner does not set them. Both rows would have failed in their first slot. The launch now declares one environment for all rows. **Added 02:49: BLOCKED.** The sheet's independent confirmation found two defects in the registered protocol: it demands 24 DuckDB threads where the runner's processor mask gives 16 (every slot refused), and it names sidecars by process id (silent overwrite on reuse). A draft correction is prepared and exercised under the mask on both arms (8 of 8 cells, labels equal); changing the registered protocol needs the maintainer |
 | Sheet without the memory record | Prepared (`night1_no_memory.csv`, 257 estimated, 514 maximum); goes to its confirmation with the launch environment |
 
 Still to do after the candidate exists: install (3), rerun both label
@@ -230,6 +230,21 @@ The two protocol registrations that remain:
 Carried over from today: the binding private grid row should run under the
 same launch environment as its rehearsal, so that the rehearsal's prices
 transfer.
+
+Added 02:49, from the sheet confirmation's two findings on
+`ws3-integrated-1` (24 DuckDB threads demanded where the night's mask gives
+16; evidence files named by process id). The same patterns in the night 2
+drafts, found by search, not changed:
+
+| Draft | Defect | Effect at night |
+| --- | --- | --- |
+| `ws3-short-split-1/workloads.R` line 42 (value observed at line 127) | requires `default_threads == 24` | `short_book_split` refused under the mask |
+| `ws3-short-split-1/workloads.R` line 5 | pins the SHA-256 of the draft `ws3-integrated-1/workloads.R` as its helper file | refuses once that draft changes (it changed today); the pin moves with the requalification |
+| `ws3-assembly-1/workloads.R` line 231 | sidecar `slot_<process id>.csv`, no existence check | a reused process id silently overwrites a slot's sidecar in `synthetic_grids`' assembly part |
+
+`ws3-short-split-1` also names its output by process id (line 117) but
+refuses an existing file, and its manifest step requires distinct process
+ids, so a reuse stops the row instead of losing evidence.
 
 ## 8. What I do today, in order
 
