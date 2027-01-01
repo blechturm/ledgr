@@ -5,7 +5,7 @@ source("dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 source("dev/audit/cut58/ws114/fixtures.R")
 p28_start <- function(lib, scratch) {
   .libPaths(c(lib, file.path(dirname(lib), "lib-duckdb-2.0.0"), .libPaths()))
-  measure_build(lib, "5bec69a3e7e5846789bbb221d46d12dae865450d", "2.0.0")
+  measure_build(lib, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6", "2.0.0")
   stopifnot(identical(as.character(utils::packageVersion("TTR")), "0.24.4"))
   Sys.setenv(LEDGR_INTERNAL_DEBUG = "0"); options(ledgr.debug = FALSE)
   suppressPackageStartupMessages(library(ledgr))
@@ -76,7 +76,7 @@ p28_oracle <- function(s, bt, bars, kind, input_digest) {
     run_id = bt$run_id, axis = axis, universe = sort(unique(bars$instrument_id), method = "radix"), instrument = instrument, point = history$ts_utc[[1L]],
     points = head(history$ts_utc, 3L), overview = overview, metrics = metrics,
     tables = tables, history = history, input_digest = input_digest, kind = kind,
-    root = ledgr_snapshot_info(s)$snapshot_hash[[1L]], build = "5bec69a3e7e5846789bbb221d46d12dae865450d",
+    root = ledgr_snapshot_info(s)$snapshot_hash[[1L]], build = "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
     reference = list(list = ledgr_run_list(s), info = ledgr_run_info(s, bt$run_id)))
   if (kind == "trading") ws3_work(list(fills = as.data.frame(tables$fills),
     equity = as.data.frame(tables$equity), final_equity = tail(tables$equity$equity, 1L)), axis)
@@ -121,7 +121,7 @@ p28_check <- function(x) {
     all(is.finite(x$control_clocks)), all(x$control_clocks >= 0))
   if (x$kind %in% c("stopped", "noaction")) p28_equal(unname(x$control_clocks[2L]), unname(x$seconds[1L]), "first-read duration copies")
   stopifnot(x$surface %in% p28_surfaces, is.character(x$input_digest), nzchar(x$input_digest),
-    identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+    identical(x$build, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"),
     length(x$seconds) == 2L, all(is.finite(x$seconds)), all(x$seconds >= 0))
   p28_equal(x$cold, x$expected, "cold/full public projection")
   p28_equal(x$repeat_value, x$cold, "repeat/cold")
@@ -149,7 +149,7 @@ p28_faults <- function(x, checker, fields, out) {
 p28_lifecycle_check <- function(x) {
   stopifnot(identical(names(x$seconds), c("preparation", "feature_probe", "durable_results", "reopening")),
     all(is.finite(x$seconds)), all(x$seconds >= 0), nzchar(x$input_digest),
-    identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"))
+    identical(x$build, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"))
   p28_equal(x$live, x$reopened, "lifecycle persisted results")
   book <- x$live$tables
   ws3_work(list(fills = as.data.frame(book$fills), equity = as.data.frame(book$equity),
@@ -184,7 +184,7 @@ p28_lifecycle <- function(input, scratch) {
     b <- ledgr_run_open(s, "lifecycle"); on.exit(close(b), add = TRUE); read_all(b)
   })
   list(live = durable$value, reopened = reopened$value, axis = sort(unique(as.double(data$bars$ts_utc))),
-    input_digest = ws3_input_digest(data$bars), build = "5bec69a3e7e5846789bbb221d46d12dae865450d",
+    input_digest = ws3_input_digest(data$bars), build = "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
     seconds = c(preparation = prepared$seconds, feature_probe = features$seconds,
       durable_results = durable$seconds, reopening = reopened$seconds))
 }

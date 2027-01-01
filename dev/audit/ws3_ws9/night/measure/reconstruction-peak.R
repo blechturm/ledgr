@@ -16,7 +16,7 @@ source("dev/audit/ws3_ws9/night/measure/reads.R")
 p28_reconstruction_check <- function(x) {
   p28_peak_check(x$peak)
   stopifnot(x$workflow %in% c("reconstruct", "cold"),
-    identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"), nzchar(x$input_digest),
+    identical(x$build, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"), nzchar(x$input_digest),
     is.finite(x$seconds), x$seconds >= 0,
     is.finite(x$output_bytes), x$output_bytes > 0, x$output_rows > 0)
   p28_equal(x$answer, x$expected, "reconstruction or cold durable answer")
