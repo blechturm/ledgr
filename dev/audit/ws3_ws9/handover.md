@@ -5,7 +5,48 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 02:26, 2027-01-01 (newest of all)
+## State at 02:58, 2027-01-01 (newest of all)
+
+- BLOCKER, with the maintainer: the sheet's confirmation found two defects
+  in the registered `ws3-integrated-1` (rows `b_aa`, `b_compare`): it
+  demands 24 DuckDB threads, but under the runner's mask `0xFFFF` the
+  default is 16, so every slot is refused; and it names sidecars by process
+  id. The correction is in the DRAFT folder only (campaign `9ac022358`,
+  confirmed): check at 16, sidecars `slot_<n>.csv` with refusal. Do NOT
+  copy it to `dev/bench/timing/protocols/ws3-integrated-1/` before the
+  maintainer's answer is on the plan branch. After it: copy unchanged,
+  `diff -r`, one masked rerun of both arms through the registered folder,
+  commit, tell the coordinator.
+- Also with the maintainer: five dispositions for the gate window that
+  exist for the calibration only (texts in `night/night1_launch.md`,
+  section "Cut 43 declaration").
+- Every exercise for a night row runs masked: scratchpad `run-masked.ps1`
+  (affinity 65535 plus the launch environment), then Rscript arguments.
+- Candidate `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6` (integration; its
+  qualification q15 is NOT finished; if the commit changes, repeat
+  everything in this item, about 20 minutes): worktree
+  `ws3-cand-ebc9cb24`, library `ws3-ws9-env/lib-ebc9cb24`. Masked results:
+  Cut 43 cells 10 of 10, `LABELS_EQUAL 10 of 10`; version comparison
+  through the draft 8 of 8, `LABELS_EQUAL 8 of 8` against the masked v0.2.2
+  arm. Records `E:/ledgr-tmp/night-prep/candidate-ebc9cb24/`.
+- Cut 43 precheck capture for the gate: done in shared mode,
+  `E:/ledgr-tmp/night-prep/night1-2027-01-01/declarations/gate-precheck.csv`
+  (SHA-256 `56A8FCD6...5312`, sent to the coordinator with the comparison:
+  only the candidate's identity and label, output folder, attempt and
+  checkout differ). Tonight's report folder is therefore fixed:
+  `E:/ledgr-tmp/night-prep/night1-2027-01-01/run-1`; the window capture
+  writes `gate-declaration.csv` beside the precheck. Scratchpad
+  `gate-precheck.ps1` shows the exact lines. The ten frozen harness and
+  protocol files equal the calibration attempt's copies.
+- Launch note `night/night1_launch.md` at campaign `a5fb8943c`: environment
+  lines (now also `R_LIBS_USER`, Rtools prefix, `WS9_SCHUR_STAMP` cleared),
+  window capture lines, runner call, morning checks.
+- Night 2 list (readiness file, section 7): stand-in pins, two
+  registrations, and the same two defects in `ws3-short-split-1` (24
+  threads; helper digest pin) and `ws3-assembly-1` (process-id sidecars).
+  Not to be corrected today.
+
+## State at 02:26, 2027-01-01 (superseded where the section above differs)
 
 Authority added since 01:50: the maintainer's request to assess one
 extended exclusive window, January 1, 22:30, to January 2, 12:00 (sent to
