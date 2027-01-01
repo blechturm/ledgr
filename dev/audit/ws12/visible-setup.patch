@@ -8,13 +8,7 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
 -```{r}
 -#| label: setup
 -#| include: false
-+A strategy sees one pulse at a time, but most estimators need a window of
-+past values: a covariance matrix, a trailing volatility, a momentum score.
-+`ledgr_history_frame()` returns that window from inside the strategy, already
-+aligned to the venue's sessions and cut off at the pulse. Every value in it
-+was observed at or before the pulse, and every fact behind it was knowable
-+then.
-
+-
 -options(width = 90)
 -options(cli.unicode = FALSE)
 -pkg_root <- if (file.exists("DESCRIPTION")) {
@@ -40,14 +34,22 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
 -    default_output_hook(x, options)
 -  }
 -)
+-
+-# A sealed point-in-time snapshot that an adapter or a colleague built
+-# earlier. The next article shows how such a snapshot is prepared.
++A strategy sees one pulse at a time, but most estimators need a window of
++past values: a covariance matrix, a trailing volatility, a momentum score.
++`ledgr_history_frame()` returns that window from inside the strategy, already
++aligned to the venue's sessions and cut off at the pulse. Every value in it
++was observed at or before the pulse, and every fact behind it was knowable
++then.
++
 +This article starts from a snapshot that already exists, runs it once, and
 +then reads history the way a strategy would: defaults first, then the
 +explicit choices, then the evidence that explains each cell. It ends with one
 +portfolio estimate that goes from history to targets without rebuilding any
 +timestamp or instrument name by hand.
-
--# A sealed point-in-time snapshot that an adapter or a colleague built
--# earlier. The next article shows how such a snapshot is prepared.
++
 +## Open A Snapshot And Run It
 +
 +Create a year of synthetic observations for eight instruments. Keep
@@ -63,7 +65,7 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
  ids <- sprintf("DEMO_%02d", 1:8)
  pit <- ledgr::ledgr_sim_pit_inputs(ids, from = "2020-01-01", to = "2020-12-31", seed = 7L)
  facts <- ledgr::ledgr_facts(
-@@ -56,38 +49,15 @@
+@@ -56,37 +49,14 @@
    ledgr::ledgr_facts_lifetime(pit$lifetime, knowledge = "evidenced"),
    ledgr::ledgr_facts_equity_corporate_actions(pit$corporate_actions)
  )
@@ -76,9 +78,8 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
    price_basis = "split_adjusted"
  )
 -ledgr::ledgr_snapshot_close(built)
-+close(built)
- ```
-
+-```
+-
 -A strategy sees one pulse at a time, but most estimators need a window of
 -past values: a covariance matrix, a trailing volatility, a momentum score.
 -`ledgr_history_frame()` returns that window from inside the strategy, already
@@ -100,10 +101,11 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
 -and written to the DuckDB file whose path is `snapshot_path`. The next
 -article, on point-in-time inputs, shows that preparation step by step.
 -Opening the file, declaring an experiment and running it takes three calls.
--
++close(built)
++```
+
  ```{r}
  #| label: hello-world
- #| message: false
 @@ -536,7 +506,7 @@
  )
  late_snapshot <- ledgr_snapshot_from_df(
@@ -113,7 +115,18 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
    snapshot_id = "late_fact", facts = late_facts, price_basis = "split_adjusted"
  )
  late_exp <- ledgr_experiment(
-@@ -673,13 +643,12 @@
+@@ -578,7 +548,9 @@
+ instrument as its history read has sessions. Each test window below starts
+ flat (`opening_state_policy = "flat_test_state"`), so the first fill of a
+ window is the number of sessions the strategy saw at that window's first
+-pulse.
++pulse. The warning about restarting each test is expected here. Use
++the fill to check the available history. The separate tests cannot
++show the wealth of one continuously invested account.
+
+ ```{r}
+ #| label: walk-forward
+@@ -673,13 +645,12 @@
 
  ```{r}
  #| label: cleanup
@@ -126,9 +139,10 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
  for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 -ledgr_snapshot_close(late_snapshot)
 -ledgr_snapshot_close(snapshot)
+-```
 +close(late_snapshot)
 +close(snapshot)
- ```
++```
 diff --git a/vignettes/minimum-variance.qmd b/vignettes/minimum-variance.qmd
 --- a/vignettes/minimum-variance.qmd
 +++ b/vignettes/minimum-variance.qmd
@@ -472,7 +486,7 @@ diff --git a/vignettes/selection-integrity.qmd b/vignettes/selection-integrity.q
 diff --git a/vignettes/corporate-action-cash.qmd b/vignettes/corporate-action-cash.qmd
 --- a/vignettes/corporate-action-cash.qmd
 +++ b/vignettes/corporate-action-cash.qmd
-@@ -13,20 +13,6 @@
+@@ -13,48 +13,21 @@
    %\VignetteEncoding{UTF-8}
  ---
 
@@ -487,22 +501,55 @@ diff --git a/vignettes/corporate-action-cash.qmd b/vignettes/corporate-action-ca
 -if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
 -  pkgload::load_all(pkg_root, quiet = TRUE)
 -}
--library(ledgr)
++A share closes at $50. On the ex-dividend date it falls to $48.75.
++You hold two shares and the dividend is $1.25 per share. Did your
++account lose $2.50?
++
++## Record the dividend
++
++Use four daily bars and a single dividend. The prices reflect splits
++only. The source gives the gross amount per share on the same basis
++as those prices. Keep the date when the terms became known separate
++from the date that determines who receives the dividend.
++
++```{r}
++#| label: dividend-data
++
+ library(ledgr)
 -```
 -
- Your strategy holds a stock that pays a dividend. Without corporate-action
- evidence the run cannot credit that cash; with it, you choose how and when it
- is credited. You need this article when distributions matter to your returns.
-@@ -56,6 +42,8 @@
- ```{r}
- #| label: dividend-data
+-Your strategy holds a stock that pays a dividend. Without corporate-action
+-evidence the run cannot credit that cash; with it, you choose how and when it
+-is credited. You need this article when distributions matter to your returns.
+-
+-ledgr can post a fully evidenced ordinary cash distribution without enabling
+-the broader availability model. The research preset uses the vendor-normalized
+-gross amount and credits it at the ex-dividend session close.
+-
+-That timing is a model assumption. It prevents a missing-asset dip on the
+-ex-date, but makes cash spendable before a broker might actually pay it.
+-
+-## What The Print Lines Say
+-
+-Every run print and summary ends with two lines about this evidence.
+-`Economic events: NOT SUPPLIED` means the snapshot holds no corporate-action
+-facts, so returns may omit distributions; `MODELED` means supplied evidence was
+-applied under the settings the summary lists. `Price basis: UNDECLARED` means
+-the bars do not say how they were adjusted: if they already include dividends
+-and ledgr also credits them, the same distribution is counted twice. A
+-declared basis such as `split_adjusted` removes that doubt. Both lines matter
+-whenever the instruments pay distributions and the claim is about total
+-return; for learning the mechanics on demo data they can be read and set
+-aside.
+-
+-## A Minimal Evidenced Dividend
+-
+-```{r}
+-#| label: dividend-data
 
-+library(ledgr)
-+
  times <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
  bars <- data.frame(
-   instrument_id = "AAA",
-@@ -82,7 +70,7 @@
+@@ -82,7 +55,7 @@
    source = "vignette-example"
  )
 
@@ -511,18 +558,139 @@ diff --git a/vignettes/corporate-action-cash.qmd b/vignettes/corporate-action-ca
  snapshot <- ledgr_snapshot_from_df(
    bars,
    facts = ledgr_facts(ledgr_facts_equity_corporate_actions(terms)),
-@@ -204,9 +192,8 @@
+@@ -98,17 +71,13 @@
+ hold <- function(ctx, params) ctx$hold()
+ ```
+
+-The bars are split-adjusted but not distribution-adjusted, so the price falls
+-by the 1.25 distribution on the ex-date, the second bar, which is also the
+-entitlement time. Two shares lose 2.5 of market value there, and the research
+-preset posts the 2.5 of cash at that same close, so equity does not move:
+-without the fact, the run would report the drop as a loss. In ledgr's facts the
+-entitlement time is that ex-dividend boundary, and it is the clock cash posts
+-on: the research preset's `effective_close` setting credits the cash at the
+-close of the entitlement pulse. `effective_time` governs dispositions and
+-quantity events, not cash. The cash term is
+-already normalized to the sealed snapshot's unit basis; ledgr does not reapply
+-a vendor adjustment.
++## Did equity fall?
++
++The research preset credits cash at the close of the entitlement
++session. Here that is the second bar. In these facts the entitlement
++and effective times coincide. For a cash dividend, the entitlement
++clock determines this posting. A broker might make the cash available
++later, which matters if the strategy spends it.
+
+ ```{r}
+ #| label: research-preset
+@@ -121,27 +90,46 @@
+   cost_model = ledgr_cost_zero()
+ )
+ research_run <- ledgr_run(research, run_id = "dividend-research")
+-summary(research_run)
+-```
+-
+-The annualized return and Sharpe ratio come from annualizing a few bars and
+-mean nothing here; the total return and the corporate-action record are the
+-result. In that record each setting appears twice, as its value and as the
+-versioned identity that fixes what the value means, and the counts below it
+-show which choices this run exercised. The modeled result reports one
+-`cash_amount.gross` choice, one `cash_posting.effective_close` choice and gross
+-cash posted of 2.5. It does
+-not claim a payment date, withholding, investor tax or broker-net amount.
+-
+-This release does not claim corporate-action completeness, broker-exact
+-settlement, net cash, tax correctness, or exact recipient exposure.
+-
+-## Strict Refusal
+-
+-The strict preset uses the same facts and refuses to model the cash effect.
+-The refusal does not raise an error: the run stops at the dividend's pulse,
+-posts nothing for it, keeps the result up to that point and finishes
+-`INCOMPLETE`, with the refusal as its stop reason.
++account <- ledgr_results(research_run, "equity")
++account |>
++  dplyr::select(ts_utc, cash, positions_value, equity) |>
++  dplyr::mutate(dplyr::across(cash:equity, ~ sprintf("%.2f", .x)))
++```
++
++The position fell from $100 to $97.50. Cash rose from $1,000 to
++$1,002.50, leaving equity at $1,100. You can trace the offset to a
++recorded payment.
++
++```{r}
++#| label: dividend-evidence
++
++actions <- summary(research_run, what = "actions")
++actions$gross_cash_posted
++```
++
++Print `actions` for the settings, their versioned identities and the
++choices used. Look for one `cash_amount.gross` and one
++`cash_posting.effective_close`. The $2.50 is gross. It tells you
++neither the broker's payment date nor what remains after withholding
++and taxes.
++
++## Could the same income appear twice?
++
++Check **Data limitations** in the overview when the adjustment basis
++is unknown. If prices already reflect a dividend and the run also
++credits cash for it, returns may count the payment twice. A missing
++declaration alone cannot tell you that cash was posted. Check the
++actions report and the vendor's price definition together.
++
++If the report says no corporate-action facts were supplied, check
++whether prices capture all relevant economic events before interpreting
++returns. A company can pay a dividend even when your file has no
++record of it.
++
++## What if you decline to model the payment?
++
++Keep the facts and opening holdings unchanged. Choose the strict
++preset and inspect how far the account could be valued.
+
+ ```{r}
+ #| label: strict-preset
+@@ -154,10 +142,14 @@
+   cost_model = ledgr_cost_zero()
+ )
+ strict_run <- ledgr_run(strict, run_id = "dividend-strict")
+-strict_info <- ledgr_run_info(snapshot, "dividend-strict")
+-strict_info$status
+-strict_info$stop_reason
+-```
++summary(strict_run, what = "completion")
++summary(strict_run, what = "actions")$gross_cash_posted
++```
++
++The strict run stops at the dividend with `corporate_action_cash_refused`.
++It credits no cash. Its last valuation precedes the payment, so its
++return cannot answer the question for all four bars. This policy
++refusal differs from an order refused for insufficient cash.
+
+ ## Where This Fits
+
+@@ -199,14 +191,13 @@
+   you are translating vendor evidence into the canonical fact family.
+ - Read `vignette("point-in-time-inputs", package = "ledgr")` to place this fact
+   inside the complete sealed data model.
+-- Use `summary(bt, what = "actions")` when you need the full policy and
+-  settlement report rather than the compact run print shown above.
++- Use `summary(research_run, what = "actions")` when you need the full policy and
++  settlement report.
 
  ```{r}
  #| label: cleanup
 -#| include: false
-
+-
++
 +close(strict_run)
  close(research_run)
 -ledgr_snapshot_close(snapshot)
 -unlink(store)
+-```
 +close(snapshot)
- ```
++```
 diff --git a/vignettes/corporate-action-adapter-authoring.qmd b/vignettes/corporate-action-adapter-authoring.qmd
 --- a/vignettes/corporate-action-adapter-authoring.qmd
 +++ b/vignettes/corporate-action-adapter-authoring.qmd
@@ -555,6 +723,44 @@ diff --git a/vignettes/corporate-action-adapter-authoring.qmd b/vignettes/corpor
  You have corporate-action records from a data vendor and want ledgr to use
  them. This article shows how to write the adapter that translates those
  records into ledgr's canonical facts, and how to seal the result. It is for
+@@ -59,14 +37,13 @@
+ Every row needs a stable `fact_id`, a closed `subtype`, and a
+ `parent_instrument_id`. Four clocks have distinct meanings:
+
+-- `entitlement_time` determines which holding is entitled;
+-- `effective_time` records when the source says the event takes effect;
+-- `knowledge_time` is the first instant the terms may be used without
+-  look-ahead; leave it missing when the source has none, and ledgr assumes
+-  the event was known when it became effective, labels that knowledge
+-  `assumed` and discloses it in results; and
+-- `payment_time` is optional evidence, not the research preset's posting
+-  clock.
++- `entitlement_time` determines which holding is entitled.
++- `effective_time` records when the source says the event takes effect.
++- `knowledge_time` records when the terms first became available.
++  If the source lacks it, leave it missing. ledgr assumes the terms
++  were known when the event took effect and discloses the assumption.
++- `payment_time` records payment when known. The research preset
++  credits a dividend at the close of its entitlement session.
+
+ `complete` says whether the required terms are present. An incomplete row
+ must carry a declared `refusal_reason`; it is evidence of an unsupported
+@@ -80,10 +57,11 @@
+ the source meaning and converted the term to the unit basis of the sealed
+ bars.
+
+-ledgr does not redo a vendor adjustment. The snapshot therefore declares a
+-`price_basis`. Corporate-action settlement requires `split_adjusted`; bars
+-that already include distributions are refused because posting cash again
+-would double count it.
++Check the unit basis separately. Declaring `price_basis = "split_adjusted"`
++describes the bars you supply. It does not adjust them. Execution
++refuses a declared distribution-adjusted series. An undeclared series
++can still run. Check the vendor's adjustments before crediting cash
++that might already be reflected in prices.
+
+ The fictional source below reports its dividend as 2.5 old parent units and
+ declares a 0.5 parent-unit multiplier for a later split. The canonical term is
 @@ -114,13 +92,63 @@
 
  ## The Adapter
@@ -563,11 +769,12 @@ diff --git a/vignettes/corporate-action-adapter-authoring.qmd b/vignettes/corpor
 -function is the function the example executes. It validates the source shape,
 -maps the source vocabulary, normalizes cash units, and then hands the canonical
 -rows to ledgr's public fact constructor.
-+Run the adapter below before constructing the facts. It validates
-+the records and translates vendor units into the snapshot's units.
-
+-
 -```r
 -{{< include fictional-corporate-action-adapter.R >}}
++Run the adapter below before constructing the facts. It validates
++the records and translates vendor units into the snapshot's units.
++
 +```{r}
 +#| label: define-adapter
 +#| code-fold: true
@@ -639,8 +846,849 @@ diff --git a/vignettes/corporate-action-adapter-authoring.qmd b/vignettes/corpor
  ```{r}
  #| label: cleanup
 -#| include: false
-
+-
 -ledgr_snapshot_close(snapshot)
 -unlink(store)
+-```
++
++close(snapshot)
++```
+diff --git a/vignettes/custom-indicators.qmd b/vignettes/custom-indicators.qmd
+--- a/vignettes/custom-indicators.qmd
++++ b/vignettes/custom-indicators.qmd
+@@ -12,30 +12,6 @@
+   %\VignetteEngine{quarto::html}
+   %\VignetteEncoding{UTF-8}
+ ---
+-
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-# Local renders load the package from source via pkgload (working dir is
+-# either project root or vignettes/); installed builds fall through and
+-# rely on the library(ledgr) call in the prerequisites chunk.
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-demo_data_path <- if (file.exists("data/ledgr_demo_bars.rda")) {
+-  "data/ledgr_demo_bars.rda"
+-} else {
+-  file.path("..", "data", "ledgr_demo_bars.rda")
+-}
+-if (!exists("ledgr_demo_bars") && file.exists(demo_data_path)) {
+-  load(demo_data_path)
+-}
+-```
+
+ Custom indicators are ledgr's extension point for derived market data. By the
+ end of this article you will have written the safest scalar form, registered
+@@ -266,19 +242,28 @@
+ The adapter stores the adapted function identity and arguments in indicator
+ parameters. It still creates an ordinary `ledgr_indicator`.
+
+-`ledgr_adapter_csv()` adapts a CSV of precomputed values. The chunk is not
+-executed because the file it names does not exist in the package build:
++For a feature calculated elsewhere, first check how its values
++line up with your bars. Here is a small example with a value known
++at each of two closes.
+
+ ```{r}
+ #| label: adapter-csv
+-#| eval: false
++
++csv_path <- tempfile(fileext = ".csv")
++utils::write.csv(data.frame(
++  ts_utc = c("2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z"),
++  instrument_id = "AAA",
++  my_value = c(1.5, 2.5)
++), csv_path, row.names = FALSE)
+
+ csv_indicator <- ledgr_adapter_csv(
+-  "features/my_values.csv",
+-  value_col = "my_value",
+-  id = "my_value"
+-)
+-```
++  csv_path, value_col = "my_value", id = "my_value"
++)
++csv_indicator$id
++```
++
++This constructs the indicator named `my_value`. Keep the source
++series with your research inputs for a rerun.
+
+ The CSV must identify timestamp, instrument, and value columns. This is useful
+ for external feature pipelines, but it moves availability discipline outside
+@@ -398,9 +383,8 @@
+
+ ```{r}
+ #| label: custom-cleanup
+-#| include: false
+
+ close(custom_bt)
+ close(strict_bt)
+-ledgr_snapshot_close(snapshot)
+-```
++close(snapshot)
++```
+diff --git a/vignettes/point-in-time-inputs.qmd b/vignettes/point-in-time-inputs.qmd
+--- a/vignettes/point-in-time-inputs.qmd
++++ b/vignettes/point-in-time-inputs.qmd
+@@ -13,37 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) {
+-  "."
+-} else if (file.exists("../DESCRIPTION")) {
+-  ".."
+-} else {
+-  NA_character_
+-}
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    x <- gsub(
+-      "Database:(\\s+)[^\\r\\n]+[.]duckdb",
+-      "Database:\\1<temporary DuckDB path>",
+-      x,
+-      perl = TRUE
+-    )
+-    x <- gsub("[ \t]+(?=\n)", "", x, perl = TRUE)
+-    default_output_hook(x, options)
+-  }
+-)
+-```
+-
+ Bars tell you what was observed. They do not tell you whether a venue was
+ open, which instruments belonged to a research universe, whether an instrument
+ could trade, or when evidence became knowable.
+@@ -293,7 +262,7 @@
+ )
+
+ pit_snapshot_id <- pit_snapshot$snapshot_id
+-ledgr_snapshot_close(pit_snapshot)
++close(pit_snapshot)
+ pit_snapshot <- ledgr_snapshot_open(
+   pit_path,
+   snapshot_id = pit_snapshot_id,
+@@ -492,7 +461,7 @@
+ #| label: cleanup
+
+ close(pit_run)
+-ledgr_snapshot_close(pit_snapshot)
++close(pit_snapshot)
+ ```
+
+ ## Where Next
+diff --git a/vignettes/research-to-production.qmd b/vignettes/research-to-production.qmd
+--- a/vignettes/research-to-production.qmd
++++ b/vignettes/research-to-production.qmd
+@@ -13,31 +13,13 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
++A backtest asks for ten shares and buys none. What would you need
++to know before sending the same instruction to a broker?
+
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-# Local renders load the package from source via pkgload (working dir is
+-# either project root or vignettes/); installed builds fall through and
+-# rely on the library(ledgr) call in the prerequisites chunk.
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-```
+-
+-You want to know whether research done in ledgr can later carry into paper or
+-live trading, and what ships today. ledgr ships a research engine. Its durable experiments, pulse
+-contract, and event-derived accounting are designed so later paper and live
+-systems do not have to discard the research model. Those later systems have not
+-shipped.
+-
+-This article starts with the research workflow you can use now, then shows the
+-longer arc the architecture is intended to support. A design direction is not a
+-claim that paper or live execution already exists.
++You can already inspect the strategy's target, the simulated attempt
++and the account balance. Paper and live trading would also require a
++record of what the broker received and how it responded. ledgr
++currently supports the research step.
+
+ ## The Arc
+
+@@ -90,14 +72,12 @@
+
+ ## Research Evidence Is Durable
+
+-Before a strategy is trusted, its research evidence should be inspectable, not
+-just one remembered number from one R session. A sealed snapshot pins the
+-market data, a `run_id` names each committed experiment, and the strategy's
+-source and parameters are captured with it, so every run stays auditable after
+-the R session ends. `vignette("experiment-store", package = "ledgr")` covers
+-listing, labelling, comparing and reopening runs, and
+-`vignette("sweeps", package = "ledgr")` covers exploring a grid and promoting
+-one candidate into a committed run.
++Save the experiment in a persistent store. A snapshot identifies
++the sealed inputs and a run ID identifies a particular backtest.
++Start by reopening the run and comparing the recorded decision with
++its fills. See `vignette("experiment-store", package = "ledgr")`
++for the receiving procedure and the checks to make before sharing
++the file.
+
+ Pass settings through `params` and use `ledgr_strategy_preflight()` to
+ check the definition while you write it. The tier tells you what ledgr
+@@ -116,56 +96,24 @@
+
+ ## Execution Assumptions Are Explicit
+
+-Timing and transaction costs are explicit parts of experiment construction:
+-`ledgr_experiment()` takes a `timing_model` and a `cost_model`. Use
+-`ledgr_cost_zero()` when a zero-cost baseline is intentional; that choice is
+-still recorded as a cost model, with its own `cost_model_hash` and
+-`cost_plan`, so a no-cost run is not confused with an omitted-cost run.
++Before comparing a simulated order with a real one, check when it
++could fill and which costs the model included. Set `timing_model`
++and `cost_model` in `ledgr_experiment()`. For a deliberate zero-cost
++baseline use `ledgr_cost_zero()`. The run records that choice.
+ `vignette("risk-and-cost", package = "ledgr")` teaches the spread convention,
+ fees and target-risk layers.
+
+-## What The Current Research Layer Delivers
++## Where the simulation stops
+
+-The v0.2.2 release line is a correctness-first research layer. It covers:
++A risk check can reduce the target before the account tries to trade.
++The remaining order can still fail for lack of cash. Inspect the
++target, the attempt and any fill separately. See
++`vignette("execution-semantics", package = "ledgr")` for a portfolio
++rotation where the failed sale explains the missing purchase.
+
+-- sealed snapshots, hash verification, and deterministic replay across machines
+-  and R sessions;
+-- project-local DuckDB stores with run discovery, labels, tags, archival,
+-  comparison, reopening, and strategy-source inspection;
+-- deterministic pulse execution with no-lookahead `ctx`, full target holdings,
+-  next-open fills, final-bar no-fill warnings, and an append-only ledger;
+-- accounting surfaces for ledger events, fills, trades, equity rows, summary
+-  metrics, and explicit metric contexts;
+-- built-in indicators, TTR-backed indicators, multi-output bundles, feature
+-  maps, warmup diagnostics, pulse inspection, and active aliases;
+-- feature and strategy grids, sweep execution, candidate rows, compact saved
+-  sweeps, retained return series, promotion context, and explicit
+-  selection-is-not-validation framing;
+-- public cost-model constructors, timing-model identity, explicit costs,
+-  target-risk transforms with risk-chain identity,
+-  reproducibility tiers, strategy preflight, stored strategy source, and a
+-  deterministic demo dataset for documentation and examples.
+-
+-It also includes walk-forward and selection-integrity surfaces:
+-
+-- walk-forward evaluation runs over the existing sweep and run surfaces,
+-  consuming cost identity, saved-sweep retention infrastructure, and risk-chain
+-  identity;
+-- DSR, PBO/CSCV, MinTRL, and deterministic effective-trial clustering operate
+-  over retained return panels;
+-- point-in-time inputs, availability-aware universes, missing-session rules,
+-  cash distributions, and bounded terminal settlement make stronger evidence
+-  possible when the research claim requires it.
+-
+-The target-risk layer is intentionally narrow: it transforms target quantities
+-before timing and cost. Affordability is not part of it;
+-`vignette("execution-semantics", package = "ledgr")` states when fills check
+-cash. It does not implement liquidity or capacity policy, margin, shorting or
+-borrow policy, order-management lifecycle behavior, or broker-grade controls.
+-
+-Paper/live execution, broker adapters, and operational observability remain
+-roadmap work. The research layer is intended to be reusable foundation, but no
+-release date or operational capability is implied by this article.
++For a real order, you would also need to establish whether there was
++enough liquidity, where the order stood in the queue and what actually
++settled. Reproducing the simulated fills cannot answer those questions.
+
+ ## Where Next
+
+diff --git a/vignettes/ttr-indicators.qmd b/vignettes/ttr-indicators.qmd
+--- a/vignettes/ttr-indicators.qmd
++++ b/vignettes/ttr-indicators.qmd
+@@ -12,32 +12,6 @@
+   %\VignetteEngine{quarto::html}
+   %\VignetteEncoding{UTF-8}
+ ---
+-
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(
+-  collapse = TRUE,
+-  comment = "#>"
+-)
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-# Local renders load ledgr from source; installed builds use the library call
+-# in the prerequisites chunk.
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-demo_data_path <- if (file.exists("data/ledgr_demo_bars.rda")) {
+-  "data/ledgr_demo_bars.rda"
+-} else {
+-  file.path("..", "data", "ledgr_demo_bars.rda")
+-}
+-if (!exists("ledgr_demo_bars") && file.exists(demo_data_path)) {
+-  load(demo_data_path)
+-}
+-```
+
+ ```{=html}
+ <style>
+@@ -394,7 +368,7 @@
+
+ ledgr_pulse_features(ttr_pulse, ttr_features)
+ close(ttr_pulse)
+-ledgr_snapshot_close(ttr_snapshot)
++close(ttr_snapshot)
+ ```
+
+ ## Unsupported Or Custom Indicators
+diff --git a/vignettes/missing-data-and-sessions.qmd b/vignettes/missing-data-and-sessions.qmd
+--- a/vignettes/missing-data-and-sessions.qmd
++++ b/vignettes/missing-data-and-sessions.qmd
+@@ -13,19 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-```
+-
+ Your price file has holes in it. An instrument was halted for a day, a vendor
+ dropped a session, a listing began halfway through your window, a venue closed
+ for a holiday your file knows nothing about. What should a backtester do with
+@@ -87,7 +74,6 @@
+ library(ledgr)
+ library(dplyr)
+ library(tibble)
+-library(qlcal)
+ ```
+
+ ## Step 1: Declare What Sessions Existed
+@@ -109,7 +95,7 @@
+ window_end <- as.Date("2020-01-24")
+
+ sessions <- ledgr_facts_sessions_qlcal(
+-  calendar = getCalendar("UnitedStates/NYSE"),
++  calendar = qlcal::getCalendar("UnitedStates/NYSE"),
+   from = window_start,
+   to = window_end,
+   venue_id = "XNYS",
+@@ -311,15 +297,13 @@
+
+ ## Step 4: Seal the Snapshot
+
+-Sealing binds bars and facts together under one hash. Declaring sessions also
+-moves the run out of the dense mode, which requires every instrument on every
+-session, and into the availability-aware mode the rest of this article uses.
+-An availability-aware snapshot also declares its price basis. ledgr counts
+-shares in split-adjusted units (no split event acts on a position), so
+-`price_basis = "split_adjusted"` states that the bars are back-adjusted for
+-splits. A snapshot that declares no basis still runs on that model, and the
+-plan and results label the basis as an assumed default, so declare it when
+-you know it.
++Seal the bars with the calendar and trading status. The sessions now
++tell ledgr when to expect a price, even on a day with no observations.
++
++These bars are adjusted for splits. Declare that basis so a reader
++can distinguish it from the default. With declared sessions, omitting
++the basis makes ledgr assume split-adjusted units. Neither choice
++establishes when a halt or a calendar change became known.
+
+ ```{r}
+ #| label: seal
+@@ -409,25 +393,19 @@
+ tight_run
+ ```
+
+-The run completes, but it opens with a warning. On the second session of the
+-hole, `BBB`'s last close became older than the one session you allowed. Under
+-the default `exhausted = "freeze"`, ledgr **froze** the holding: it kept the
+-quantity and the cash, carried the last close, stopped `BBB` from being
+-resized, and kept going. When `BBB` traded again it was valued at its real
+-close and the freeze ended, which is why nothing is still frozen at the end.
+-The equity on the frozen sessions is an estimate, and the warning says so
+-before any metric.
+-
+-The `Point in time:` line says what the run rested on: the universe (here the
+-fixed basket you passed), the stale-mark horizon, and the facts ledgr took on
+-assumption rather than on evidence. This calendar was generated rather than
+-taken from a venue's record, and neither the calendar nor the halt records say
+-when they became known, so ledgr assumed they were known as soon as they took
+-effect. Facts that carry their own knowledge times drop off that list. The
+-`History policy:` line below it is a separate setting: how many sessions a
+-price may carry forward in the strategy's history reads and features
+-(`ledgr_history_policy()`), not how long a holding may be valued at a stale
+-close.
++On the second missing session, the last close for `BBB` was older
++than the one session allowed. With `exhausted = "freeze"`, the run
++continued with that price and could not resize the holding. The
++reported equity on those days is an estimate. A new close ended the
++freeze, so the final portfolio can show no frozen positions even
++though the run used frozen prices.
++
++Check the holding's price source and age. To check the policy itself,
++use `summary(tight_run, what = "valuation")`. The stale-mark limit
++governs valuation. The history policy separately controls how far a
++price can carry into a strategy's history or features. Under **Data
++limitations**, check which facts rely on assumed knowledge times.
++Here the calendar and halt records lack publication times.
+
+ ```{r}
+ #| label: run-tight-explain
+@@ -454,27 +432,28 @@
+ summary(refuse_run, what = "completion")
+ ```
+
+-Now the run is `INCOMPLETE`, and it says why: `valuation_horizon_exhausted`.
+-It did not truncate silently and it did not carry the price forward to keep
+-going. An incomplete result with a named stop reason is usable evidence about
+-a shorter window; a complete-looking result built on invented prices is not.
+-Freezing is the middle ground: complete, but with the assumption named.
+-
+-`summary()` keeps the incomplete run honest too. It labels the metrics as
+-covering the achieved prefix only and withholds the annualized ones:
++Find `BBB` under **Affected IDs**. The reason code
++`valuation_horizon_exhausted` explains why valuation stopped.
++The run was requested through 24 January. Its last fill was on
++14 January and the last valuation was on 16 January. On 17 January
++the close for `BBB` was too old. Annualized return, volatility and
++the Sharpe ratio are withheld.
++
++To inspect the partial-period result, keep the financial summary
++and read the metric directly.
+
+ ```{r}
+ #| label: run-tight-refuse-summary
+
+-# Print only the metric lines of summary(refuse_run).
+-summary_lines <- capture.output(summary(refuse_run))
+-cat(summary_lines[grepl("prefix|withheld", summary_lines, ignore.case = TRUE)],
+-    sep = "\n")
+-```
++partial <- summary(refuse_run)
++partial$metrics$total_return
++```
++
++The account gained 0.03% through 16 January. The following sessions
++are outside that result.
+
+ ```{r}
+ #| label: close-tight
+-#| include: false
+
+ close(tight_run)
+ close(refuse_run)
+@@ -498,10 +477,9 @@
+ summary(loose_run, what = "valuation")
+ ```
+
+-Same data, same strategy, and no warning this time: every carried mark stayed
+-within five sessions, so nothing was frozen. The valuation policy is part of
+-run identity, so a reader can always see which tolerance produced which
+-result.
++The longer limit covers all three missing sessions. The marks
++are stale, but none needs to be frozen. The policy belongs to the
++run record, so you can check which limit produced each result.
+
+ ## Reading Back What Happened to One Instrument
+
+@@ -577,7 +555,6 @@
+
+ ```{r}
+ #| label: close-loose
+-#| include: false
+
+ close(loose_run)
+ close(trim_run)
+@@ -647,10 +624,9 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+-
+-ledgr_snapshot_close(quarantined)
+-ledgr_snapshot_close(snapshot)
++
++close(quarantined)
 +close(snapshot)
  ```
+
+ The quarantined row is not in the panel, so that session behaves exactly like
+diff --git a/vignettes/metric-contexts-and-conventions.qmd b/vignettes/metric-contexts-and-conventions.qmd
+--- a/vignettes/metric-contexts-and-conventions.qmd
++++ b/vignettes/metric-contexts-and-conventions.qmd
+@@ -12,27 +12,6 @@
+   %\VignetteEngine{quarto::html}
+   %\VignetteEncoding{UTF-8}
+ ---
+-
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-# Local renders load ledgr from source; installed builds use the library call
+-# in the prerequisites chunk.
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    default_output_hook(gsub("[ \t]+(?=\n)", "", x, perl = TRUE), options)
+-  }
+-)
+-```
+
+ ```{=html}
+ <style>
+@@ -52,11 +31,10 @@
+ </style>
+ ```
+
+-Your Sharpe ratio depends on assumptions: how many bars make a year, and which
+-risk-free rate applies. By the end of this article you can see where ledgr
+-stores those assumptions, how changing them moves the metrics, and how the same
+-context travels with runs, sweeps, and promotions. You need it when your data
+-is not daily US-equity bars, or when you compare metrics across runs.
++Two researchers agree on every fill and every account balance.
++Why do they report different Sharpe ratios? Check how many bars
++each treats as a year and what each subtracts as a risk-free return.
++You can test the second assumption on a single recorded run.
+
+ ## Prerequisites
+
+@@ -65,8 +43,6 @@
+ #| message: false
+
+ library(ledgr)
+-library(dplyr)
+-library(tibble)
+ ```
+
+ ## A Small Example Run
+@@ -216,47 +192,36 @@
+ ledgr_metric_context_hash(context)
+ ```
+
+-### Comparison, Sweep, And Promotion Contexts
+-
+-The following snippets are fragments: they use objects from the
+-experiment-store and sweeps workflows, so they are not executed here. They show
+-where metric context is carried.
+-
+-`ledgr_run_compare()` has exactly one comparison context per table. The
+-snapshot-first form uses the default context unless you pass one explicitly:
++### Compare the same run under two assumptions
++
++How much of the Sharpe ratio depends on choosing a zero risk-free
++rate? Keep the fills and equity fixed and change only that rate.
+
+ ```{r}
+ #| label: comparison-context
+-#| eval: false
+
+ comparison <- ledgr_run_compare(
+-  snapshot,
+-  run_ids = c("trend_qty_5", "trend_qty_15"),
+-  metric_context = ledgr_metric_context(exp)
+-)
+-
+-ledgr_metric_context(comparison)
+-```
+-
+-Sweep result tables also have exactly one metric context. Promotion context
+-keeps that source sweep context separate from the committed run's own context:
+-
+-```{r}
+-#| label: promotion-contexts
+-#| eval: false
+-
+-results <- ledgr_sweep(train_exp, grid)
+-candidate <- ledgr_candidate(results, 1)
+-test_run <- ledgr_promote(test_exp, candidate, require_same_snapshot = FALSE)
+-
+-ledgr_metric_context(results)
+-ledgr_metric_context(ledgr_promotion_context(test_run))
+-ledgr_metric_context(test_run)
+-```
+-
+-This distinction matters for train/test work: the source sweep context explains
+-how a candidate was ranked, while the committed run context explains the default
+-analysis assumptions stored with the promoted run.
++  snapshot, run_ids = bt$run_id, metric_context = ledgr_metric_context(exp)
++)
++alternative <- ledgr_run_compare(
++  snapshot, run_ids = bt$run_id,
++  metric_context = ledgr_metric_us_equity(risk_free_rate = 0.04)
++)
++data.frame(
++  annual_rate = c(0, 0.04),
++  total_return = c(comparison$total_return, alternative$total_return),
++  sharpe_ratio = c(comparison$sharpe_ratio, alternative$sharpe_ratio)
++)
++```
++
++Total return stays at 0.40%. The Sharpe ratio falls from 7.94
++to 6.70 because the higher risk-free rate reduces excess return.
++Each comparison table has one context. Use `ledgr_metric_context(comparison)` to check it.
++
++When a run comes from a sweep, distinguish the assumptions used
++for ranking from those used to analyse the promoted run. See
++`?ledgr_promotion_context` for the recorded selection context and
++`?ledgr_metric_context` for the run's own assumptions.
+
+ ## Risk Metric Contract
+
+@@ -287,17 +252,9 @@
+ rf_period_return = (1 + rf_annual)^(1 / bars_per_year) - 1
+ ```
+
+-Time-varying risk-free-rate series and real data providers such as FRED,
+-Treasury, ECB, or central-bank adapters are not supported yet. When they arrive, they will feed the same pulse-aligned
+-`rf_period_return` vector into the formula above, so the Sharpe formula stays
+-the same.
+-
+-Sharpe returns `NA_real_` for short samples, flat equity, or near-zero
+-volatility; see `?ledgr_compute_metrics` for the exact edge-case rules.
+-
+-Other risk-adjusted or benchmark-relative metrics are deferred to v0.2.x
+-benchmark context work: Sortino, Calmar, Omega, information ratio, alpha/beta,
+-benchmark-relative metrics, VaR, and tail-risk metrics.
++A scalar rate cannot represent a changing yield curve. For a short
++sample or very low volatility, check `?ledgr_compute_metrics` before
++interpreting a missing Sharpe ratio.
+
+ ```{r}
+ #| label: summary
+@@ -334,32 +291,18 @@
+ are recomputed from stored equity and fill tables and use the same closed-trade
+ semantics as `ledgr_compute_metrics()`.
+
+-For reports, convert the comparison object and keep the raw numeric columns.
+-Like the snippets above, this fragment uses the experiment-store comparison, so
+-it is not executed here:
+-
+-```{r}
+-#| label: comparison-report
+-#| eval: false
+-
+-comparison |>
+-  as.data.frame() |>
+-  select(run_id, final_equity, total_return, sharpe_ratio, max_drawdown)
+-```
+-
+-## Zero Trades In The Metrics
+-
+-A completed run with zero closed trades reports `win_rate` and `avg_trade` as
+-`NA`, not zero, because there is no closed trade to average. To find out why a
+-run made no trades, use the checklist in
+-`vignette("indicators", package = "ledgr")`.
++## No closed trades
++
++A completed run with no closed trades has no win rate or average
++closed trade. Both are `NA`. You may still have bought shares and
++held them through the end. Check `ledgr_results(bt, "fills")`
++before concluding there was no trading.
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+ close(bt)
+-ledgr_snapshot_close(snapshot)
++close(snapshot)
+ ```
+
+ ## Where Next
+diff --git a/vignettes/risk-and-cost.qmd b/vignettes/risk-and-cost.qmd
+--- a/vignettes/risk-and-cost.qmd
++++ b/vignettes/risk-and-cost.qmd
+@@ -13,20 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-options(pillar.sigfig = 5)
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-```
+-
+ You could bury transaction costs and position limits inside your strategy
+ function: compute a spread, deduct a fee, clamp a position size. ledgr does not
+ make that the supported path, and that refusal is the point.
+@@ -404,10 +390,9 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+ close(uncapped)
+ close(capped)
+ close(with_cost)
+-ledgr_snapshot_close(snapshot)
+-```
++close(snapshot)
++```
+diff --git a/vignettes/survivorship-bias.qmd b/vignettes/survivorship-bias.qmd
+--- a/vignettes/survivorship-bias.qmd
++++ b/vignettes/survivorship-bias.qmd
+@@ -13,39 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 92)
+-options(cli.unicode = FALSE)
+-options(pillar.sigfig = 5)
+-pkg_root <- if (file.exists("DESCRIPTION")) {
+-  "."
+-} else if (file.exists("../DESCRIPTION")) {
+-  ".."
+-} else {
+-  NA_character_
+-}
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    x <- gsub(
+-      "Database:(\\s+)[^\\r\\n]+[.]duckdb",
+-      "Database:\\1<temporary DuckDB path>",
+-      x,
+-      perl = TRUE
+-    )
+-    x <- gsub("[ \t]+(?=\n)", "", x, perl = TRUE)
+-    default_output_hook(x, options)
+-  }
+-)
+-```
+-
+ You pull today's index constituents, fetch history for each one, and backtest a
+ simple rule. The equity curve looks good. You check the arithmetic, reseal the
+ snapshot, confirm the hashes. Everything reproduces.
+@@ -125,7 +92,8 @@
+
+ ```{r}
+ #| label: fig-prices
+-#| echo: false
++#| code-fold: true
++#| code-summary: "Show the plotting code"
+ #| fig-height: 3.6
+ #| fig-width: 8
+ #| fig-cap: "Observed closes reveal the feed gap, AAA's decline, and its final observation."
+@@ -754,7 +722,8 @@
+
+ ```{r}
+ #| label: fig-comparison
+-#| echo: false
++#| code-fold: true
++#| code-summary: "Show the plotting code"
+ #| fig-height: 4
+ #| fig-width: 8
+ #| fig-cap: "Survivor-only and point-in-time equity paths diverge; the shaded sessions value AAA at an assumed, frozen mark."
+@@ -891,7 +860,8 @@
+
+ ```{r}
+ #| label: fig-timeline
+-#| echo: false
++#| code-fold: true
++#| code-summary: "Show the plotting code"
+ #| fig-height: 3.4
+ #| fig-width: 8
+ #| fig-cap: "Membership, ownership, and valuation for AAA change independently."
+@@ -979,11 +949,11 @@
+ is why every result surface carries `valuation_state`.
+ :::
+
+-If you would rather have no number than an assumed one, say so:
+-`ledgr_valuation_stale(max_sessions = 2, exhausted = "refuse")` stops the run
+-`INCOMPLETE` at the first session a mark expires, and keeps the prefix it
+-could value. Comparison, sweep ranking and walk-forward selection then leave
+-that run out and report it as incomplete, rather than dropping it silently.
++To stop when a price expires, use
++`ledgr_valuation_stale(max_sessions = 2, exhausted = "refuse")`.
++The run ends `INCOMPLETE`. Check the **Valued** row in the completion
++view before interpreting any return. A shorter period cannot substitute
++for the requested window in a comparison or ranking.
+
+ Share-changing corporate actions, borrow and short financing,
+ order-management behaviour, and general imputation are outside this
+@@ -1176,8 +1146,8 @@
+ close(trim_run)
+ close(at_last_mark)
+ close(written_off)
+-ledgr_snapshot_close(terminal_snapshot)
+-ledgr_snapshot_close(snapshot)
++close(terminal_snapshot)
++close(snapshot)
+
+ reopened_snapshot <- ledgr_snapshot_open(
+   store_path, "survivorship-demo", verify = TRUE
+@@ -1330,8 +1300,7 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+ close(reopened_run)
+-ledgr_snapshot_close(reopened_snapshot)
+-```
++close(reopened_snapshot)
++```

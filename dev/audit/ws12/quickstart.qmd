@@ -90,8 +90,9 @@ bt <- ledgr_run(
 bt
 ```
 
-Look for `DONE` and **16 cash refusals**. The run reached the end of the
-requested period. Some purchases still cost more than the cash available.
+The status is `DONE`. Now look below **Closed Trades**. The run
+reached the end of the requested period with **16 cash refusals**.
+Which purchases did the account miss?
 
 ## Why didn't we buy?
 
@@ -168,11 +169,12 @@ you can reopen and share.
 ::: {.ledgr-callout .ledgr-callout-note}
 **About the reported return**
 
-These fictional prices come without a record of distributions or a
-declaration of how prices were adjusted. The return assumes zero
-trading costs and tells you little about future performance. See
+Under **Data limitations**, notice that the example supplies no
+economic events and leaves price adjustments undeclared. It also
+assumes zero trading costs. Before interpreting a return on real data,
+check which events your prices reflect. See
 [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
-on the website before interpreting returns on real data.
+for a worked example.
 :::
 
 ## Where next

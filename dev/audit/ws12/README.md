@@ -2,10 +2,25 @@
 
 ## January 1 · documentation refresh
 
-WS12 started at 09:27 CET under updates 90–91, 95–96 and 101.
-One floating slot, shared mode, serial preparation on `a919d16d1`.
-The qualified campaign build `ebc9cb24a` stays separate. Production
-rendering awaits the coordinator’s instruction.
+**Hand-back to the release lead.** WS12 used the floating slot
+09:27–09:38 CET on 1 January 2027, released on push. Updates 90–91,
+95–96 and 101. Shared mode, one serial preparation session on
+`a919d16d1`. No machine reservation or outstanding WS12 job.
+
+- [Quickstart](quickstart.qmd), [Reading a Run](metrics-and-accounting.qmd),
+  [the rotation](execution-semantics.qmd) and [the held-out test](walk-forward.qmd)
+  now use the accepted completion and data disclosures. Route
+  [README copy](shared-copy.md) through its owners.
+- The [preparation patch](visible-setup.patch) extends the six earlier
+  proposals. Apply only to an isolated copy for review. It includes
+  Cash Distributions, the adapter, the session example and metric
+  comparison. Reconcile overlapping drafts before any registered cut.
+- [Execution and stale-page coverage](evidence.md#january-1-refresh).
+  Local sources and plain console captures are in
+  `<home>/ledgr-wt/ws12-refresh-a919d16d1/`. No new blocker.
+  No shipping files, committed renders or shared authorities changed.
+  The final render awaits the lead’s instruction on `ebc9cb24a` or
+  its named successor.
 
 ## Update 89 · consolidated WS136 visual review
 
@@ -119,7 +134,7 @@ No new figure proposed under M7.
   [Execution](execution-semantics.qmd), [Reproducibility](reproducibility.qmd).
 - **Compare and evaluate.** [What a Comparison Establishes](research-workflow.qmd),
   [Nearby settings](sweeps.qmd), [Held-out results](walk-forward.qmd).
-- **Proposals.** [Six visible-setup repairs](visible-setup.patch),
+- **Proposals.** [Visible setup and article repairs](visible-setup.patch),
   [discovery, wording and four worked help examples](help-proposals.md),
   [README, NEWS and navigation](shared-copy.md). The patch is against
   the existing sources. Carry the script example into the approved

@@ -45,9 +45,10 @@ draft. Retain the link to Cash Distributions.
 > closed-trade count needn't match the number of fills. The example
 > assumes zero trading costs.
 >
-> These prices come without distribution records or a declaration of
-> how the prices were adjusted. Returns may omit dividends or count
-> them twice. See [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
+> Check **Data limitations** before interpreting the return. The
+> example provides no economic events and leaves price adjustments
+> undeclared. For real data, check which events the prices reflect.
+> See [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
 > before using real data.
 
 ## Discovery in README and package help

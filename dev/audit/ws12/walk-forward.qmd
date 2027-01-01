@@ -202,6 +202,10 @@ fills <- ledgr_results(bt, "fills")
 fills |> select(instrument_id, ts_utc, side, qty) |> head(3)
 ```
 
+The last fill was on 18 April. The test still includes valuations
+through 30 April, so open holdings could change the result after
+trading stopped.
+
 What led to the first fill? Look up that instrument's decisions
 inside the reopened test. Match the attempt to the fill time.
 

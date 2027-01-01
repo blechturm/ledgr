@@ -1,5 +1,45 @@
 # WS12 · Installed example evidence
 
+## January 1 refresh
+
+Installed [a919d16d1](https://github.com/blechturm/ledgr/commit/a919d16d1df0b0550a27cfa0df3278b7ba3ef220)
+from archived product inputs in a private library on Windows x64,
+R 4.6.1. Applied the [patch](visible-setup.patch) to a second clean
+archive and matched all 14 resulting files to their preparation copies.
+That patch includes three earlier proposals outside this execution
+pass (Minimum Variance, Portfolio Targets and Selection Integrity).
+
+Ran each example in its own `Rscript --vanilla` process outside the
+checkout, one at a time. Checked the loaded library path and matched
+207 R chunks across 17 pages to the source. Used a null graphics
+device. Local `.txt` files contain fresh stdout, with messages and
+warnings separate. These checks cover example execution, not graphics
+or final rendering.
+
+| Earlier stale group | Preparation result |
+| --- | --- |
+| Wrapping and punctuation | Cash Distributions, Custom Indicators, Indicators, Point-in-Time Inputs, TTR Indicators and Walk-Forward ran. Research to Production is prose and diagrams. Removed its checkout bootstrap and dated claims. |
+| Local library message | Missing Data and Sessions calls `qlcal::getCalendar()` directly. No build-version warning here. Valuation stopped on 17 January for BBB. The structured return through 16 January was 0.03%. |
+| Snapshot and cost identities | Causal History, Metric Contexts, Risk and Cost and Survivorship Bias ran from installed inputs. Kept the flat-test-state warning and explained why these separate windows cannot establish compounded wealth. |
+| Preparation hint | Experiment Store and Reproducibility ran. The revised $70 open changed the refusal to a fill. Reinspection recovered the original refusal. Reproduction matched fills and equity. |
+
+Four additional pages ran. The adapter sealed six bars for two
+instruments. Quickstart and Reading a Run agreed on 16 cash refusals.
+The latter recovered the $352.31 shortfall, zero corporate-action
+cash, 728 closed trades and 1,463 fills. The rotation finished with
+one cash refusal and no fills.
+
+Two checks now stand on their own. The dividend run credited $2.50
+and retained $1,100 equity. Strict policy stopped without a credit.
+Changing only the comparison risk-free rate from zero to 4% kept
+total return at 0.40% and reduced Sharpe from 7.94 to 6.70.
+
+Keep the stored timestamp fields and the reconstruction boundary.
+Regenerate the old display pairs identified in [Update 88](ws136_editorial.md#update-88--completion-view)
+and all other public output only at the coordinated frozen pass.
+Recheck identities against that build, then links, installed discovery,
+cold read and independent receipt.
+
 ## WS136 consolidated scratch render
 
 **Update 89.** Installed [36e892cf4](https://github.com/blechturm/ledgr/commit/36e892cf437857e98743ca97c4b6df42b9dfd9a0)

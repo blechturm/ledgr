@@ -59,7 +59,7 @@ bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
 
 ### Did the run finish?
 
-Start with the status and cash warning near the top.
+Check the status first, then look below **Closed Trades** for cash refusals.
 
 ```{r}
 #| label: inspect-run
@@ -71,7 +71,7 @@ The run reached the end of the requested period. The 16 cash refusals
 are purchases that failed along the way. A run can finish with the
 portfolio holding fewer shares than the strategy wanted.
 
-Check the requested and achieved dates side by side.
+Compare the **Requested** and **Valued** rows.
 
 ```{r}
 #| label: check-window
@@ -80,9 +80,14 @@ completion <- summary(bt, what = "completion")
 completion
 ```
 
-For an `INCOMPLETE` run, check the stop reason and last fully valued
-time. A return on the part you observed can't stand in for a result
-over the whole requested period.
+The last fill was on 27 October 2022. The account was still valued
+on 28 October. **Last Execution** gives the time of the last fill.
+The **Through** date in the **Valued** row tells you how far the
+portfolio record extends.
+
+If a run stops early, check **Reason** and **Affected IDs**.
+A return through the last valuation can't stand in for the whole
+requested period.
 
 ### Which purchase failed?
 
@@ -348,9 +353,21 @@ It says nothing about future performance.
 If your annualized numbers differ, inspect `ledgr_metric_context(bt)`
 for the calendar and risk-free rate. For a suspiciously smooth curve,
 use `summary(bt, what = "valuation")` to check for stale or frozen
-prices. For a missing distribution, check `summary(bt, what = "actions")`.
-Here the prices have no declared adjustment basis and no supplied
-distributions, so you can't establish a distribution-adjusted return.
+prices.
+
+If you expected a dividend, check **Data limitations**, then look
+for cash credited to the account.
+
+```{r}
+#| label: cash-posted
+
+actions <- summary(bt, what = "actions")
+actions$gross_cash_posted
+```
+
+The run credited no corporate-action cash. The price adjustments
+are unknown. Check the source before assuming that the return
+includes distributions.
 
 For rules that convert weights to shares, `summary(bt, what = "sizing")`
 can help you spot rounding. For a portfolio-wide discrepancy, compare

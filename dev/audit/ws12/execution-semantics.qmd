@@ -215,10 +215,11 @@ close(saved)
 close(snapshot)
 ```
 
-The run reached its end. Only BBB counts as a cash refusal. The
-missing bar explains the failed sale, and the missing proceeds
-explain why the purchase failed. Neither result establishes what
-a real broker would have done with that order.
+The run reached its end. **Last Execution** says `none recorded`
+because neither order filled. Only BBB counts as a cash refusal.
+The missing bar prevented the sale of AAA. Without those proceeds,
+the account couldn't buy BBB. The result tells you how the backtest
+handled the orders. A broker might have handled them differently.
 
 ## Where next
 
