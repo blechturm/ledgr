@@ -12,9 +12,9 @@ minutes, maxima 1,162. Header as in `night2.csv` (with the comment column).
 
 | Order | Row | Campaign | Estimate / maximum | Taken from | Differs from its source line in |
 | --- | --- | --- | --- | --- | --- |
-| 1 to 7 | `cut43_gate`, `schur_fold`, `verified_open_calibration`, `verified_open_comparison`, `verified_open_v2`, `b_aa`, `b_compare` | as before | 257 / 514 together | `night1_no_memory.csv` | an empty comment field appended |
+| 1 to 7 | `cut43_gate`, `schur_fold`, `verified_open_calibration`, `verified_open_comparison`, `verified_open_v2`, `b_aa`, `b_compare` | as before, except `b_aa` | 257 / 514 together | `night1_no_memory.csv` | an empty comment field appended; `b_aa` campaign `B_calibration` -> `B`, so that a failed or missed calibration also stops `b_compare` |
 | 8 | `sharadar_grids` | E | 70 / 228 | `night2.csv` | estimate 114 -> 70 |
-| 9 | `synthetic_grids_remaining` | E (was D_remaining) | 4 / 12 | new text | the PENDING text is replaced by the private profile pair: `measure_private/grid-phases.R` profile, then check against `sharadar_grids`' first record |
+| 9 | `synthetic_grids_remaining` | E (was D_remaining) | 4 / 12 (the PENDING row had 4 / 8) | new text | the PENDING text is replaced by the private profile pair: `measure_private/grid-phases.R` profile, then check against `sharadar_grids`' first record; the maximum rose from 8 to 12 |
 | 10 | `synthetic_grids` | D | 94 / 188 | `night2.csv` | protocol path: draft folder -> registered `dev/bench/timing/protocols/ws3-assembly-1` (five places) |
 | 11 | `reads` | G | 6 / 50 | `night2.csv` | estimate 25 -> 6 |
 | 12 | `walk_forward` | F | 2 / 40 | `night2.csv` | estimate 20 -> 2 |
@@ -27,10 +27,23 @@ shared-mode trials of 2027-01-01 on the candidate, rounded up; no maximum
 changed. Minute figures inside the comment column are the budget paper's
 bookings, not these estimates.
 
-Not on the sheet: `sampler_neutrality`, the compatibility record, `h1_record`
-(proposed for a later memory session), and `walk_forward_private` (the
-driver's independent fill reference is being extended; the row joins only
-after that is confirmed).
+Not on the sheet: `sampler_neutrality`, its compatibility record, `h1_record`
+and Q11's separate phase and workspace evidence (deferred by the maintainer
+to a later memory session, fifty-fifth message), and `walk_forward_private`
+(the driver's independent fill reference is being extended; the row joins
+only after that is confirmed).
+
+`sharadar_grids`: the first complete run of this row in the campaign launch
+is BINDING, designated in advance by the maintainer (fifty-fifth message).
+The two trials of 2027-01-01 (100 and 1,000 candidates) stay trials.
+
+What the later memory session needs, for the record only: an observer bound
+to harness slots (neutrality: five unsampled references, then four
+alternating runs; compatibility: a 16-slot same-build record); H1's installs
+with the private adapter on both arms, its input build per arm, state files,
+qualification commands, three sustained controls, registration and a night
+row; and workspace instrumentation for the reconstruction row that separates
+retained output growth from reconstruction memory.
 
 Order rules that must survive any edit: `reconstruction_peak` after `reads`
 (it reads their manifests; same campaign, so a failed `reads` blocks it);
@@ -51,7 +64,10 @@ preflight checks the whole sheet, including rows that are later skipped.
 This checkout at the confirmed commit, working tree clean. One fresh
 PowerShell window, no R process as parent, no script file.
 
-1. The environment lines of `night1_launch.md`, section "Launch", unchanged.
+1. The environment lines of `night1_launch.md`, section "Launch", and with
+   the line that clears `R_LIBS` also:
+   `Remove-Item Env:LEDGR_MEASURE_CHILD, Env:LEDGR_MEASURE_VERBOSE -ErrorAction SilentlyContinue`
+   (the private drivers read both).
 2. The Cut 43 window capture of `night1_launch.md`, section "Cut 43
    declaration", with this launch's report folder. The precheck capture is
    taken again by day after this branch's last commit, and its SHA-256 goes
@@ -59,8 +75,17 @@ PowerShell window, no R process as parent, no script file.
 3. The runner call, ONE line:
 
 ```
-& 'C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe' dev/audit/ws3_ws9/night/night.R --plan=dev/audit/ws3_ws9/night/campaign.csv --report=E:/ledgr-tmp/night-prep/campaign-<date>/run-1 --until=2027-01-02T12:00:00 --set candidate=<full candidate commit> --set candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-<first eight characters> --set reads-library=<the same library> --set short-base-library=<home>/ledgr-wt/ws3-ws9-env/lib-v0.2.2 --set duckdb-2.0.0-lib=<home>/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0 --set cut43-inputs=<Cut 43 gate registry, operator-held local file> --set cut43-aa-record=E:/ledgr-tmp/ws3-ws9-cut64-base/aa/attempt-1 --set cut43-aa-observations=E:/ledgr-tmp/ws3-ws9-cut64-base/aa-observations --set cut33-inputs=<verified-opening registry, operator-held local file> --set v2-duckdb=2.0.1 --set aa-shape-cell=run_10x7200 --set cut56-dependency-library=<the user library of the environment lines> --set cut56-base-library=<provisioned Cut 56 base library> --set cut56-candidate-library=<provisioned candidate library> --set grid-descriptor=<operator-held file> --set grid-descriptor-5y=<operator-held file> --set grid-10=<operator-held file, the 10-candidate grid of the full-history window> --set reads-descriptor=<operator-held file> --set reads-largest-descriptor=<operator-held file>
+& 'C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe' dev/audit/ws3_ws9/night/night.R --plan=dev/audit/ws3_ws9/night/campaign.csv --report=E:/ledgr-tmp/night-prep/campaign-<date>/run-1 --until=2027-01-02T12:00:00 --set candidate=ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6 --set candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-ebc9cb24 --set reads-library=<home>/ledgr-wt/ws3-ws9-env/lib-ebc9cb24 --set short-base-library=<home>/ledgr-wt/ws3-ws9-env/lib-v0.2.2 --set duckdb-2.0.0-lib=<home>/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0 --set cut43-inputs=<Cut 43 gate registry, operator-held local file> --set cut43-aa-record=E:/ledgr-tmp/ws3-ws9-cut64-base/aa/attempt-1 --set cut43-aa-observations=E:/ledgr-tmp/ws3-ws9-cut64-base/aa-observations --set cut33-inputs=<verified-opening registry, operator-held local file> --set v2-duckdb=2.0.1 --set aa-shape-cell=run_10x7200 --set cut56-dependency-library=<the user library of the environment lines> --set cut56-base-library=<provisioned Cut 56 base library> --set cut56-candidate-library=<provisioned candidate library> --set grid-descriptor=<operator-held file> --set grid-descriptor-5y=<operator-held file> --set grid-10=<operator-held file, the 10-candidate grid of the full-history window> --set reads-descriptor=<operator-held file> --set reads-largest-descriptor=<operator-held file>
 ```
+
+The candidate `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6` is the product commit
+under measurement. It is NOT this checkout's commit: this checkout is the
+campaign branch, which carries the runner, the sheets and the protocols.
+
+`grid-10` is exactly the 10-candidate grid file that `grid-descriptor` (the
+full-history window) selects; the profile pair is checked against a record
+made with that file. Quote every `--set` value that contains a space. The
+report folder must not exist, or must be empty.
 
 The dry run is the same call with `--dry-run --now=<local time>
 --simulate=host_check:pass` and its own report folder. It counts only if
@@ -72,7 +97,9 @@ an ordinary install of the same commit fails the row's preflight.
 
 If the window is closed during the run, the runner dies without its final
 step: no report files, the power plan stays on High performance, nothing
-restarts. Recovery is by hand: `night/restore_plan.R`, then a process list.
+restarts. Recovery is by hand, from this checkout's root:
+`& 'C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe' dev/audit/ws3_ws9/night/restore_plan.R`,
+then a process list.
 A closed window is an ended attempt, not a reason for a second launch.
 
 ## Before the launch
@@ -84,9 +111,10 @@ As `night1_launch.md`, section "Before the launch", with these changes:
 - Item 4, work labels under the mask: also the assembly cells on both
   provisioned libraries and the short-book cell on both arms.
 - Item 7, the dry run: at any hour, with `--until`.
-- Disk: `sharadar_grids` leaves four store copies per run, about 58 GiB for
-  its 24 runs, on the report drive. The runner's 20 GiB floor is checked
-  before the row, not during it.
+- Disk: at least 150 GiB free on the report drive before the launch.
+  `sharadar_grids` alone leaves four store copies per run, about 58 GiB for
+  its 24 runs. The runner's 20 GiB floor is checked before a row, not during
+  it.
 - `short_book_split` refuses from a checkout with LF files (its helper pin
   is the digest of the CRLF bytes). This checkout is CRLF.
 

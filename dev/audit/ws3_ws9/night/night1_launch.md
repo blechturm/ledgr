@@ -94,7 +94,8 @@ variables, so the declared environments are equal.
 
 Locale, user library, Rtools prefix and `R_LIBS` are as at the calibration.
 The environment variables conflict with no registered protocol. The
-processor mask does, for the two version-comparison rows.
+processor mask did, for the two version-comparison rows, until the
+correction registered at `6d477afb2`; it conflicts with none now.
 
 Found on 2027-01-01 by exercising the version-comparison cells untimed:
 without the five variables every cell of `b_aa` and `b_compare` stops in its
