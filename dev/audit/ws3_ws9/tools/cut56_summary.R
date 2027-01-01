@@ -1,9 +1,9 @@
 # Own workload-result summary, beside (and not a replacement for) check.R.
 # Rscript --vanilla cut56_summary.R <sidecar-directory> [...]
 cut56_summary <- function(rows) {
-  stopifnot(all(c("pid", "kind", "build") %in% names(rows)),
-    !anyNA(rows[c("pid", "kind", "build")]),
-    !anyDuplicated(rows[c("pid", "kind", "build")]))
+  stopifnot(all(c("pid", "slot", "kind", "build") %in% names(rows)),
+    !anyNA(rows[c("pid", "slot", "kind", "build")]),
+    !anyDuplicated(rows[c("slot", "kind", "build")]))
   sentence <- paste("Record explicitly that this fixture primarily qualifies the assembly",
     "workload and provides limited independent economic assurance because none of its candidates closes a trade.")
   stopifnot(nrow(rows) > 0L,
