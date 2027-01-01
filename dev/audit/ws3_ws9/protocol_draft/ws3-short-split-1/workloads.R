@@ -65,7 +65,7 @@ short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
     !anyDuplicated(vapply(x[["stores", exact = TRUE]], `[[`, "", "path")))
   for (s in x[["stores", exact = TRUE]]) stopifnot(identical(s[["before_create", exact = TRUE]], FALSE), sum(names(s) == "runs") == 1L,
     identical(s[["runs", exact = TRUE]], character()),
-    identical(s[["path", exact = TRUE]], s[["actual", exact = TRUE]]), file_test("-f", s[["path", exact = TRUE]]))
+    identical(s[["path", exact = TRUE]], s[["actual", exact = TRUE]]))
   rows <- vapply(x[["persisted", exact = TRUE]], function(p) paste(p[["rows", exact = TRUE]], collapse = "/"), "")
   if (length(unique(rows)) != 1L) stop("short books: persisted rows differ")
   work <- paste(work, "persisted", rows)
@@ -174,6 +174,10 @@ short_series <- function(args, work_dir, observe = function(...) NULL) {
   x$seconds <- c(series = if (timed) sum(seconds) else NA_real_)
   x$work <- paste("books", n, x$clocks$work[[1L]], setup$input_digest)
   saveRDS(x, output) # Preserve even a rejected observation, before checking it.
+  # Only this live process can test that each store is a file at its intended
+  # path: the harness removes the slot folder afterwards, so a replayed check
+  # of the record cannot.
+  for (s in stores) if (!file_test("-f", s$path)) stop("short books: store missing at intended path")
   short_check(x)
   utils::write.csv(x$clocks, sub("[.]rds$", "_books.csv", output), row.names = FALSE)
   x
