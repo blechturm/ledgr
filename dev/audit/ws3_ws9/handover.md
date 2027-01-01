@@ -25,8 +25,8 @@ Authority: plan branch, update 130 and the coordinator's message of
   (`walk-trial-4.ps1`, folder `E:/ledgr-tmp/night-prep/private-fg-smoke-4`):
   book, schedule (15.1 min, two observations, peak 1.77 GiB), schedule-check,
   aggregate (one cell, count 2, pass). The sheet line went to the coordinator:
-  `night2.csv` line 9 with 16 and 32 minutes. No sheet file is committed and
-  no window is authorized; the window is the maintainer's.
+  `night2.csv` line 9 with 16 and 32 minutes. No window is authorized; the
+  window is the maintainer's.
 - **Window C prepared, NOT authorized (00:33):** sheet
   `night/repeat_window_c.csv` on the campaign branch (`213088d60`, pushed),
   launcher `E:/ledgr-tmp/night-prep/campaign-launch/repeat-window-c-launch.ps1`
