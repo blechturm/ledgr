@@ -1,5 +1,12 @@
 # WS12 · Editorial preparation and release lead handoff
 
+## January 1 · documentation refresh
+
+WS12 started at 09:27 CET under updates 90–91, 95–96 and 101.
+One floating slot, shared mode, serial preparation on `a919d16d1`.
+The qualified campaign build `ebc9cb24a` stays separate. Production
+rendering awaits the coordinator’s instruction.
+
 ## Update 89 · consolidated WS136 visual review
 
 **Final visual acceptance granted on 31 December 2026.** The maintainer
