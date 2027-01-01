@@ -8,10 +8,19 @@ platforms.**
 `21db2f952e45269b3dca11a6fbb85d84e4ba4b5869dd48dba037cca92c0156c7`. Both runs
 checked that checksum first and ran from a clean checkout of that commit.
 
+**Settled tree.** This is the qualification that the close review of
+2026-12-30 left open (its required patch 4): Cut 65, WS136 and the lint cleanup
+are integrated. Since the reviewed commit `adf461f3e`, `DESCRIPTION` and the
+whole folder `dev/bench/v0_2_3_install_floor` are unchanged, so the reviewed
+graph of 107 packages is the candidate's graph.
+
 **Libraries.** Copies of the two libraries restored from the manifest on
-2026-12-30 (manifest SHA-256
-`0783288c4714caf8f96d83ad48fec3f306097650e71f3b8a32855e214b8ddeee`, unchanged).
-`verify.R` printed `VERIFY_OK` on each copy before its run.
+2026-12-30. `verify.R` printed `VERIFY_OK` on each copy before its run. The
+manifest's SHA-256 is
+`ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c` with line
+feeds (Ubuntu) and
+`0783288c4714caf8f96d83ad48fec3f306097650e71f3b8a32855e214b8ddeee` with Windows
+line ends; the review showed that nothing else differs.
 
 | Step | Windows, R 4.6.1 | Ubuntu 24.04 (WSL), R 4.6.0 |
 | --- | --- | --- |
