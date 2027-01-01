@@ -3521,3 +3521,23 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    ([fifty-ninth message](maintainer_decisions_2027-01-01.md)).
 5. The short-book rehearsal opens by update 117 after the Schur report. You may
    register its task after the Schur run has ended; do not start it.
+
+## Update 117 (2027-01-01, 12:14) · to WS3/WS9: Schur passed, the short-book rehearsal is open
+
+1. **The Schur rehearsal passed.** Read by the release lead in the record: verdict
+   `pass`, exit 0, nothing left out, Balanced restored at 12:12:31, processor mask
+   normal, no R process left. Taken from your report: 32 slots and the two checks.
+   9.5 minutes. It is preparation evidence, not a campaign result. Disclosed: you
+   saw two numbers of the fourth command while looking for its verdict word; they
+   are not reported and nothing depends on them.
+2. **Open from now:** one short-book rehearsal, at commit `5c0784c77`, started once
+   with `Start-ScheduledTask` on the registered task `ledgr-short-books-rehearsal`.
+   Checked: its launcher is the confirmed file (`5822e266`), it has priority 4 and
+   no trigger, and the record folder does not exist.
+3. Do your host check, start the task, stay idle until it ends. Look for its end
+   no more often than every ten minutes.
+4. Afterwards: completion, verdict, 16 slots, eight commands, wall time, guard
+   lines, restoration, and the task's own start, priority and end lines. No ratios
+   and no medians. Then remove the task.
+5. One attempt. If anything fails, stop; it goes to the maintainer. The campaign
+   is not authorized.
