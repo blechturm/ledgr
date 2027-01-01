@@ -1877,6 +1877,37 @@ and storage design here. See [H114](#h114) for publication and
 how much time goes to [feature preparation](#h126) and how much to
 [reconstructing accounting results](#h128)?
 
+**2027-01-02.** Which of the writes around a saved run can be combined or
+dropped without losing evidence? The [saved-run assessment](https://github.com/blechturm/ledgr/blob/7d3877540/dev/audit/ws3_ws9/short_run_assessment.md)
+answers what was added and leaves open what each part costs. One question
+covers short runs and Schur. The [roadmap](ledgr_roadmap.md#saved-run-cost)
+holds the sequence.
+
+- **Measured.** A short saved book takes 0.642 s against 0.387 s on v0.2.2.
+  A saved Schur run takes about 0.09 s more than on `19c05266`. Neither
+  comparison shows a slower fold.
+- **Counted.** One short book went from 72 to 178 statements and from 4 to
+  19 append calls. Source reading gives 11 append calls on `19c05266`. Six of
+  the eight added later store typed parameters (Cuts 54 and 55).
+- **Shared in part.** Both comparisons pay for the later additions. The
+  diagnostic records of Cut 43 belong to the short-run difference only.
+- **Not known.** No record times any part on the candidate. The number of
+  append calls is the strongest lead, from counts and an exploratory probe.
+
+Candidates, none with a measured saving: one parameter batch in place of
+three; a cheaper route inside the append helper; the second empty summary
+write on a fresh attempt; one engine fingerprint per session; repeated
+marker, settings and axis reads within one operation ([H110](#h110)). Each
+must keep the owner's transaction, recovery and the stored evidence. History
+access at 500 instruments has no record.
+
+The [campaign](https://github.com/blechturm/ledgr/blob/24760e41e/dev/release/v0.3.0/messages.md)
+(update 120) measured the first verified open against `be7c1d873`: 476.0 ms
+more with 800,000 synthetic facts, 7.1 ms more on the Sharadar input. The
+maintainer accepted the verified-opening and Schur costs for v0.3.0 only.
+The first 2026-12-30 note below keeps the options for verified opening and
+what is known about real data.
+
 **2026-12-31.** What do registration, diagnostic setup and validation,
 certification, transactions, checkpoints and saving features each cost,
 and how do they grow with the store? How does a run behave when stopped on
