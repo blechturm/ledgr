@@ -5,7 +5,45 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 11:05, 2027-01-01 (newest of all)
+## State at 11:34, 2027-01-01 (newest of all)
+
+Campaign branch `5c0784c77`, tree clean. Nothing is authorized to launch.
+
+- Maintainer's direct decisions today (to this session, passed verbatim to
+  the release lead): higher limit for `synthetic_grids` (170 / 260, on the
+  sheet at `12c53feb0`); the refused Schur launch does not count as the
+  attempt; short-book rehearsal and campaign start through the Windows
+  scheduler ("2: yes", "3: scheduler"); campaign authorization "pending";
+  `walk_forward_private` deferred (its one trial refused:
+  `expected_run_mismatch`, after the study's own check had passed).
+- The Schur launch at 11:13 was refused at the argument check: the runner
+  allows `--until` at most 24 hours ahead. NO launch with
+  `--until=2027-01-02T12:00:00` before 12:00. Last dry run before any launch
+  uses the real clock (no `--now`).
+- At 12:00: real-clock dry run of the Schur line (scratchpad `run-in.ps1`
+  from the campaign root, with `--dry-run --simulate=host_check:pass`) and of
+  the short-book launcher (`-DryRun`). Report both; the release lead then
+  opens the Schur period by numbered update. Schur is launched from this
+  session as on 2026-12-31; short books through the scheduler.
+- Scheduler files (local, `E:/ledgr-tmp/night-prep/campaign-launch/`):
+  `campaign-launch.ps1` and `short-books-rehearsal-launch.ps1` (real, with
+  placeholder copies the release lead checked; digests sent),
+  `campaign-task.ps1` (registers one on-demand task: priority 4, interactive,
+  no limit; start with `Start-ScheduledTask -TaskName <name>`, remove with
+  `Unregister-ScheduledTask`). Test passed: parent chain below the service
+  host, Normal priority, ran 10 min 52 s on its own; test task removed.
+  For a real run register without `-DryRun`, `-Probe`, `-HoldSeconds`.
+- Gate precheck for the report folder
+  `E:/ledgr-tmp/night-prep/campaign-2027-01-01/run-1`: done, SHA-256
+  `B12B7DBC...656E`; the release lead's applicability statement stands while
+  registry, stores, packages and the ten harness files are unchanged.
+- Labels on the final tree: Cut 43 10 of 10, version comparison 8 of 8,
+  assembly 2 of 2, short books 1 of 1; preflight passes.
+- Synthetic trial stopped after command 5 (file `STOP` still in its report
+  folder: delete it before resuming with `row_resume.R` from command 6).
+  Resume only after the rehearsals and if time allows before the launch.
+
+## State at 11:05, 2027-01-01 (superseded where the section above differs)
 
 Campaign branch `337312b7a`. Nothing is authorized to launch. Read on the
 plan branch: updates 111 to 114 (maintainer's fifty-fifth and fifty-sixth
