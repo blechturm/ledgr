@@ -1228,7 +1228,8 @@ test_that("an instrument excluded from a history read still receives its target 
     fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
     expect_identical(fills$instrument_id, "AAA")
     expect_identical(fills$qty, 1)
-  }, decision_observed = function(event) { excluded[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    excluded[[event$key]] <- event$value })
 })
 
 # The fold checks each target with its run-constant axis predicate and axis

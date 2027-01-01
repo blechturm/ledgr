@@ -107,7 +107,8 @@ test_that("FAILED inventory rows expose retained real completion and run info re
     expect_identical(calls$n, invoked)
     after <- lapply(stats::setNames(tables, tables), function(table) DBI::dbReadTable(con, table))
     expect_identical(after, before)
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 test_that("scheduled completed readers verify declarations and counts while unfinished counts may be missing", {

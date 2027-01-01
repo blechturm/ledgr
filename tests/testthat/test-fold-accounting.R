@@ -660,7 +660,8 @@ test_that("a lifetime terminal posts one disposition before the decision, at its
     expect_identical(seen$aaa, c(5, 5, 5, 0, 0))
     expect_identical(nrow(run$fills), 0L)
     expect_identical(run$equity$cash[[4L]], 1000 + 60)
-  }, decision_observed = function(event) { seen$aaa <- c(seen$aaa, event$value) })
+  }, decision_observed = function(event) {
+    seen$aaa <- c(seen$aaa, event$value) })
 })
 
 test_that("a fill's fee is split over its close and open legs in proportion to their quantities, close leg first", {

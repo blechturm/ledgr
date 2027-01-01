@@ -655,7 +655,8 @@ test_that("carried test windows continue entry and exit anchors and bar ages fro
     # 1000 - 15 + 16 - 17 = 984 cash carries; one share marks at 21 to 23.
     expect_identical(wf$test_runs[[3]]$config$opening$cash, 984)
     expect_identical(ledgr::ledgr_results(wf$test_runs[[3]], "equity")$equity, c(1005, 1006, 1007))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("a fold before any training selection runs no test and the next fold opens from the original opening", {

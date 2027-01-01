@@ -293,7 +293,8 @@ test_that("the strategy sees decision-time values only, and the fill takes the n
     expect_true(all(c(10, 11, 1000) %in% first))
     fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
     expect_identical(fills$price[[1L]], 777)
-  }, decision_observed = function(event) { seen$values[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen$values[[event$key]] <- event$value })
 })
 
 test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
@@ -674,7 +675,8 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
     expect_identical(sweep$valuation_state, "stale")
     expect_identical(sweep$frozen_instrument_sessions, 0L)
     expect_identical(sweep$assumed_terminal_outcomes, 0L)
-  }, decision_observed = function(event) { calls$ts <- c(calls$ts, event$value) })
+  }, decision_observed = function(event) {
+    calls$ts <- c(calls$ts, event$value) })
 })
 
 test_that("scheduled skips bind and settle dividends and a failed scheduled attempt restarts to clean economics", {

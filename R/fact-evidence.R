@@ -101,7 +101,8 @@ ledgr_civil_view <- function(rows) {
   all <- do.call(rbind, parts)
   # Canonical row names are local to the declaration, never the source vector.
   parts <- split(all[-1L], all$group)
-  view[present] <- lapply(parts, function(x) { rownames(x) <- NULL; x })[groups]
+  view[present] <- lapply(parts, function(x) {
+    rownames(x) <- NULL; x })[groups]
   view
 }
 

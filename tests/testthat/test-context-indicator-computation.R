@@ -29,7 +29,8 @@ indicator_values <- function(features, id) {
     if (inherits(bt, "error")) return(bt)
     close(bt)
     unname(unlist(mget(sort(ls(seen)), envir = seen)))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 }
 
 test_that("an indicator definition refuses invalid IDs, functions, widths, params and impure functions as recorded", {
@@ -206,7 +207,8 @@ test_that("post-warmup NA is accepted on the fn path, while NaN and Inf fail the
       expect_identical(runs$status[runs$run_id == "bad-output"], "FAILED")
       expect_identical(calls$n, 0L)
       ledgr::ledgr_snapshot_close(exp$snapshot)
-    }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+    }, strategy_called = function(event) {
+      calls$n <- calls$n + 1L })
   }
 })
 

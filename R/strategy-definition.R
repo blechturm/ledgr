@@ -125,7 +125,7 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
   if (!is.null(reason)) problems$policy <- reason
   packages <- sort(unique(scope$qualified$package), method = "radix")
   packages <- packages[!vapply(packages, ledgr_strategy_package_is_tier1, logical(1))]
-  rng <- sort(intersect(c(scope$calls,scope$values,scope$qualified$name),
+  rng <- sort(intersect(c(scope$calls, scope$values, scope$qualified$name),
                         ledgr_strategy_ambient_rng_functions()), method = "radix")
   if (length(declared)) {
     # Helper edges are verified by the graph walk in each original scope.
@@ -158,7 +158,7 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
   tier <- if (!allowed) "tier_3" else if (length(packages) || length(rng)) "tier_2" else "tier_1"
   notes <- c(if (length(scope$model)) paste("Model-data names not inspected:", paste(scope$model, collapse = ", ")),
              if (length(rng)) paste("Ambient RNG calls:", paste(rng, collapse = ", ")),
-             if (length(packages)) paste("Direct packages:",paste(packages, collapse = ", ")))
+             if (length(packages)) paste("Direct packages:", paste(packages, collapse = ", ")))
   reason <- if (!allowed) paste(unlist(problems, use.names = FALSE), collapse = " ") else
     if (length(notes)) paste(notes, collapse = " ") else "Static preflight checked source and lexical bindings."
   preflight <- structure(list(

@@ -66,7 +66,8 @@ test_that("preparation refuses a look-ahead definition as recorded before any pa
       expect_identical(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s WHERE run_id = 'lookahead-refusal'", table))$n, 0,
                        label = table)
     }
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 test_that("a series_fn that leaks the final close is refused and its causal twin passes", {
@@ -195,7 +196,8 @@ test_that("a precompute payload resolves factories per candidate, dedupes by fin
     rm(list = ls(seen), envir = seen)
     expect_identical(ledgr::ledgr_sweep(exp, grid)$final_equity, sweep$final_equity)
     expect_identical(read("c"), c(NA, NA, NA, 112.5, 113.5))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("a precompute payload is refused for another snapshot, universe, labels, engine or feature set as recorded", {

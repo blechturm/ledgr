@@ -174,7 +174,7 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
       if (pkg == "base" && !is.null(actual) && actual$package == "base") next
       value <- ledgr_strategy_export(pkg, name)
       if (!is.null(actual) && !identical(actual$value, value)) {
-        problems[[name]] <- sprintf("%s masks %s::%s. Qualify or rename it.",name,pkg,name)
+        problems[[name]] <- sprintf("%s masks %s::%s. Qualify or rename it.", name, pkg, name)
         next
       }
       if (pkg != "base") {
@@ -191,7 +191,7 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
       value <- if (pkg == "base") ledgr_strategy_export("base", name) else bindings[[name]]
     }
     if (name %in% scope$calls && !is.function(value)) {
-      problems[[name]] <- sprintf("%s::%s is not a function. Qualify or rename it.",pkg,name)
+      problems[[name]] <- sprintf("%s::%s is not a function. Qualify or rename it.", pkg, name)
     }
   }
   order <- order(names(providers) %||% character(), method = "radix")

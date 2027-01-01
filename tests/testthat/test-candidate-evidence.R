@@ -8,7 +8,7 @@ test_that("walk-forward draws follow coordinates while evidence binds execution 
     cost_model_hash = "cost", risk_chain_hash = "risk", master_seed = 31L, fold_seq = 2L, window = "test")
   derive <- function(x) do.call(ledgr:::ledgr_walk_forward_candidate_identity, x)
   reference <- function(x) {
-    raw_hash <- function(x) as.raw(strtoi(substring(x, seq(1,63,2), seq(2,64,2)), 16))
+    raw_hash <- function(x) as.raw(strtoi(substring(x, seq(1, 63, 2), seq(2, 64, 2)), 16))
     wire <- serialize(list("ledgr.candidate_seed", 1L, "walk_forward", x$master_seed,
                            x$fold_seq, x$window, raw_hash(x$params_hash), raw_hash(x$feature_params_hash)),
                       NULL, version = 2L)
@@ -214,7 +214,8 @@ test_that("reviews require an explicit choice and check the ranking, issues and 
   before <- .Random.seed
   expect_identical(pick(review, 3L), pick(review$ranked, 3L))
   expect_identical(.Random.seed, before)
-  pick(review, { stats::runif(1); 1L })
+  pick(review, {
+    stats::runif(1); 1L })
   after <- .Random.seed
   set.seed(975L)
   stats::runif(1)

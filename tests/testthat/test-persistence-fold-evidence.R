@@ -171,7 +171,8 @@ test_that("durable restarts preserve carried entry and exit anchors and absolute
       expect_identical(field("age_exit"), if (carried) c(0, 1, 2, 0, 1, 2) else c(Inf, Inf, Inf, 0, 1, 2))
       expect_identical(field("price"), if (carried) c(10, 32 / 3, 12, NA, 15, 15) else c(NA, 12, 12, NA, 15, 15))
       close(bt)
-    }, anchor_observed = function(event) { seen$rows[[event$key]] <- event$value })
+    }, anchor_observed = function(event) {
+      seen$rows[[event$key]] <- event$value })
   }
 })
 
@@ -1076,7 +1077,8 @@ test_that("deciding pulses without context cells store no header and compute no 
         cost_model = ledgr::ledgr_cost_zero()))
       on.exit(close(bt), add = TRUE)
     }, ledgr_member_digest = function(...) stop("zero context was digested"), .package = "ledgr")
-  }, empty_context_seen = function(e) { calls <<- calls + 1L })
+  }, empty_context_seen = function(e) {
+    calls <<- calls + 1L })
   expect_identical(calls, 3L)
   con <- disposable_connection(snapshot$db_path)
   expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM run_diagnostic_pulses")$n, 0)

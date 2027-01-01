@@ -101,7 +101,8 @@ test_that("preflight traverses both paths, defaults and nested scopes without ex
   expect_false(grepl("params|ctx", report$helper_call))
   captured <- 17
   refused <- list(function() one_fn(), function() captured, function() get("x"),
-                  function() { n <<- 1 }, function(x) x$.history, function() getOption("foo"))
+                  function() {
+                    n <<- 1 }, function(x) x$.history, function() getOption("foo"))
   reasons <- c("Helper cycle", "captured resolves to user data", "Forbidden calls or RNG mutation: get",
                "global assignment", "private context internals", "option access: getOption")
   for (i in seq_along(refused)) {
@@ -118,7 +119,9 @@ test_that("preflight traverses both paths, defaults and nested scopes without ex
 
 test_that("call fallback differs from reading a value and respects an original local", {
   local_fn <- function(x) x + 1
-  root <- function(ctx, params) { local_fn <- 0; local_fn(1) }
+  root <- function(ctx, params) {
+    local_fn <- 0; local_fn(1)
+  }
   bundle <- list(local_fn = local_fn)
   expect_true(ledgr::ledgr_strategy_preflight(root, bundle)$allowed)
   environment(root) <- new.env(parent = baseenv())
@@ -127,7 +130,9 @@ test_that("call fallback differs from reading a value and respects an original l
   value <- function(ctx, params) vapply(1, local_fn, numeric(1))
   environment(value) <- environment(root)
   expect_false(ledgr::ledgr_strategy_preflight(value, bundle)$allowed)
-  local <- function(ctx, params) { local_fn <- function(x) 7; local_fn(1) }
+  local <- function(ctx, params) {
+    local_fn <- function(x) 7; local_fn(1)
+  }
   expect_length(ledgr::ledgr_strategy_preflight(local, bundle)$reachable, 0)
 })
 

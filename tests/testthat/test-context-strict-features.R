@@ -429,7 +429,8 @@ test_that("a custom indicator with a built-in ID runs its own function, in any o
       }, features = list(feature), opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
       close(ledgr::ledgr_run(exp, run_id = run_id))
       unname(unlist(mget(sort(ls(seen)), envir = seen)))
-    }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+    }, decision_observed = function(event) {
+      seen[[event$key]] <- event$value })
   }
   # Day 3 to 5: SMA(3) of 101 to 103, 102 to 104, 103 to 105.
   expect_identical(read(ledgr::ledgr_ind_sma(3), "builtin-first"), c(NA, NA, 102, 103, 104))
@@ -472,5 +473,6 @@ test_that("feature values reach the strategy identically in a run and in a sweep
     }
     # Session 4 (2021-01-07): AAA's SMA(2) of 11 carried and 13 is 12.
     expect_identical(seen[["run 2021-01-07T21:00:00Z"]][["AAA"]], 12)
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })

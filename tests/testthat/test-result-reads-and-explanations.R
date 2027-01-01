@@ -131,7 +131,8 @@ test_that("unchanged targets explain as no action and explanations survive reope
     expect_identical(calls$n, n)
     expect_error(ledgr::ledgr_run_explain(reopened, "AAA", "2019-01-01"),
       class = "ledgr_run_explanation_unavailable")
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 expect_explanation_print <- function(x) {
