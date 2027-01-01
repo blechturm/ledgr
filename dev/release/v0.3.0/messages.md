@@ -3176,3 +3176,17 @@ narrower than the release lead's proposal; where they differ, it governs.
    09:00 regardless. No timing runs are possible in this period.
 7. Unchanged: quiet host from 21:20; the Schur repeat opens by its own
    update; no campaign night is authorized.
+
+## Update 101 (2027-01-01, 04:53) · to WS3/WS9 and WS12: candidate qualified with current dependencies
+
+1. q15 passed on `ebc9cb24a` ([record](qualification_q15.md)). The commit
+   stays the candidate; install, labels and precheck need no repeat.
+2. Still running on the same archive: the minimum-version checks on Windows
+   and Ubuntu. A failure there would reopen the candidate.
+3. The Cut 43 calibration still applies to this candidate
+   ([statement](cut43_calibration_applicability.md)). The window capture on
+   the evening must match it.
+4. WS12: build from `a919d16d1` as booked. The final render uses
+   `ebc9cb24a`, unless a later update names another commit.
+5. Item 5 of update 100 stays in force: nothing is registered before the
+   maintainer's answer.
