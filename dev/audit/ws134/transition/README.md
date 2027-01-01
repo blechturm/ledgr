@@ -30,3 +30,21 @@ and legacy preflight with the saved record, and invokes the standalone CLI
 with its existing self-tests. Review copies and output go to scratch.
 The log captures both exit codes for each shared witness. Pending review
 matches exit 2 and emit no gate success marker.
+
+## Rehearsal of the accepted state
+
+`accepted_rehearsal.log`, 2027-01-01. The witnesses above cannot show the
+state after acceptance: the definitive record was built before the checkers
+changed, so a normal run refuses it. A throwaway clone of `b2a6cfcbe` therefore
+set the one word `pending` to `accepted` in its own scratch commit and ran the
+commands of the certification form, with a fresh build and without `--accept`.
+Both commands exited 0 with their success markers, with no difference from the
+target. The reference blob was unchanged. After acceptance `--review-pending`
+refuses. This is a rehearsal of the mechanism. It is neither the maintainer's
+acceptance nor one of the two certification clones.
+
+## Earlier sources
+
+- The LDG-3462 [diagnostic](../diagnostic/) on `f305e6fc`.
+- The Cut 64 identity rehearsal, `dev/release/v0.3.0/identity_rehearsal_cut64.md`
+  on `plan/release-v0.3.0`.

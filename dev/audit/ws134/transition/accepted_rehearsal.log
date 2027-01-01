@@ -1,0 +1,19 @@
+Scratch clone of b2a6cfcbeb91a2623795a9abc74488c2e20280e3, R 4.6.1, LEDGR_INTERNAL_DEBUG=1,
+LC_ALL=English_United States.utf8. Only change, in a scratch commit:
+identity_transition.json "acceptance": "pending" -> "accepted".
+
+pin blob before: f2563a8c7822d37390eaf62149a9eda002f3ed49
+--- run_release.R --release terminal <clone> <out>: exit 0
+Interrupt at 1998-07-17T21:00:00Z FAILED Run interrupted before completion. No partial output.
+Exact reopen and restart: 678 events, 504 equity rows, 17017 diagnostics.
+Session 1 eligible 30 reserved 0 budget 980000 T01 units 653
+Session 127 eligible 29 reserved 31630.1076 budget 955900.466122 T01 units 547
+LEDGR_TERMINAL_RELEASE_OK events=678 dispositions=3
+--- check_terminal_record.R <out>/terminal_release.json --repo=<clone> --self-test: exit 0
+LWREG_TERMINAL_CHECK_OK
+--- check_terminal_record.R <out>/terminal_release.json --repo=<clone> --review-pending: exit 1
+Error in terminal_transition_target(repo, script, review_pending) :
+  LDG-3463 is already accepted
+Execution halted
+pin blob after: f2563a8c7822d37390eaf62149a9eda002f3ed49
+rows in terminal_diff.csv: 0
