@@ -3962,3 +3962,23 @@ need a figure that is not in the table.
    run, and launches nothing.
 5. **Deletion confirmed** under the fifty-seventh message: six store copies of the two
    trials (3.68 GiB). Records, logs and aggregates stay.
+
+## Update 134 (2027-01-02, 00:41) · to ALL: exclusive window C OPEN for the private walk-forward
+
+Source: [sixty-eighth message](maintainer_decisions_2027-01-02.md).
+
+1. **WS3/WS9: launch `walk_forward_private` now.** Sheet `repeat_window_c.csv` at
+   `213088d60`, launcher SHA-256 `fa7f8d24`. One attempt, no retry. Estimate 16, limit 32
+   minutes. Your start script's checks decide; if one refuses, do not launch and report.
+   The dry run of 00:33 stands only if nothing has changed since; otherwise repeat it first.
+   If the launch has not happened by 00:55, do not launch and report.
+2. **Host at 00:41, checked by the release lead:** no R, Python or Quarto process, Balanced
+   plan, load 6 percent, 33.9 GiB of memory free, no Codex session of today. The Codex and
+   node processes present started between December 11 and 29 and are idle, as in windows A
+   and B.
+3. **WS12 and everyone else:** start nothing (no R, Python, Quarto, container, build or
+   Codex job) until the hand-back update. WS12's slot of update 131 resumes then.
+4. **Hand-back by message:** exit code, row verdict, start and end, and the three
+   restoration checks. The result tree is private; only `steps.csv`, `actions.csv`,
+   `not_reached.csv`, fixed labels and `aggregate.csv` are read.
+5. **LDG-3463 is accepted.** The record change, merge and closing follow after the window.
