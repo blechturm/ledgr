@@ -178,6 +178,59 @@ The memory record's slots do not make the record ready by themselves: its
 state files, qualification commands and night row are still to be written
 and confirmed.
 
+## 8. Night 2 preparation: what must move to the candidate
+
+Added 02:35. None of this is started; every item changes a confirmed or
+draft file and needs its authorization, one implementation round and one
+confirmation. "Stand-in" is `5bec69a3e7e5846789bbb221d46d12dae865450d`.
+
+Build pins, public driver set (`night/measure/`), nine literals of the
+stand-in commit:
+
+| File | Lines | What the literal does |
+| --- | --- | --- |
+| `reads.R` | 8 | the build the driver accepts as installed |
+| `reads.R` | 79, 187 | the build written into each manifest and observation |
+| `reads.R` | 124, 152 | the build the checks require in a record |
+| `read-counts.R` | 48 | as above, in the counts check |
+| `reconstruction-peak.R` | 19 | as above, in the reconstruction check |
+| `walk-forward.R` | 41, 128 | required in the check; written into the record |
+
+Private set (`night/measure_private/`, frozen at `2ff9c5a20`): `reads.R`
+takes the commit from the launch and only defaults to the stand-in (line 6),
+so the private reads and walk-forward rows need no edit.
+`reconstruction-peak.R` line 19 carries the literal, but no private
+reconstruction row is on either sheet.
+
+Manifest digests: none is hard-coded. The six read manifests, their digests
+and the independent answers are produced inside the `reads` row by its build
+commands, and `reads_inventory.R` checks them before they are used. They
+regenerate when the row runs on the candidate. What has to be redone by hand
+is the qualification that rests on them: one shared-mode trial of the three
+rows on the candidate (reads 108 commands, walk-forward 5, reconstruction
+8; 10 minutes measured) and the morning replay of each published
+observation in check mode.
+
+Also bound to the stand-in:
+
+| File | What |
+| --- | --- |
+| `protocol_draft/ws3-short-split-1/workloads.R` lines 29, 30, 39 and `protocol.md` lines 5, 6 | the list of qualified builds (v0.2.2 and the stand-in) |
+| `protocol_draft/ws3-assembly-1/workloads.R` lines 22, 23 | the build map (Cut 56 base, "replacement" = the stand-in) |
+| the same file, lines 53, 54 | expected tree ids of `R`, `src`, `DESCRIPTION` and `NAMESPACE` per build |
+| the same file, lines 100 to 103 | expected root and engine digests per arm |
+
+The two protocol registrations that remain:
+
+| Protocol | For the row | Prerequisites |
+| --- | --- | --- |
+| `ws3-short-split-1` | `short_book_split` | The candidate named as qualified build in its two files; its independent qualification; then the four files copied unchanged to `dev/bench/timing/protocols/` and one confirmation. The launch needs `short-base-library` (the v0.2.2 install) and the same environment as night 1 |
+| `ws3-assembly-1` | `synthetic_grids` (its paired assembly part) | The candidate as the replacement build with its four tree ids and its expected root and engine digests, which only exist after a provisioned install of the candidate; the Cut 56 base and candidate installs and their dependency library; the pre-window archive check per build; then registration and one confirmation |
+
+Carried over from today: the binding private grid row should run under the
+same launch environment as its rehearsal, so that the rehearsal's prices
+transfer.
+
 ## 7. What I do today, in order
 
 1. Candidate steps for night 1 as soon as the commit exists; the sheet and
