@@ -20,10 +20,14 @@ launch line; it is not this checkout's commit.
 
 ## Launch
 
-This checkout at the confirmed commit, working tree clean. One fresh
-PowerShell window, no R process as parent, no script file. First the
-environment lines of `night1_launch.md`, section "Launch" (debug off, the
-five thread variables at 1, `R_LIBS` cleared). Then ONE line:
+This checkout at the confirmed commit, working tree clean. Started as one
+on-demand Windows scheduled task, in the way `campaign_launch.md` describes
+for the campaign (maintainer's decision of 2027-01-01: "yes"), so that this
+way of starting carries one real exclusive run before the campaign. The task
+runs the operator-held launcher file `short-books-rehearsal-launch.ps1`,
+which holds exactly: the environment lines of `night1_launch.md`, section
+"Launch" (debug off, the five thread variables at 1, `R_LIBS` cleared), the
+line `campaign_launch.md` adds, then this ONE line:
 
 ```
 & 'C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe' dev/audit/ws3_ws9/night/night.R --plan=dev/audit/ws3_ws9/night/rehearsal_short_books.csv --report=E:/ledgr-tmp/night-prep/rehearsal-short-books-2027-01-01/run-1 --until=2027-01-02T12:00:00 --set candidate=ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6 --set candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-ebc9cb24 --set short-base-library=<home>/ledgr-wt/ws3-ws9-env/lib-v0.2.2 --set duckdb-2.0.0-lib=<home>/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0
