@@ -1,0 +1,14 @@
+{
+  "repo": "E:/ledgr-tmp/ldg3463/clone-ebc9cb24a",
+  "commit": "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
+  "version": "0.3.0",
+  "library": "E:/ledgr-tmp/ldg3463/clone-ebc9cb24a/src/ledgr.dll",
+  "outputs": {
+    "src/cpp11.o": "50b0f1e45b25b7f67e01f2928b89ab4ccb0603b33dbbb202a1cd7f94cdcef573",
+    "src/history_compact.o": "30b6f83e7442a804a752ef2a162f1f7aed355f8ce5bb0c73d41c8078aea6cae5",
+    "src/spot_fifo.o": "62a12af6f422ffb028a066e7e981ca55f3762380b814bef5caf5c63adf6d8d5e",
+    "src/ledgr.dll": "c8f5dc44ef42e18e83b6540aadb9d0c775a0fd7cf8b7ac2dc61a6b3cd94b7277"
+  },
+  "compiler": "using C++ compiler: 'G__~1.EXE (GCC) 14.2.0'",
+  "command": "R CMD INSTALL --preclean -l \"E:/ledgr-tmp/ldg3463/tmp\\RtmpWAnuBK\\terminal-lib-8a405661e58\" \"E:/ledgr-tmp/ldg3463/clone-ebc9cb24a\""
+}
