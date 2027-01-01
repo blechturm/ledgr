@@ -114,7 +114,11 @@ short_series <- function(args, work_dir, observe = function(...) NULL) {
   n <- as.integer(args$n %||% "100"); reset <- identical(args$reset, "yes")
   flat <- identical(args$prices, "flat"); mode <- args$mode %||% "clock"; timed <- mode %in% c("clock", "reset")
   stopifnot(length(n) == 1L, !is.na(n), n >= 2L, n <= 100L, !reset || n >= 51L)
-  label <- args$label %||% paste0("slot_", Sys.getpid())
+  # A paired slot carries no label: its record is named by the harness slot
+  # number, because process ids repeat within a window. An untimed exercise has
+  # no slot number and uses its process id. An existing file is refused below.
+  slot <- sub("^--slot=", "", grep("^--slot=[0-9]+$", commandArgs(TRUE), value = TRUE))
+  label <- args$label %||% paste0("slot_", if (length(slot) == 1L) slot else Sys.getpid())
   stopifnot(grepl("^[A-Za-z0-9_-]+$", label))
   output <- file.path(Sys.getenv("WS3_SIDECAR"), paste0(label, ".rds"))
   if (file.exists(output)) stop("short books: output already exists")

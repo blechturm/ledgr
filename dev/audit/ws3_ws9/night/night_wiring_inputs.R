@@ -25,11 +25,12 @@ if (mode == "short-manifest") {
   # commands precede this step in the same fail-fast chain.
   stopifnot(length(args) == 4L, !file.exists(args[[2L]]))
   raw <- read.csv(args[[1L]], stringsAsFactors = FALSE)
+  # Records are named by harness slot number; a process id may repeat.
   stopifnot(nrow(raw) == 16L, all(raw$outcome == "ok"), !anyNA(raw$pid),
-    !anyDuplicated(raw$pid), all(raw$arm %in% c("base", "candidate")),
+    !anyNA(raw$slot), !anyDuplicated(raw$slot), all(raw$arm %in% c("base", "candidate")),
     sum(raw$arm == "base") == 8L)
   arm_build <- setNames(args[3:4], c("base", "candidate"))
-  paired <- data.frame(cell = raw$arm, repetition = raw$pair, file = paste0("slot_", raw$pid, ".rds"),
+  paired <- data.frame(cell = raw$arm, repetition = raw$pair, file = paste0("slot_", raw$slot, ".rds"),
     mode = "clock", build = unname(arm_build[raw$arm]), reset = FALSE)
   arms <- rep(names(arm_build), each = 2L)
   reps <- rep(1:2, times = 2L)

@@ -27,7 +27,9 @@ Reset closes the first store and creates/seals/verifies a fresh store at book 51
 its separately recorded overhead is outside the per-book sum. Run IDs are distinct.
 
 `WS3_SIDECAR` must name an existing directory. Each process writes a uniquely
-labelled RDS with all books and per-book clocks, plus a book CSV. Checks follow
+labelled RDS with all books and per-book clocks, plus a book CSV. A paired slot
+names its record by the harness slot number, `slot_<n>.rds` (the process id
+only when there is no slot number), and refuses an existing file. Checks follow
 all clocks: complete ordered equity axis, finite terminal equity, positive fills,
 lossless economic fill digest and equal work across all books and arms. Series
 and reset work strings must agree. Early 1-10 and late 91-100 summaries retain
@@ -60,7 +62,9 @@ completeness helpers are reused; its R guard/supervisor would violate one-own-R.
 
 The frozen workload pins the helper's SHA-256. It reads raw bytes once, refuses
 any digest difference, and parses/evaluates those same bytes. WS3_HELPERS may
-select a byte-identical copy only. A shared-helper merge requires a reviewed pin
+select a byte-identical copy only. The pin is the digest of the helper's bytes
+as this repository checks it out on Windows, with CRLF line endings; from a
+checkout with LF files the protocol refuses. A shared-helper merge requires a reviewed pin
 update and requalification. Actual held-connection threads/private runtime debug
 remain undisclosed. Commit interruption and exclusive phase/transaction/checkpoint
 experiments are proposed for deferral; no further observation pass is prepared.
