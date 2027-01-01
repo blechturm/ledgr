@@ -87,3 +87,23 @@ All existing substantive qualification requirements, governance, independent rev
 No gate, threshold, evidence obligation or confirmation may be weakened to achieve an earlier start. No speculative product changes or additional permanent infrastructure are authorized.
 
 The objective is to remove avoidable calendar delays while preserving the full integrity of the release evidence.
+
+# Forty-sixth message to the release lead: feature engine version may change once (2027-01-01, before 01:33)
+
+Asked "Do you approve the feature engine version changing once through the
+lint cleanup, with the before-and-after comparison extended as described?",
+the maintainer answered: "yes".
+
+**What was put to the maintainer.** The independent coverage check of Cut 75
+(fresh Codex session) returned CHANGES_REQUIRED. One of the 48 token-level
+fixes under `R/` adds braces in `ledgr_feature_adapter_ttr_candidates`
+(`R/indicator-ttr.R:1216`), whose deparsed body enters
+`ledgr_feature_engine_version()`. Sweeps store that value, and ledgr checks it
+before it reuses prepared features. The release lead checked all 48 against
+the 171 bound functions: no other fix reaches it. Features prepared with an
+earlier development build must be prepared again, as the v0.3.0 release notes
+already say for earlier changes of the value.
+
+**What is approved.** This one movement. The comparison on installed builds
+also covers the feature engine version, stored strategy sources and feature
+fingerprints. Any other movement still returns to the maintainer.
