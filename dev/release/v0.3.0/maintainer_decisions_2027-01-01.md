@@ -274,3 +274,22 @@ unresolved link, no ambiguous link.
 > No product changes, adapter changes or store rebuilds are authorized by this decision.
 >
 > Continue pursuing the January 1–2 overnight window. Binding night 1 remains subject to my separate explicit authorization.
+
+# Forty-ninth message to the release lead: one redundant pair of braces in the lint cleanup (2027-01-01, before 02:04)
+
+Context: after the layout commit (`e16e36adb`, local) one layout finding
+remains, `R/snapshot_adapters.R:302`. A standalone block opens there
+directly after a function definition. Whitespace cannot clear it, and
+removing the pair is none of the three approved transformations.
+
+> Approved.
+>
+> Remove the single redundant pair of braces in "ledgr_snapshot_from_df()" as an additional explicitly authorized mechanical transformation under Cut 75.
+>
+> Keep it in its own small commit, preserve statement order, comments and literal values, including the multiline SQL strings, and include it in the existing independent lint review.
+>
+> Retain the before-and-after identity comparisons, unchanged blocking lint configuration and all existing qualification requirements. Any unexpected identity movement or behavioural difference returns to me under the existing rules.
+>
+> No additional review round is required solely for this amendment.
+>
+> Proceed with the remaining work as planned.
