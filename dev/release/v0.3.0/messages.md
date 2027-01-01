@@ -3465,3 +3465,17 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    `night1_launch.md` lines 91 and 92 is out of date.
 5. Then the dry run with the real settings. Send me commit and record. I check
    the difference against this list; no further review session is needed.
+
+## Update 114 (2027-01-01, 10:58) · to WS3/WS9: fill reference accepted for one row, private trial released
+
+1. **`7e7e5048b` is accepted for `walk_forward_private` only**
+   ([record and dispositions](fill_reference_review.md)). The reviewer's two
+   findings do not let a wrong result pass.
+2. **The private trial of that row is released:** the row's own chain, masked,
+   the campaign's environment, one run. Report the fixed labels, wall time, peak
+   memory, and one more yes or no: are all traded quantities whole numbers?
+   If it refuses, stop and report; the row is then proposed for deferral.
+3. If it passes: merge the commit and add the row after `reads_private`, with
+   25 and 50 minutes, and check that the maxima still fit before noon.
+4. **Order:** the Schur rehearsal goes first if you are ready for it. No Codex
+   session of mine is running.
