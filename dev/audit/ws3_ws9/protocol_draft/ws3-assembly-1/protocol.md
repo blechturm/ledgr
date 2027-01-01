@@ -8,6 +8,10 @@ alternating fresh-process pairs per cell: 32 slots. Base ed259ed0 against the
 qualified candidate, one worker, debug off, UTC, the registered Windows host
 and unchanged shared harness. Both median candidate/base bounds remain 1.000.
 No candidate overlay. Historical folders are neither edited nor sourced.
+Both arms emit ledgr's advisory about missing precomputed features, once per
+sweep and twice per walk; the workload is unprecomputed on purpose. Both arms
+run on DuckDB 2.0.1 from the host library, as the original Cut 56 record did.
+"UTC" names the fixture's timestamps; the process time zone is the host's.
 
 The sweep seals and verifies five daily bars for A, then builds an experiment
 and a 1,000-setting strategy grid (n = 1:1000), seed 12, opening 1000, zero
