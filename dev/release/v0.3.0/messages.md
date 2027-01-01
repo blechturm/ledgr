@@ -3887,3 +3887,46 @@ absent from the retained trace returns a zero-row tibble in history mode", and
    into the campaign branch, then one private trial of the row.
 3. If the trial passes, send the sheet line (30 / 40 minutes). The exclusive window for it
    needs the maintainer's authorization.
+
+## Update 131 (2027-01-02, 00:08) · to WS12: January 2 slot, NEWS text on measured costs first; to all: Codex sessions
+
+**Running since 00:07:** the independent review of LDG-3463 and the source trace for the
+saved-run investigation. WS12 has the third session. Shared mode, no exclusive window.
+
+**WS12, in this order, on `prep/ws12-v0.3.0`:**
+
+1. **NEWS text on measured costs, needed before the freeze.** Put it in `shared-copy.md`,
+   at most 20 lines. The maintainer accepted these costs for v0.3.0 only and asked for
+   their disclosure in NEWS (sixty-fourth and sixty-sixth messages).
+
+   | What got slower | Measured | Compared with |
+   | --- | --- | --- |
+   | Many short saved runs in a row | 0.64 s against 0.38 s per run, in a series of 100; a fixed cost per saved run, outside the fold | v0.2.2 |
+   | One saved Schur study run | about 90 ms more per run; the fold itself shows no confirmed slowdown | the development build after Cut 51 (`19c05266`), not v0.2.2 |
+   | First `ledgr_snapshot_open(verify = TRUE)` in a fresh session, median paired difference | +15.3 ms (tiny synthetic bars), +16.0 ms (tiny synthetic facts), +476.0 ms (800,000 synthetic facts), +7.1 ms (Sharadar, default threads), +10.9 ms (Sharadar, one thread) | the development build after Cut 56 (`be7c1d87`), not v0.2.2 |
+
+   Rules for the text:
+   - Name the comparison build with every figure. Do not add the rows together and do not
+     present the two development comparisons as a change since v0.2.2.
+   - Give no cause for the saved-run cost. The investigation is open.
+   - Results and economics did not change. Say so once.
+   - Name the synthetic or Sharadar input as in the table, nothing more about private data.
+   - Say what it means for a researcher: many short saved runs pay the fixed cost each
+     time; `ledgr_sweep()` is the route for many candidates. Check that advice against the
+     current sweep guide before writing it.
+   - No speed claim against other packages, and no favourable figure in this section.
+   The release lead checks the figures and puts the text into `NEWS.md`.
+2. **Draft proposal for the documentation cut** (`docs_cut_proposal.md`, at most two
+   pages): every shipping file you want to change, which draft or patch hunk it comes
+   from, what overlaps with text already in integration, the order, the checks, and an
+   estimate. The cut is stage E, after the product freeze. It needs an independent cut
+   review and the maintainer's acceptance. Nothing ships from this update.
+3. **Base:** `integration/v0.3.0` at `f06569dab`. Its package code equals the candidate
+   `ebc9cb24a`; only the roadmap and the ticket register differ. The final render still
+   waits for the frozen commit.
+
+Announce start and stop on your branch. One session. Stop and hand back if item 1 would
+need a figure that is not in the table.
+
+**Already done:** Horizon entry H007 holds the verified-opening opportunities with the
+800,000-row case. The saved-run findings join it after the assessment.
