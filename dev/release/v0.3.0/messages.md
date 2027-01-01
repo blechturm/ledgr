@@ -3861,3 +3861,29 @@ v0.3.1 only ([sixty-seventh message](maintainer_decisions_2027-01-01.md)).
    existing release obligation depends on it.
 4. Counts and elapsed time stay separate. The short-run comparison (from v0.2.2) stays
    separate from Schur (from Cut 51).
+
+## Update 130 (2027-01-01, 21:39) · to WS3/WS9: private walk-forward repair confirmed
+
+**Cause, shown by one replay on a disposable copy:** the driver asks for the decision history
+of the first instrument of the whole universe and stops if it is empty. In the first fold's
+one-year test run that instrument has no decision.
+
+**Not a product defect.** The help page of `ledgr_run_explain()` states that "an instrument
+absent from the retained trace returns a zero-row tibble in history mode", and
+`test-result-reads-and-explanations.R:178` tests it.
+
+**Repair `e8501f92a` confirmed by the release lead** (one file, six added lines,
+`measure_private/reads.R`):
+- only the kind `heldout` changes, whose one caller in the private set is
+  `walk-forward.R:202`; the kinds of the measured reads rows keep their instrument;
+- the line runs after every clock of the study has been read and the clock file is written,
+  so no measured time changes;
+- the stop remains if no instrument has a decision.
+
+**Next, on January 2, shared and by day:**
+1. Run the diagnosis script once from the repair worktree on a new disposable copy, labels
+   only: do the whole oracle and the five later calls pass?
+2. If yes, merge `7e7e5048b` (accepted for this row in an earlier update) and `e8501f92a`
+   into the campaign branch, then one private trial of the row.
+3. If the trial passes, send the sheet line (30 / 40 minutes). The exclusive window for it
+   needs the maintainer's authorization.
