@@ -5,7 +5,47 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 10:02, 2027-01-01 (newest of all)
+## State at 10:50, 2027-01-01 (newest of all)
+
+Campaign branch `2860fae3c`. Nothing is authorized to launch. Everything
+below was read on the plan branch (updates 107 to 110).
+
+- Runner: `fix/night-until` (`4723a51e7`) merged. Every launch needs
+  `--until=2027-01-02T12:00:00`, once, plain local time; a call without
+  `--dry-run` is then live at any hour.
+- Registered today: `ws3-integrated-1` (`6d477afb2`), `ws3-assembly-1`
+  (`7134928ae`), `ws3-short-split-1` (`7960322f0`). All five registered
+  folders equal their drafts.
+- Combined sheet `night/campaign.csv` and note `night/campaign_launch.md`
+  (`ebcdec8b8`): 15 rows, estimates 482, maxima 1,162. Dry run dry and
+  passing (`E:/ledgr-tmp/night-prep/campaign-dry-2027-01-01/dry-1`). With the
+  release lead for confirmation. Scratchpad `make_campaign_sheet.R` rebuilds
+  it (`with-walk-private` adds that row at 25 / 50) and `campaign-dry.ps1`
+  holds every launch setting.
+- After the sheet's confirmation: take the Cut 43 precheck capture again
+  with the report folder `E:/ledgr-tmp/night-prep/campaign-<date>/run-1` and
+  send its SHA-256 to the release lead.
+- Private inputs (operator-held): grids `E:/ledgr-data/reference/v0.3.0-campaign-e-2`;
+  reads and walk-forward `...-campaign-fg-2` (`fg-1` is the failed first
+  attempt, unused). Private reads row and profile pair pass their own
+  commands on the candidate.
+- `walk_forward_private`: the driver's fill reference refused the rebalancing
+  study. Extension to several lots: `prep/n2-walkref` `7e7e5048b`, with the
+  release lead for a fresh independent confirmation. NO private input through
+  the changed driver before that. Cut-off about 15:00, else deferral. After
+  confirmation: merge, private rerun of the row's chain (scratchpad
+  `private-fg-chain.ps1`), then add the row to the sheet.
+- Privacy slip, disclosed: one console output listed private identifiers.
+  Do not open `tool-results/b7xhe3no1.txt` of this session; the maintainer
+  decides on it. Operator scripts wrap driver calls in `invisible()`.
+- Running: shared-mode trial of the `synthetic_grids` row from `n2-assembly`
+  (stops at the paired runner's host admission by design); its time replaces
+  the 94 on the sheet.
+- Schur rehearsal: note updated (`--until`, start on the maintainer's
+  release); dry run `dry-2` dry and passing. One attempt, by numbered update.
+- Codex briefs: see memory `codex-brief-obstacle-rule`.
+
+## State at 10:02, 2027-01-01 (superseded where the section above differs)
 
 Objective changed twice this morning (plan branch, maintainer's fifty-second
 and fifty-fourth messages; release lead's updates 105 to 107): BOTH campaigns
