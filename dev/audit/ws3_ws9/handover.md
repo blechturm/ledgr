@@ -5,7 +5,49 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 09:26, 2027-01-01 (newest of all)
+## State at 10:02, 2027-01-01 (newest of all)
+
+Objective changed twice this morning (plan branch, maintainer's fifty-second
+and fifty-fourth messages; release lead's updates 105 to 107): BOTH campaigns
+in one window, launched as soon as preparation is ready (fixed hours are
+dropped), one combined sheet, runner option `--until` (release lead's commit
+`95d271012` on `fix/night-until`, NOT merged before a numbered update).
+Nothing is authorized to launch. The Schur repeat runs on the maintainer's
+release of the computer, by numbered update, one attempt.
+
+- Proposed for deferral (with the maintainer): `sampler_neutrality`, the
+  compatibility record, H1, and Q11's phase and workspace evidence.
+- Piece A, public driver pins: `prep/n2-drivers` `fb0550960`, confirmed by
+  the release lead. Merge into the campaign branch after my trial of the
+  three rows (reads passed: 108 commands, 5.5 min; the other two running,
+  records `E:/ledgr-tmp/night-prep/n2-drivers/owner-trial-1`).
+- Piece B, `ws3-short-split-1`: `prep/n2-short` `a0f2163d5` (build, 16
+  threads, helper pin). Codex B2 is changing the evidence file names to the
+  harness slot number (also the `short-manifest` block of
+  `night_wiring_inputs.R`); review, commit, name the commit to the release
+  lead, then one shared-mode run of the whole row. Registration needs the
+  release lead's qualification and a numbered update.
+- Piece C, `ws3-assembly-1`: worktree `n2-assembly`, edits uncommitted.
+  Codex (third start) provisions the Cut 56 base freshly; if the pinned root
+  `41463f71...` is not reproduced, stop and bring both values to the release
+  lead. Nobody moves the historical pin.
+- Briefs and reports: `E:/ledgr-tmp/night-prep/n2-briefs/`, `n2-drivers/`,
+  `n2-short/`, `n2-assembly/`.
+- Private grid row on the candidate: helper PASS, one real cell through
+  schedule, check and aggregate PASS, dry run dry. Trials (shared mode,
+  masked): 100 candidates PASS, 8.6 min, sweep 476 s, peak 1.84 GiB; 1,000
+  candidates running. Four store copies per run stay on disk: about 58 GiB
+  for the row. Records `E:/ledgr-tmp/night-prep/private-grid-smoke-2/`
+  (private tree: labels and aggregate files only).
+- Mine next: private descriptors for reads and walk-forward (operator
+  script `prepare_reads_walk_real.R` in the scratchpad, not yet run; output
+  folder `E:/ledgr-data/reference/v0.3.0-campaign-fg-1`); the private
+  profile pair as a sheet row after `sharadar_grids` (it reads that row's
+  `n10_w1_r1.rds`); the combined sheet, its dry run, the launch note.
+- Transition check of update 104: `night/transition_check.R` and its
+  self-test exist untracked in the campaign worktree, paused.
+
+## State at 09:26, 2027-01-01 (superseded where the section above differs)
 
 - The blocker of 02:58 is closed. Maintainer's fiftieth message of
   2027-01-01 (plan branch `a1c5bb469`, release lead's update 103): the
