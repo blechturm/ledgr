@@ -644,8 +644,10 @@ ledgr_run_metric_context_from_db <- function(con, run_id) {
 
 ledgr_run_metric_context_from_row <- function(con, row) {
   key <- row$context_binding[[1L]]
-  invalid <- function() rlang::abort("Stored metric context disagrees with its identity.",
-                                     class = "ledgr_invalid_metric_context")
+  invalid <- function() {
+    rlang::abort("Stored metric context disagrees with its identity.",
+                 class = "ledgr_invalid_metric_context")
+  }
   record <- tryCatch(ledgr_run_record_read(con, row$run_id, "context", key),
                      ledgr_parameter_evidence_invalid = function(e) invalid())
   context <- ledgr_metric_context_from_record(record)

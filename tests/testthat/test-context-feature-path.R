@@ -336,8 +336,10 @@ test_that("a preparation refusal leaves no opening, even on a retry or after a f
       ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:108)), db_path = tempfile(fileext = ".duckdb"))
     on.exit(ledgr::ledgr_snapshot_close(snapshot))
     calls <- 0L
-    run <- function(exp, id) withCallingHandlers(ledgr::ledgr_run(exp, run_id = id),
-      strategy_called = function(e) calls <<- calls + 1L)
+    run <- function(exp, id) {
+      withCallingHandlers(ledgr::ledgr_run(exp, run_id = id),
+        strategy_called = function(e) calls <<- calls + 1L)
+    }
     for (holding in c(FALSE, TRUE)) {
       id <- if (holding) "shares" else "cash"
       exp <- path_attempt(snapshot, list(demeaned()), holding)

@@ -408,7 +408,9 @@ ledgr_run_fold_impl <- function(config,
   guard_handler <- output_handler
   fail_run <- if (identical(registration$status, "INCOMPLETE")) {
     function(message, class) rlang::abort(message, class = class)
-  } else output_handler$abort_run
+  } else {
+    output_handler$abort_run
+  }
 
   # Coverage failures after successful registration belong to the attempt.
   ledgr_run_snapshot_guard(

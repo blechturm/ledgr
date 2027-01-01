@@ -657,7 +657,9 @@ print.ledgr_backtest <- function(x, ...) {
     ledgr_result_data_limitations(completion, valuation, corporate_actions, width), "",
     if (!identical(completion$completion_status, "DONE")) {
       ledgr_wrap_text('Use summary(bt, what = "completion") for details.', indent = "  ", width = width)
-    } else "Use summary(bt) for metrics and evidence."
+    } else {
+      "Use summary(bt) for metrics and evidence."
+    }
   ), sep = "\n")
   invisible(x)
 }

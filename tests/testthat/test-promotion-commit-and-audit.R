@@ -450,9 +450,11 @@ test_that("a selection supplies inputs while the experiment supplies the signal 
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  make <- function(qty) ledgr::ledgr_experiment(snapshot,
-    ledgr::ledgr_signal_strategy(function(ctx) "LONG", long_qty = qty),
-    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  make <- function(qty) {
+    ledgr::ledgr_experiment(snapshot,
+      ledgr::ledgr_signal_strategy(function(ctx) "LONG", long_qty = qty),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
   a <- make(1)
   b <- make(2)
   sw <- ledgr::ledgr_sweep(a, data.frame(row.names = 1), seed = 42L)
@@ -522,9 +524,11 @@ test_that("a real interrupted promotion retries with its original inputs and che
     if (!is.null(findRestart("ledgr.test.promotion_interrupt"))) rlang::interrupt()
     c(AAA = params$qty)
   }
-  make <- function(day) ledgr::ledgr_experiment(snapshot, strategy,
-    schedule = ledgr::ledgr_schedule_dates(as.Date(day)), opening = ledgr::ledgr_opening(1000),
-    cost_model = ledgr::ledgr_cost_zero())
+  make <- function(day) {
+    ledgr::ledgr_experiment(snapshot, strategy,
+      schedule = ledgr::ledgr_schedule_dates(as.Date(day)), opening = ledgr::ledgr_opening(1000),
+      cost_model = ledgr::ledgr_cost_zero())
+  }
   a <- make("2021-01-04")
   b <- make("2021-01-05")
   sw <- ledgr::ledgr_sweep(a, data.frame(qty = 2), seed = 41L)

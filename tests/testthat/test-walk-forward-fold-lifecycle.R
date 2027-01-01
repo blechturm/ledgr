@@ -355,9 +355,11 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, stored$session_id), integer())
   # The ordinary runner refuses the changed settings. Fold evaluation retains
   # that same execution failure for FAILED publication before rethrowing it.
-  changed <- function(run) run(exp, params = list(changed = 1), feature_params = list(),
-    window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
-    run_id = failed$run_id[[1]], seed = NULL)
+  changed <- function(run) {
+    run(exp, params = list(changed = 1), feature_params = list(),
+      window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
+      run_id = failed$run_id[[1]], seed = NULL)
+  }
   expect_error(changed(ledgr:::ledgr_run_window), class = "ledgr_run_hash_mismatch")
   expect_s3_class(changed(ledgr:::ledgr_walk_forward_run_or_open), "ledgr_run_hash_mismatch")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
@@ -836,8 +838,10 @@ test_that("a later test refusal preserves the entire published study and closes 
     s <- book$snapshot
     on.exit(ledgr::ledgr_snapshot_close(s))
     folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
-    evaluate <- function() ledgr::ledgr_walk_forward(book$exp, data.frame(size = 1L), folds,
-      ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+    evaluate <- function() {
+      ledgr::ledgr_walk_forward(book$exp, data.frame(size = 1L), folds,
+        ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+    }
     first <- evaluate()
     close_walk_test_runs(first$test_runs)
     expect_identical(first$status, status)
@@ -1186,8 +1190,10 @@ test_that("recovery keeps a boundary fill outside the valued prefix on both cloc
     bad <- pick
     bad$row$last_executed_ts_utc <- bad$selection_view$last_executed_ts_utc <- day(10)
     expect_error(ledgr::ledgr_promote(exp, bad, "invalid"), class = "ledgr_invalid_sweep_candidate_input")
-    read <- function() DBI::dbGetQuery(con,
-      "SELECT rowid, * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+    read <- function() {
+      DBI::dbGetQuery(con,
+        "SELECT rowid, * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+    }
     original <- read()
     expect_identical(original$equity, rep(1000, 4))
     for (damage in c("equal", "absent", "partial")) {
@@ -1356,8 +1362,10 @@ test_that("the candidate comparison keeps every score state, selection source an
   flags <- c("valuation_state", "frozen_instrument_sessions", "max_frozen_equity_weight",
              "frozen_at_end_value", "assumed_terminal_outcomes")
   flag_types <- c("character", "integer", "numeric", "numeric", "integer")
-  role <- function(prefix) stats::setNames(c("character", "character", flag_types, "numeric", "character"),
-    paste0(prefix, c("candidate_key", "status", flags, "score", "score_state")))
+  role <- function(prefix) {
+    stats::setNames(c("character", "character", flag_types, "numeric", "character"),
+      paste0(prefix, c("candidate_key", "status", flags, "score", "score_state")))
+  }
   schema <- c(session_id = "character", fold_seq = "integer", fold_id = "character",
     train_start_utc = "POSIXct", train_end_utc = "POSIXct", test_start_utc = "POSIXct", test_end_utc = "POSIXct",
     opening_state_policy = "character", selection_source = "character", selection_metric = "character",

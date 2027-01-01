@@ -270,8 +270,10 @@ ledgr_walk_forward_opening_state_policy <- function(x) {
 # The header alone must bind the ID on read and before replacement. Reuse
 # the writer projection, including the recorded package version and NULL seed.
 ledgr_walk_forward_verify_header <- function(row, requested, meta) {
-  invalid <- function() rlang::abort("Walk-forward session identity mismatch.",
-                                     class = "ledgr_walk_forward_invalid_session")
+  invalid <- function() {
+    rlang::abort("Walk-forward session identity mismatch.",
+                 class = "ledgr_walk_forward_invalid_session")
+  }
   if (nrow(row) != 1L || !identical(row$session_id, requested) ||
       !isTRUE(meta$no_selection %in% c("previous", "fail"))) invalid()
   key <- tryCatch(ledgr_walk_forward_session_id(

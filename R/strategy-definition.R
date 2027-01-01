@@ -32,8 +32,10 @@ ledgr_strategy_encoding <- function(x, label) {
 ledgr_strategy_parse_definition <- function(text, label) {
   ledgr_strategy_encoding(text, label)
   parsed <- tryCatch(parse(text = text, keep.source = FALSE, encoding = "UTF-8"),
-    error = function(e) rlang::abort(sprintf("Cannot parse %s.", label),
-                                    class = "ledgr_strategy_parse_failed", parent = e))
+    error = function(e) {
+      rlang::abort(sprintf("Cannot parse %s.", label),
+                  class = "ledgr_strategy_parse_failed", parent = e)
+    })
   if (length(parsed) != 1L) {
     rlang::abort(sprintf("%s must contain exactly one expression.", label),
                  class = "ledgr_strategy_parse_failed")

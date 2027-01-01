@@ -699,25 +699,39 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
   expect_match(prepare(trap)$preflight$reason, "pick_qty", fixed = TRUE)
   agreeing <- list(
     function(ctx, params) {
-      weights <- weights(params); weights },
+      weights <- weights(params)
+      weights },
     function(ctx, params) {
-      if (params$v) min <- function(...) 4; min(2, 1) },
+      if (params$v) min <- function(...) 4
+      min(2, 1) },
     function(ctx, params) {
-      min <- 1; min(2, 1) },
+      min <- 1
+      min(2, 1) },
     function(ctx, params) {
-      g <- function(f) f(1); g(base::min); g(0) },
+      g <- function(f) f(1)
+      g(base::min)
+      g(0) },
     function(ctx, params) {
-      g <- function(f) f(1); f <- g; g(base::min); f(0) },
+      g <- function(f) f(1)
+      f <- g
+      g(base::min)
+      f(0) },
     function(ctx, params) {
-      g <- function(f) f(1); g() },
+      g <- function(f) f(1)
+      g() },
     function(ctx, params) {
-      g <- function(f) f(1); h <- function(min) g(min); h(0) },
+      g <- function(f) f(1)
+      h <- function(min) g(min)
+      h(0) },
     function(ctx, params) {
-      g <- function(f = 1) f(1); g() },
+      g <- function(f = 1) f(1)
+      g() },
     function(ctx, params) {
       g <- function(f) {
-      f <- 1; f(1)
-    }; g(base::min)
+      f <- 1
+      f(1)
+    }
+    g(base::min)
     }
   )
   params <- list(weights = 2, v = FALSE)
@@ -744,31 +758,44 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
   }
   expect_identical(prepare(agreeing[[1L]])$providers, list(weights = "stats"))
   alias <- function(ctx, params) {
-    g <- function(f) f(1); f <- g; g(base::min); f(base::max)
+    g <- function(f) f(1)
+    f <- g
+    g(base::min)
+    f(base::max)
   }
   expect_identical(alias(NULL, params), 1)
   expect_identical(prepare(alias)$fn(NULL, params), 1)
   for (fn in list(
     function(ctx, params) {
-      g <- function(x = ctx$.history) x; g() },
+      g <- function(x = ctx$.history) x
+      g() },
     function(ctx, params) {
-      g <- function(x = Sys.time()) x; g() },
+      g <- function(x = Sys.time()) x
+      g() },
     function(ctx, params) {
-      g <- function(x = set.seed(1)) x; g() },
+      g <- function(x = set.seed(1)) x
+      g() },
     function(ctx, params) {
       g <- function(x = {
-      attr(ctx, "x") <- 1 }) x; g() },
+      attr(ctx, "x") <- 1 }) x
+      g() },
     function(ctx, params) {
       g <- function(x = {
-      a <<- 1 }) x; g() },
+      a <<- 1 }) x
+      g() },
     function(ctx, params) {
-      g <- function() pick_qty; g() },
+      g <- function() pick_qty
+      g() },
     function(ctx, params) {
-      fn <- "min"; lapply(1:2, fn) },
+      fn <- "min"
+      lapply(1:2, fn) },
     function(ctx, params) {
-      fn <- "min"; g <- function() sapply(1:2, fn); g() },
+      fn <- "min"
+      g <- function() sapply(1:2, fn)
+      g() },
     function(ctx, params) {
-      fn <- 1; sapply(1:2, fn) },
+      fn <- 1
+      sapply(1:2, fn) },
     function(ctx, params) apply(params$x, 1, "min"),
     function(ctx, params) base::sapply(1:2, FUN = "min"),
     function(ctx, params) match.fun("min"),
@@ -782,23 +809,36 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
   }
   for (fn in list(
     function(ctx, params) {
-      g <- function(f) f(2, 1); g(function(a, b) a) },
+      g <- function(f) f(2, 1)
+      g(function(a, b) a) },
     function(ctx, params) {
-      g <- function(f = base::max) f(2, 1); g() },
+      g <- function(f = base::max) f(2, 1)
+      g() },
     function(ctx, params) {
-      g <- function(f) f(2, 1); g(max) },
+      g <- function(f) f(2, 1)
+      g(max) },
     function(ctx, params) {
-      g <- function(f) f(2, 1); h <- function(f) g(f); h(max) },
+      g <- function(f) f(2, 1)
+      h <- function(f) g(f)
+      h(max) },
     function(ctx, params) {
-      g <- function() 1; g <- function() 2; g() },
+      g <- function() 1
+      g <- function() 2
+      g() },
     function(ctx, params) {
-      g <- function(x) x; g(2) },
+      g <- function(x) x
+      g(2) },
     function(ctx, params) {
-      if (TRUE) x <- 2 else x <- 1; x },
+      if (TRUE) x <- 2 else x <- 1
+      x },
     function(ctx, params) {
-      x <- 2; x <- x + 1; x - 1 },
+      x <- 2
+      x <- x + 1
+      x - 1 },
     function(ctx, params) {
-      x <- c(1, 2); x[1] <- 2; x[1]
+      x <- c(1, 2)
+      x[1] <- 2
+      x[1]
     }
   )) {
     result <- prepare(fn)
@@ -806,7 +846,8 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
     expect_identical(result$fn(NULL, NULL), 2)
   }
   rng <- prepare(function(ctx, params) {
-    g <- function(x = stats::runif(1)) x; g() })
+    g <- function(x = stats::runif(1)) x
+    g() })
   expect_identical(rng$preflight$tier, "tier_2")
   expect_identical(rng$preflight$ambient_rng_symbols, "runif")
 })
@@ -821,10 +862,12 @@ test_that("ordinary function arguments and sequential local bindings survive adm
     function(ctx, params) tapply(1:3, 1:3),
     function(ctx, params) vapply(ctx$universe, ctx$close, numeric(1)),
     function(ctx, params) {
-      agg <- mean; sapply(1:2, agg) },
+      agg <- mean
+      sapply(1:2, agg) },
     function(ctx, params) {
       b <- tryCatch({
-        fit <- stats::lm(y ~ x, data = params); stats::coef(fit)[[2L]] },
+        fit <- stats::lm(y ~ x, data = params)
+        stats::coef(fit)[[2L]] },
                     error = function(e) 0)
       c(AAA = b)
     },
@@ -840,12 +883,17 @@ test_that("ordinary function arguments and sequential local bindings survive adm
   }
   for (fn in list(
     function(ctx, params) {
-      g <- function(x) 1; g({
-      v <- 1; v }); v },
+      g <- function(x) 1
+      g({
+      v <- 1
+      v })
+      v },
     function(ctx, params) {
-      if (params$v && (i <- TRUE)) 1; i },
+      if (params$v && (i <- TRUE)) 1
+      i },
     function(ctx, params) {
-      g <- function(x) 1; if (g(i <- 1)) i
+      g <- function(x) 1
+      if (g(i <- 1)) i
     }
   )) expect_false(prepare(fn)$preflight$allowed)
 })
@@ -865,13 +913,20 @@ test_that("a private fallback refuses even when visible callers pass a function"
         c(AAA = format(structure(1, class = "lot"), 0))
       },
       function(ctx, params) {
-        g <- function(min) min(2, 1); g(base::max) },
+        g <- function(min) min(2, 1)
+        g(base::max) },
       function(ctx, params) {
-        if (params$v) min <- base::max; min(2, 1) },
+        if (params$v) min <- base::max
+        min(2, 1) },
       function(ctx, params) {
-        g <- function() min(2, 1); min <- 0; g() },
+        g <- function() min(2, 1)
+        min <- 0
+        g() },
       function(ctx, params) {
-        min <- function(...) 1; g <- function() min(2, 1); min <- 0; g()
+        min <- function(...) 1
+        g <- function() min(2, 1)
+        min <- 0
+        g()
       }
     )
   })
@@ -884,24 +939,31 @@ test_that("a private fallback refuses even when visible callers pass a function"
   }
   for (fn in list(
     local({
-      min <- base::min; function(ctx, params) {
-      min <- 0; min(1, 2) } }),
+      min <- base::min
+      function(ctx, params) {
+      min <- 0
+      min(1, 2) } }),
     local({
-      min <- function(...) 99; function(ctx, params) {
+      min <- function(...) 99
+      function(ctx, params) {
       min <- function(...) 1
       g <- function(min) min(2, 1)
       g(0)
     } }),
     function(ctx, params) {
-      g <- function(f) Reduce(f, 1:2); g(base::min) },
+      g <- function(f) Reduce(f, 1:2)
+      g(base::min) },
     function(ctx, params) {
-      fun <- base::min; sapply(1:2, fun) },
+      fun <- base::min
+      sapply(1:2, fun) },
     function(ctx, params) {
-      g <- function(pi) pi(1); g(base::min)
+      g <- function(pi) pi(1)
+      g(base::min)
     }
   )) expect_identical(prepare(fn)$fn(NULL, NULL), fn(NULL, NULL))
   fn <- function(ctx, params) {
-    g <- function(median) median(1:3); g(0)
+    g <- function(median) median(1:3)
+    g(0)
   }
   first <- prepare(fn)
   expect_identical(first$providers, list(median = "stats"))
@@ -915,8 +977,10 @@ test_that("model columns are reported without lookup and formula code stays insp
   d <- data.frame(y = 1:4, x = c(1, 3, 4, 5), z = factor(c("a", "a", "b", "b")))
   for (fn in list(
     function(ctx, params) stats::coef(stats::lm(y ~ x, data = params)),
-    function(ctx, params) stats::coef(stats::lm(y ~ x + z, data = params,
-                                               contrasts = list(z = "contr.sum")))
+    function(ctx, params) {
+      stats::coef(stats::lm(y ~ x + z, data = params,
+                           contrasts = list(z = "contr.sum")))
+    }
   )) {
     a <- prepare(fn)
     expect_match(a$preflight$notes, "Model-data names not inspected: y, x", fixed = TRUE)
@@ -926,7 +990,8 @@ test_that("model columns are reported without lookup and formula code stays insp
   box <- new.env(parent = baseenv())
   reads <- 0L
   makeActiveBinding("column", function() {
-    reads <<- reads + 1L; 9 }, box)
+    reads <<- reads + 1L
+    9 }, box)
   fn <- function(ctx, params) stats::model.frame(~ column, data = params)
   environment(fn) <- box
   built <- prepare(fn)$fn
@@ -936,12 +1001,15 @@ test_that("model columns are reported without lookup and formula code stays insp
   expect_identical(fn(NULL, list())$column, 9)
   expect_identical(reads, 1L)
   collision <- local({
-    pi <- 9; function(ctx, params) stats::model.frame(~ pi, data = params)$pi })
+    pi <- 9
+    function(ctx, params) stats::model.frame(~ pi, data = params)$pi })
   expect_identical(collision(NULL, list()), 9)
   expect_identical(prepare(collision)$fn(NULL, list()), base::pi)
   shadow <- local({
-    pi <- 9; function(ctx, params) {
-    `~` <- function(a, b) b; c(AAA = 0 ~ pi) } })
+    pi <- 9
+    function(ctx, params) {
+    `~` <- function(a, b) b
+    c(AAA = 0 ~ pi) } })
   expect_identical(shadow(NULL, NULL), c(AAA = 9))
   expect_match(prepare(shadow)$preflight$reason, "pi resolves to user data", fixed = TRUE)
   fn <- function(ctx, params) stats::model.frame(~ median(x), data = params)[[1]]
@@ -950,7 +1018,8 @@ test_that("model columns are reported without lookup and formula code stays insp
   expect_identical(prepare(a$fn, recorded = a$providers)$fn(NULL, d), stats::median(d$x))
   for (bad in list(
     local({
-      median <- function(x) 1; function(ctx, params) ~ median(x) }),
+      median <- function(x) 1
+      function(ctx, params) ~ median(x) }),
     function(ctx, params) y ~ no_such_transform(x),
     function(ctx, params) y ~ (function(x = Sys.time()) x)(z),
     function(ctx, params) y ~ (function(x) missing_capture)(z),
@@ -968,7 +1037,8 @@ test_that("only base quotation exempts literal operands from lookup", {
     function(ctx, params) bquote(unbound_name + .(params$n)),
     function(ctx, params) base::bquote(list(..(params$x)), splice = TRUE),
     function(ctx, params) {
-      quote <- function(x) x; base::quote(unbound_name) },
+      quote <- function(x) x
+      base::quote(unbound_name) },
     function(ctx, params) substitute(params)
   )) {
     params <- list(n = 2, x = list(1, 2))
@@ -976,9 +1046,11 @@ test_that("only base quotation exempts literal operands from lookup", {
   }
   for (fn in list(
     function(ctx, params) {
-      quote <- function(x) x; quote(unbound_name) },
+      quote <- function(x) x
+      quote(unbound_name) },
     function(ctx, params) {
-      g <- function(bquote) bquote(unbound_name); g(identity) },
+      g <- function(bquote) bquote(unbound_name)
+      g(identity) },
     function(ctx, params) bquote(.(missing_capture)),
     function(ctx, params) base::bquote(list(..(missing_capture)), splice = TRUE),
     function(ctx, params) bquote(text, splice = missing_capture),
@@ -986,7 +1058,8 @@ test_that("only base quotation exempts literal operands from lookup", {
     function(ctx, params) substitute(unbound_name),
     function(ctx, params) quote(.history),
     function(ctx, params) {
-      g <- function(x = quote(.history)) x; g() },
+      g <- function(x = quote(.history)) x
+      g() },
     function(ctx, params) y ~ .history
   )) expect_false(prepare(fn)$preflight$allowed)
 })
@@ -1006,9 +1079,11 @@ test_that("direct ambient access names the reference and the params remedy befor
       }
       op <- as.call(list(ref))
       check(eval(bquote(function(ctx, params) {
-        g <- function(x = .(op)) x; g() })), name)
+        g <- function(x = .(op)) x
+        g() })), name)
       check(eval(substitute(function(ctx, params) {
-        g <- function() OP; g() }, list(OP = op))), name)
+        g <- function() OP
+        g() }, list(OP = op))), name)
       check(eval(substitute(function(ctx, params) ~ OP, list(OP = op))), name)
       check(eval(substitute(function(ctx, params) bquote(.(OP)), list(OP = op))), name)
     }
@@ -1017,19 +1092,25 @@ test_that("direct ambient access names the reference and the params remedy befor
     function(ctx, params) sapply("ledgr.qty", getOption),
     function(ctx, params) sapply("ledgr.qty", base::getOption),
     function(ctx, params) {
-      f <- getOption; f("ledgr.qty") },
+      f <- getOption
+      f("ledgr.qty") },
     function(ctx, params) {
-      g <- function(n = getOption("ledgr.qty")) n; g() },
+      g <- function(n = getOption("ledgr.qty")) n
+      g() },
     function(ctx, params) ~ base::getOption("ledgr.qty"),
     function(ctx, params) bquote(.(getOption("ledgr.qty"))),
     function(ctx, params) bquote(list(..(getOption("ledgr.qty"))), splice = TRUE),
     function(ctx, params) bquote(text, splice = getOption("ledgr.qty")),
     function(ctx, params) {
-      quote <- function(x) x; quote(getOption("ledgr.qty")) },
+      quote <- function(x) x
+      quote(getOption("ledgr.qty")) },
     function(ctx, params) {
-      g <- function() quote(getOption("ledgr.qty")); quote <- identity; g() },
+      g <- function() quote(getOption("ledgr.qty"))
+      quote <- identity
+      g() },
     function(ctx, params) {
-      if (params$v) bquote <- identity; bquote(getOption("ledgr.qty"))
+      if (params$v) bquote <- identity
+      bquote(getOption("ledgr.qty"))
     }
   )) check(fn, "getOption")
   check(function(ctx, params) quote(.GlobalEnv), ".GlobalEnv")
@@ -1048,13 +1129,15 @@ test_that("user masks and unknown promises refuse without reading their values",
     box <- new.env(parent = baseenv())
     reads <- 0L
     hit <- function() {
-      reads <<- reads + 1L; base::min
+      reads <<- reads + 1L
+      base::min
     }
     if (kind == "active") makeActiveBinding("min", hit, box)
     else delayedAssign("min", hit(), assign.env = box)
     for (fn in list(function(ctx, params) min(1, 2), function(ctx, params) min,
                     function(ctx, params) {
-                      g <- function(min) min(2, 1); g(base::max) })) {
+                      g <- function(min) min(2, 1)
+                      g(base::max) })) {
       environment(fn) <- box
       report <- prepare(fn)$preflight
       expect_false(report$allowed)
@@ -1066,20 +1149,29 @@ test_that("user masks and unknown promises refuse without reading their values",
   }
   for (fn in list(
     local({
-      pi <- 1; function(ctx, params) pi }),
+      pi <- 1
+      function(ctx, params) pi }),
     local({
-      `+` <- function(...) 1; function(ctx, params) 1 + 2 }),
+      `+` <- function(...) 1
+      function(ctx, params) 1 + 2 }),
     local({
-      `[<-` <- function(...) 1; function(ctx, params) {
-      x <- 1; x[1] <- 3; x } }),
+      `[<-` <- function(...) 1
+      function(ctx, params) {
+      x <- 1
+      x[1] <- 3
+      x } }),
     local({
-      `if` <- function(...) 1; function(ctx, params) if (TRUE) 1 else 2 }),
+      `if` <- function(...) 1
+      function(ctx, params) if (TRUE) 1 else 2 }),
     local({
-      threshold <- 2; function(ctx, params) {
-      label <- "threshold"; threshold } })
+      threshold <- 2
+      function(ctx, params) {
+      label <- "threshold"
+      threshold } })
   )) expect_false(prepare(fn)$preflight$allowed)
   fn <- local({
-    min <- 42; function(ctx, params) min(1, 2) })
+    min <- 42
+    function(ctx, params) min(1, 2) })
   expect_identical(prepare(fn)$fn(NULL, NULL), 1)
   expect_identical(prepare(function(ctx, params) pi)$fn(NULL, NULL), base::pi)
 })
@@ -1091,7 +1183,9 @@ test_that("only guaranteed evaluations establish bindings for later reads", {
   params <- list(v = 3)
   for (fn in list(
     function(ctx, params) {
-      w <- ctx$hold(); if (any(bad <- !is.finite(w))) w[bad] <- 0; w },
+      w <- ctx$hold()
+      if (any(bad <- !is.finite(w))) w[bad] <- 0
+      w },
     function(ctx, params) {
       if (!is.null(v <- params$v) && v > 0) c(AAA = v) else c(AAA = 0) },
     function(ctx, params) {
@@ -1099,13 +1193,18 @@ test_that("only guaranteed evaluations establish bindings for later reads", {
     function(ctx, params) {
       if (inherits(fit <- try(params$v), "try-error")) 0 else fit },
     function(ctx, params) {
-      while ((x <- params$v) < 0) break; x },
+      while ((x <- params$v) < 0) break
+      x },
     function(ctx, params) {
-      for (i in seq_along(x <- params$v)) break; x },
+      for (i in seq_along(x <- params$v)) break
+      x },
     function(ctx, params) {
-      base::sum(x <- params$v); x },
+      base::sum(x <- params$v)
+      x },
     function(ctx, params) {
-      any <- function(...) FALSE; base::any(x <- TRUE); x
+      any <- function(...) FALSE
+      base::any(x <- TRUE)
+      x
     }
   )) {
     a <- prepare(fn)
@@ -1116,21 +1215,35 @@ test_that("only guaranteed evaluations establish bindings for later reads", {
     x <- 9
     list(
       function(ctx, params) {
-        `if` <- function(...) 0; if (x <- 1) 2; x },
+        `if` <- function(...) 0
+        if (x <- 1) 2
+        x },
       function(ctx, params) {
-        `if` <- function(...) 0; if (TRUE) x <- 1 else x <- 2; x },
+        `if` <- function(...) 0
+        if (TRUE) x <- 1 else x <- 2
+        x },
       function(ctx, params) {
-        `while` <- function(...) 0; while (x <- FALSE) 2; x },
+        `while` <- function(...) 0
+        while (x <- FALSE) 2
+        x },
       function(ctx, params) {
-        any <- function(...) FALSE; any(x <- 1); x },
+        any <- function(...) FALSE
+        any(x <- 1)
+        x },
       function(ctx, params) {
-        `&&` <- function(...) FALSE; (x <- 1) && TRUE; x },
+        `&&` <- function(...) FALSE
+        (x <- 1) && TRUE
+        x },
       function(ctx, params) {
-        TRUE || (x <- 1); x },
+        TRUE || (x <- 1)
+        x },
       function(ctx, params) {
-        FALSE && (x <- 1); x },
+        FALSE && (x <- 1)
+        x },
       function(ctx, params) {
-        g <- function(y) TRUE; g(while (x <- FALSE) 2); x
+        g <- function(y) TRUE
+        g(while (x <- FALSE) 2)
+        x
       }
     )
   })
@@ -1144,9 +1257,13 @@ test_that("only guaranteed evaluations establish bindings for later reads", {
     x <- 9
     list(
       function(ctx, params) {
-        `<-` <- function(...) 0; x <- 1; x },
+        `<-` <- function(...) 0
+        x <- 1
+        x },
       function(ctx, params) {
-        `=` <- function(...) 0; x = 1; x
+        `=` <- function(...) 0
+        x = 1
+        x
       }
     )
   })) {
@@ -1176,7 +1293,8 @@ test_that("assignments inside shadowed quotation and replacements cannot hide op
     },
     function(ctx, params) {
       g <- function() {
-        quote(bquote <- identity); bquote(getOption("ledgr.qty"))
+        quote(bquote <- identity)
+        bquote(getOption("ledgr.qty"))
       }
       quote <- identity
       g()
@@ -1207,13 +1325,18 @@ test_that("assignments inside shadowed quotation and replacements cannot hide op
   }
   for (fn in list(
     function(ctx, params) {
-      quote(bquote <- identity); bquote(getOption("ledgr.qty")) },
+      quote(bquote <- identity)
+      bquote(getOption("ledgr.qty")) },
     function(ctx, params) {
-      quote(quote <- identity); quote(getOption("ledgr.qty")) },
+      quote(quote <- identity)
+      quote(getOption("ledgr.qty")) },
     function(ctx, params) {
-      bquote(quote <- identity); quote(getOption("ledgr.qty")) },
+      bquote(quote <- identity)
+      quote(getOption("ledgr.qty")) },
     function(ctx, params) {
-      quote <- identity; base::quote(bquote <- identity); bquote(getOption("ledgr.qty"))
+      quote <- identity
+      base::quote(bquote <- identity)
+      bquote(getOption("ledgr.qty"))
     }
   )) {
     a <- prepare(fn)

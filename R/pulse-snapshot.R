@@ -285,7 +285,9 @@ print.ledgr_pulse_context <- function(x, ...) {
         if (any(ledgr_text_width(x$universe) >= width)) {
           c("  Universe:", unlist(lapply(paste0(x$universe, ifelse(seq_len(instruments) < instruments, ",", "")),
                                           ledgr_wrap_identifier, width = width), use.names = FALSE))
-        } else entry("Universe:", if (instruments) universe else "none"),
+        } else {
+          entry("Universe:", if (instruments) universe else "none")
+        },
         entry("Instruments:", ledgr_display_quantity(instruments)),
         entry("Features:", paste(ledgr_display_quantity(features), if (features == 1L) "feature" else "features")),
         entry("State:", if (length(x$state)) "declared" else "none"),

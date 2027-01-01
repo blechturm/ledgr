@@ -360,7 +360,9 @@ print.ledgr_run_completion <- function(x, ...) {
       paste0("  ", ledgr_focused_affected_ids(x$affected_instrument_ids, width - 2L)),
       entry("Affected Exposure", if (is.finite(x$affected_exposure)) {
         paste0("$", formatC(x$affected_exposure, format = "f", digits = 2L, big.mark = ",", decimal.mark = "."))
-      } else if (is.na(basis)) "N/A" else "unknown", "  "),
+      } else {
+        if (is.na(basis)) "N/A" else "unknown"
+      }, "  "),
       entry("Exposure Basis", if (is.na(basis)) "N/A" else "Last accepted close (gross)", "  "),
       if (ledgr_summary_prefix_only(x)) c("", ledgr_wrap_text(
         "Annualized return, volatility and Sharpe ratio withheld.", indent = "  ", width = width))

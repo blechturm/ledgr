@@ -362,7 +362,9 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
       reason <- grep("^  Reason +No permissible", focused)
       expected_reason <- if (width == 48L) {
         c("  Reason             No permissible price", "                     available")
-      } else "  Reason             No permissible price available"
+      } else {
+        "  Reason             No permissible price available"
+      }
       expect_identical(focused[reason + seq_along(expected_reason) - 1L], expected_reason)
       expect_identical(grep("^  Reason Code ", focused, value = TRUE), "  Reason Code        valuation_horizon_exhausted")
       expect_match(grep("^  Affected IDs", focused, value = TRUE), "AAA$")
@@ -653,8 +655,10 @@ test_that("financial displays preserve missing equity and share ordered drawdown
   on.exit(close(bt))
   con <- disposable_connection(bt$db_path)
   times <- ledgr::ledgr_results(bt, "equity")$ts_utc
-  set_equity <- function(values) DBI::dbExecute(con,
-    "UPDATE equity_curve SET equity = ? WHERE ts_utc = ?", params = list(values, times))
+  set_equity <- function(values) {
+    DBI::dbExecute(con,
+      "UPDATE equity_curve SET equity = ? WHERE ts_utc = ?", params = list(values, times))
+  }
   set_equity(c(NA_real_, 111, 109, 110, NA_real_))
   expect_warning(report <- summary(bt), "no non-missing arguments to min")
   expect_identical(report$capital[c("initial_equity", "final_equity")],

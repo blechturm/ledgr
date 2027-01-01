@@ -80,7 +80,9 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
       f$nonfunctions <- c(f$nonfunctions, name)
       if (nonfunction) f$dynamic_slots <- c(f$dynamic_slots, name)
       if (name %in% f$functions) f$functions <- setdiff(f$functions, name)
-    } else if (certain) f$functions <- c(f$functions, name)
+    } else {
+      if (certain) f$functions <- c(f$functions, name)
+    }
     if (certain) f$locals <- c(f$locals, name)
     else if (!name %in% f$locals) f$uncertain <- c(f$uncertain, name)
   }
@@ -104,18 +106,20 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
     if (is.symbol(x)) {
       name <- as.character(x)
       if (name %in% c(".GlobalEnv", ".Options")) ambient <<- c(ambient, name)
-    } else if (is.character(x)) strings <<- c(strings, x)
-    else if (is.call(x) || is.pairlist(x)) {
-      if (is.call(x) && identical(x[[1L]], quote(`::`)) && length(x) == 3L &&
-          is.character(x[[3L]]) && x[[3L]] %in% c(".GlobalEnv", ".Options")) {
-        ambient <<- c(ambient, x[[3L]])
-      }
-      eval_args <- interpolate && is.call(x) && is.symbol(x[[1L]]) &&
-        as.character(x[[1L]]) %in% c(".", "..")
-      for (i in seq_along(x)) {
-        if (identical(x[[i]], quote(expr = ))) next
-        if (eval_args && i > 1L) visit(x[[i]], f)
-        else literal(x[[i]], f, interpolate)
+    } else {
+      if (is.character(x)) strings <<- c(strings, x)
+      else if (is.call(x) || is.pairlist(x)) {
+        if (is.call(x) && identical(x[[1L]], quote(`::`)) && length(x) == 3L &&
+            is.character(x[[3L]]) && x[[3L]] %in% c(".GlobalEnv", ".Options")) {
+          ambient <<- c(ambient, x[[3L]])
+        }
+        eval_args <- interpolate && is.call(x) && is.symbol(x[[1L]]) &&
+          as.character(x[[1L]]) %in% c(".", "..")
+        for (i in seq_along(x)) {
+          if (identical(x[[i]], quote(expr = ))) next
+          if (eval_args && i > 1L) visit(x[[i]], f)
+          else literal(x[[i]], f, interpolate)
+        }
       }
     }
     invisible(NULL)
@@ -156,7 +160,9 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
             if (is.symbol(target)) found <<- c(found, as.character(target))
           }
         }
-      } else if (!is.pairlist(x)) return(invisible(NULL))
+      } else {
+        if (!is.pairlist(x)) return(invisible(NULL))
+      }
       for (i in seq_along(x)) {
         if (!identical(x[[i]], quote(expr = ))) scan(x[[i]], interpolation)
       }
@@ -222,8 +228,9 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
     if (head %in% c("::", ":::") && n == 3L) {
       pkg <- as.character(x[[2L]])
       symbol <- as.character(x[[3L]])
-      if (length(pkg) != 1L || length(symbol) != 1L) dynamic <<- c(dynamic, head)
-      else {
+      if (length(pkg) != 1L || length(symbol) != 1L) {
+        dynamic <<- c(dynamic, head)
+      } else {
         packages <<- c(packages, pkg)
         exports <<- c(exports, symbol)
         if (pkg == "base" && symbol %in% direct) ambient <<- c(ambient, symbol)
@@ -240,8 +247,10 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
         if (is.null(matched) || "where" %in% names(matched)) dynamic <<- c(dynamic, head)
         if ("expr" %in% names(matched)) literal(matched$expr, f, TRUE)
         if ("splice" %in% names(matched)) visit(matched$splice, f)
-      } else if (n == 2L) literal(x[[2L]], f, FALSE)
-      else dynamic <<- c(dynamic, head)
+      } else {
+        if (n == 2L) literal(x[[2L]], f, FALSE)
+        else dynamic <<- c(dynamic, head)
+      }
       return(invisible(NULL))
     }
     if (quotation) formula <- FALSE
@@ -288,7 +297,9 @@ ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
         if (qualified) f$qualified_slots[[as.character(lhs)]] <- c(f$qualified_slots[[as.character(lhs)]], list(rhs))
         write(as.character(lhs), f, certain, is.call(rhs) && identical(rhs[[1L]], quote(`function`)),
               is.atomic(rhs) || is.null(rhs))
-      } else if (head != "<<-") dynamic <<- c(dynamic, head)
+      } else {
+        if (head != "<<-") dynamic <<- c(dynamic, head)
+      }
       return(invisible(NULL))
     }
     if (head == "if" && n >= 3L) {

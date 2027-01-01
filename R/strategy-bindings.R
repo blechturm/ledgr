@@ -20,7 +20,9 @@ ledgr_strategy_lookup <- function(env, symbols, calls, values) {
       # ordinary exports by value too, but never force a user promise.
       lazy <- if (base || namespace || imports || (attached && environmentIsLocked(env))) {
         active
-      } else rlang::env_binding_are_lazy(env, here)
+      } else {
+        rlang::env_binding_are_lazy(env, here)
+      }
       for (name in here) {
         if (active[[name]] || lazy[[name]]) {
           problems[[name]] <- if (active[[name]]) "active binding" else "unforced promise"

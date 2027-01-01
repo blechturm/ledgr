@@ -158,10 +158,12 @@ ledgr_sweep_filter_validate_sweep <- function(x) {
       class = c("ledgr_invalid_sweep_filter_input", "ledgr_invalid_args")
     )
   }
-  ledgr_evaluation_eligible(x, function() rlang::abort(
-    "Every supplied candidate needs consistent status, completion and error evidence.",
-    class = c("ledgr_invalid_sweep_filter_input", "ledgr_invalid_args")
-  ))
+  ledgr_evaluation_eligible(x, function() {
+    rlang::abort(
+      "Every supplied candidate needs consistent status, completion and error evidence.",
+      class = c("ledgr_invalid_sweep_filter_input", "ledgr_invalid_args")
+    )
+  })
 }
 
 ledgr_sweep_filter_context <- function(sweep, completed, completed_mask, criteria) {

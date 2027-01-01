@@ -589,7 +589,9 @@ ledgr_run_assumption_flags_many <- function(con, run_ids, terminal = FALSE) {
   }
   # Inventory omits runs without decisions. A returned test can have stopped
   # before the first decision and still have recorded valuation evidence.
-  grouped <- if (terminal) ledgr_diagnostic_summary_read(con, run_ids) else {
+  grouped <- if (terminal) {
+    ledgr_diagnostic_summary_read(con, run_ids)
+  } else {
     rows <- ledgr_diagnostic_discovery_summary(con, run_ids)
     rows[rows$decisions > 0, , drop = FALSE]
   }

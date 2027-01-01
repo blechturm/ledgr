@@ -566,7 +566,9 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
     j <- at[i]
     schedule <- if (candidates$status[i] == "FAILED") {
       ledgr_strategy_schedule_identity_or_authored(parent_schedule, m$params[[j]])
-    } else ledgr_strategy_schedule_identity(parent_schedule, m$params[[j]])
+    } else {
+      ledgr_strategy_schedule_identity(parent_schedule, m$params[[j]])
+    }
     if (!identical(schedule$resolved_schedule_hash %||% NA_character_,
                    candidates$resolved_schedule_hash[i])) invalid()
     ledgr_sweep_provenance(m, parent$snapshot_hash, evidence$identity$digest, evidence$identity,
@@ -655,12 +657,16 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
     owner <- ledgr_sweep_observation_owners(out, returns, ledgr_sweep_stored_error, stored = TRUE)
     ledgr_sweep_history(out, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
     attr(out, "sweep_returns") <- returns
-  } else if (nrow(returns)) ledgr_sweep_stored_error("Unexpected history with retention disabled.")
+  } else {
+    if (nrow(returns)) ledgr_sweep_stored_error("Unexpected history with retention disabled.")
+  }
   if (retain$trades == "closed") {
     owner <- ledgr_sweep_observation_owners(out, trades, ledgr_sweep_stored_error, stored = TRUE)
     ledgr_sweep_closed_trades(out, trades, owner, ledgr_sweep_stored_error, stored = TRUE)
     attr(out, "sweep_trades") <- trades
-  } else if (nrow(trades)) ledgr_sweep_stored_error("Unexpected trades with retention disabled.")
+  } else {
+    if (nrow(trades)) ledgr_sweep_stored_error("Unexpected trades with retention disabled.")
+  }
   attr(out, "saved_sweep") <- list(
     saved = TRUE,
     created_at_utc = as.POSIXct(parent$created_at_utc[[1]], tz = "UTC"),

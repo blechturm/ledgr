@@ -18,8 +18,10 @@ grid_walk <- function(exp, g, seed = NULL) {
 }
 
 grid_seed <- function(master, params, feature, fold = NULL, role = NULL) {
-  hash <- function(x) digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
-    algo = "sha256", raw = TRUE, serialize = FALSE)
+  hash <- function(x) {
+    digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
+      algo = "sha256", raw = TRUE, serialize = FALSE)
+  }
   x <- list("ledgr.candidate_seed", 1L, if (is.null(fold)) "sweep" else "walk_forward",
     master, fold, role, hash(list("ledgr.parameter", 1L, "strategy", params)),
     hash(list("ledgr.parameter", 1L, "feature", feature)))
@@ -277,8 +279,10 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   s <- grid_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   exp <- grid_exp(s, ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
-  make <- function(w) ledgr::ledgr_sweep(exp,
-    ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = w)), seed = 12L)
+  make <- function(w) {
+    ledgr::ledgr_sweep(exp,
+      ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = w)), seed = 12L)
+  }
   wf <- grid_walk(exp, ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 0:2)), 7L)
   close_walk_test_runs(wf$test_runs)
   scores <- ledgr::ledgr_walk_forward_scores(s, wf$session_id)
@@ -425,10 +429,12 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
 test_that("factory inputs survive subsetting and a moved save without callbacks or a grid copy", {
   s <- grid_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
-  make <- function(params) ledgr::ledgr_feature_map(signal = ledgr::ledgr_indicator(
-    params$id, function(window, params) params$k, 1L,
-    params = list(k = params$k, extra = params$extra),
-    series_fn = function(bars, params) rep(params$k, nrow(bars))))
+  make <- function(params) {
+    ledgr::ledgr_feature_map(signal = ledgr::ledgr_indicator(
+      params$id, function(window, params) params$k, 1L,
+      params = list(k = params$k, extra = params$extra),
+      series_fn = function(bars, params) rep(params$k, nrow(bars))))
+  }
   exp <- grid_exp(s, function(params) make(params), function(ctx, params) {
     if (params$k == 2L) stop("after resolution")
     c(AAA = ctx$signal[["AAA"]])

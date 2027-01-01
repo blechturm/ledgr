@@ -22,11 +22,13 @@ test_that("a signal wrapper cannot confer trust on a modified binding or a disgu
     expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
     rm(list = key, envir = env)
     makeActiveBinding(key, function() {
-      reads <<- reads + 1L; 1 }, env)
+      reads <<- reads + 1L
+      1 }, env)
     expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
     rm(list = key, envir = env)
     delayedAssign(key, {
-      reads <<- reads + 1L; 1 }, assign.env = env)
+      reads <<- reads + 1L
+      1 }, assign.env = env)
     expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
   }
   expect_identical(reads, 0L)
@@ -74,8 +76,10 @@ test_that("a signal trades its own default and keeps that mapping through recove
   snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   inner <- function(ctx, direction = "LONG") direction
-  make <- function(fn) ledgr::ledgr_experiment(snapshot, fn,
-    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  make <- function(fn) {
+    ledgr::ledgr_experiment(snapshot, fn,
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
   one <- make(ledgr::ledgr_signal_strategy(inner))
   two <- make(ledgr::ledgr_signal_strategy(inner, long_qty = 2))
   flat <- make(ledgr::ledgr_signal_strategy(function(ctx) "FLAT"))

@@ -333,7 +333,9 @@ ttr_check_segments <- function(case, bars, gaps = integer(), cache = NULL) {
       c(rep(NA_real_, w - 1L), vapply(w:length(ix), function(i) {
         ttr_direct(case, bars[ix[(i - w + 1L):i], ])[[w]]
       }, numeric(1)))
-    } else ttr_direct(case, bars[ix, ])
+    } else {
+      ttr_direct(case, bars[ix, ])
+    }
   }
   if (any(is.nan(ref) | is.infinite(ref))) {
     err <- expect_error(calculate(), class = "ledgr_invalid_feature_output")
