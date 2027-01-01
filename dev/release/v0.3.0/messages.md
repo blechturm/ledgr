@@ -3343,3 +3343,22 @@ It replaces the objective of update 104. Nothing is authorized to launch.
 7. Order the combined sheet so that the maxima fit too: with an end time of
    noon, `sharadar_grids` (228) must start by 08:12 and `synthetic_grids` (188)
    by 08:52.
+
+## Update 108 (2027-01-01, 10:11) · to WS3/WS9: runner confirmed, merge it
+
+1. **The runner is confirmed at `4723a51e7`** on `fix/night-until`
+   ([record](runner_until_confirmation.md)). Merge that branch into the
+   campaign branch now. Every launch from here on uses this runner: the Schur
+   rehearsal and both campaigns. Update the launch notes and the runner
+   identity they name.
+2. **Use of the option:** `--until=2027-01-02T12:00:00`, once, plain local
+   time. Anything else is refused before the preflight. Put it into every
+   launch line, the Schur rehearsal included.
+3. **Operator notes from the confirmation.** The preflight checks the whole
+   sheet, including rows that will later be skipped. A launch in which no row
+   fits still switches the power plan and restores it.
+4. **Short books:** the file name by harness slot number, the matching manifest
+   step and the CRLF statement are authorized. Independent qualification
+   (Codex Astra) starts when you name the new commit. Registration needs the
+   qualification, your run of the whole row and a numbered update.
+5. The third Codex slot is free from now until that qualification starts.
