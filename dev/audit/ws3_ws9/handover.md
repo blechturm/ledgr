@@ -5,7 +5,31 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 02:58, 2027-01-01 (newest of all)
+## State at 09:26, 2027-01-01 (newest of all)
+
+- The blocker of 02:58 is closed. Maintainer's fiftieth message of
+  2027-01-01 (plan branch `a1c5bb469`, release lead's update 103): the
+  corrected `ws3-integrated-1` may be registered, and the five limits are
+  accepted for the Cut 43 gate run on the candidate, this run only. Neither
+  authorizes night 1.
+- Registered at campaign `6d477afb2`: the two draft files copied unchanged,
+  `diff -r` of draft and registered folder empty. Masked check through the
+  registered folder, untimed: candidate `ebc9cb24` 8 of 8, v0.2.2 8 of 8,
+  `LABELS_EQUAL 8 of 8`, all 16 sidecar rows at 16 threads. Records
+  `E:/ledgr-tmp/night-prep/candidate-ebc9cb24/registered/`.
+- Launch note at campaign `775af9533` (status wording only): registration,
+  acceptance of the five limits with the release lead's two conditions
+  (window capture matches the calibration statement; labels equal before any
+  gate result is read), candidate values.
+- The candidate stays `ebc9cb24` (updates 100 and 103); its qualification
+  was still running on the minimum-version checks.
+- Left for the evening: dry run with the final settings on the quiet host
+  before 22:00, one standalone verified-opening preflight, the comparison of
+  each registered protocol folder with its draft. Schur repeat at 22:00 only
+  on its own numbered update; night 1 only with the maintainer's explicit
+  go-ahead.
+
+## State at 02:58, 2027-01-01 (superseded where the section above differs)
 
 - BLOCKER, with the maintainer: the sheet's confirmation found two defects
   in the registered `ws3-integrated-1` (rows `b_aa`, `b_compare`): it
