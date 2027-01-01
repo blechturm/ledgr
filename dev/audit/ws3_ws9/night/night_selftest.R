@@ -138,7 +138,16 @@ cases <- list(
   nongate_miss = list(spec = "b_compare:gate_miss", ran = c(1:5, 7), skips = 6L, reason = "campaign stopped"),
   cutoff_at_start = list(spec = "", now = "2026-12-30T07:00:00", ran = integer(), skips = 1:7, reason = "07:00 cutoff"),
   cutoff_during_step = list(spec = "", now = "2026-12-30T06:55:00", ran = 1L, skips = 2:7, reason = "07:00 cutoff"),
-  cutoff_at_boundary = list(spec = "", now = "2026-12-30T06:50:00", ran = 1L, skips = 2:7, reason = "07:00 cutoff")
+  cutoff_at_boundary = list(spec = "", now = "2026-12-30T06:50:00", ran = 1L, skips = 2:7, reason = "07:00 cutoff"),
+  daytime_without_until = list(spec = "", now = "2026-12-29T18:00:00", ran = integer(), skips = 1:7, reason = "07:00 cutoff"),
+  until_past_seven = list(spec = "", now = "2026-12-30T06:55:00", until = "2026-12-30T12:00:00", ran = 1:7),
+  until_daytime_launch = list(spec = "", now = "2026-12-29T18:00:00", until = "2026-12-30T12:00:00", ran = 1:7),
+  # Row 5 starts at 11:40 and its maximum ends exactly at the deadline.
+  until_maximum = list(spec = "", now = "2026-12-30T11:00:00", until = "2026-12-30T12:00:00",
+    ran = 1:5, skips = 6:7, reason = "12:00 deadline: maximum of"),
+  # A row that does not fit takes the rest of its campaign with it; others run.
+  until_blocks_campaign = list(spec = "", now = "2026-12-30T11:00:00", until = "2026-12-30T12:00:00",
+    long = 2L, ran = c(1, 5, 6, 7), skips = 2:4, reason = "maximum of verified_open_calibration does not fit")
 )
 failures <- character()
 for (name in names(cases)) {
@@ -147,8 +156,16 @@ for (name in names(cases)) {
   result <- tryCatch({
     now <- if (is.null(case$now)) "2026-12-29T22:00:00" else case$now
     spec <- paste(c("host_check:pass", case$spec[nzchar(case$spec)]), collapse = ",")
-    status <- night_main(c("--dry-run", paste0("--plan=", file.path(root, "fixture.csv")),
-      paste0("--report=", dir), paste0("--simulate=", spec), paste0("--now=", now)))
+    sheet <- file.path(root, "fixture.csv")
+    if (length(case$long)) {
+      long <- plan
+      long$limit_min[case$long] <- 90
+      sheet <- file.path(root, paste0(name, ".csv"))
+      write.csv(long, sheet, row.names = FALSE)
+    }
+    status <- night_main(c("--dry-run", paste0("--plan=", sheet),
+      paste0("--report=", dir), paste0("--simulate=", spec), paste0("--now=", now),
+      if (length(case$until)) paste0("--until=", case$until)))
     r <- read.csv(file.path(dir, "steps.csv"), stringsAsFactors = FALSE, na.strings = "")
     a <- read.csv(file.path(dir, "actions.csv"), stringsAsFactors = FALSE)
     nr <- read.csv(file.path(dir, "not_reached.csv"), stringsAsFactors = FALSE)
@@ -241,6 +258,19 @@ for (name in names(unknown)) {
     paste0("--report=", dir), unknown[[name]])), error = identity)
   pass <- inherits(err, "error") && grepl(unknown[[name]], conditionMessage(err), fixed = TRUE) &&
     !file.exists(dir)
+  cat(name, ": ", if (pass) "PASS" else "FAIL", "\n", sep = "")
+  if (!pass) failures <- c(failures, name)
+}
+bad_until <- list(until_past = "2026-12-29T21:59:00", until_now = "2026-12-29T22:00:00",
+  until_too_far = "2026-12-30T22:00:01", until_malformed = "12:00",
+  until_zoned = "2026-12-30T11:00:00Z", until_impossible = "2026-12-30T11:59:60",
+  until_twice = c("2026-12-30T11:00:00", "2026-12-30T12:00:00"))
+for (name in names(bad_until)) {
+  dir <- file.path(root, name)
+  err <- tryCatch(night_main(c("--dry-run", paste0("--plan=", file.path(root, "fixture.csv")),
+    paste0("--report=", dir), "--simulate=host_check:pass", "--now=2026-12-29T22:00:00",
+    paste0("--until=", bad_until[[name]]))), error = identity)
+  pass <- inherits(err, "error") && grepl("--until", conditionMessage(err), fixed = TRUE) && !file.exists(dir)
   cat(name, ": ", if (pass) "PASS" else "FAIL", "\n", sep = "")
   if (!pass) failures <- c(failures, name)
 }
