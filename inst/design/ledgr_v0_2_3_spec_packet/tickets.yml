@@ -12647,6 +12647,9 @@ cuts:
       Maintainer, 2027-01-01: the feature engine version may change once, through the braces in
       ledgr_feature_adapter_ttr_candidates, whose body it hashes. The installed comparison also covers that value, stored
       strategy sources and feature fingerprints. Any other movement returns to the maintainer.
+      Also 2027-01-01: the one redundant pair of braces around the import block in ledgr_snapshot_from_df is removed, as an
+      additional mechanical transformation in its own commit; statement order, comments and literals, including the multiline
+      SQL strings, stay. It is the layout finding that whitespace cannot clear; the existing independent review covers it.
     recount: "2026-12-31 on 1f6825de9, as the approval requires: 419 findings in 74 files on 245 lines (58 in R/, 361 in tests/). Layout 186 (143 opening braces, 17 closing braces, 26 commas); token-level 233 (133 semicolons, 65 multi-line function bodies, 35 if/else branch pairs). Same six kinds as the 399 of the proposal."
     cut_review: "Drafted by a Codex session and read by the release lead before approval. Independent coverage check 2027-01-01 (fresh Codex session, did not draft): CHANGES_REQUIRED on LDG-3476, both findings closed by the amendment; LDG-3475 checkable as written."
     authority: "Cut 71, Lint; WS13 certification gate G1; [contract verification release gates](../contracts.md#contract-verification-release-gates)."
