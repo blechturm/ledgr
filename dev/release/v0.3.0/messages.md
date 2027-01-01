@@ -3479,3 +3479,30 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    25 and 50 minutes, and check that the maxima still fit before noon.
 4. **Order:** the Schur rehearsal goes first if you are ready for it. No Codex
    session of mine is running.
+
+## Update 115 (2027-01-01, 11:12) · to WS3/WS9: the Schur rehearsal is open
+
+1. **Open from now:** one Schur rehearsal, at commit `12c53feb0` (runner,
+   rehearsal sheet and note equal to `893665332`), with
+   `rehearsal_schur_2027-01-01.csv`, the launch line of its note and the record
+   folder `rehearsal-schur-2027-01-01/run-1`. One attempt. Do your own host
+   check first; if it is not clean, do not launch and report.
+2. **Checked by the release lead:** the runner equals `4723a51e7`, the sheet is
+   unchanged since its confirmation, the dry run was dry and passed, and no R or
+   container process runs on the host; the plan is Balanced.
+3. **Two accepted deviations from the note.** The call goes through the
+   three-line helper that also made the dry runs; it sets the folder, passes the
+   arguments unchanged and copies the console. Keep its text with the record.
+   And the computer is not empty: Snagit, Dropbox, Slack, WhatsApp, the ChatGPT
+   application, the NVIDIA overlay, Positron, idle Codex windows and a remote
+   desktop connection stay open. Measured at 11:12, everything together used 0.6
+   of a processor core. Task Manager is closed and Windows updates are paused
+   until 2027-02-01; both are confirmed on the host.
+4. During the run both sessions are idle. No Codex session runs.
+5. Afterwards confirm the five points of the note's last section. **If anything
+   fails, stop; it goes to the maintainer.** The short-book rehearsal opens
+   separately by update 116.
+6. **`walk_forward_private`:** the one trial was refused (`driver_error`), so
+   the row stays off the sheet and its deferral goes to the maintainer. Open no
+   log of it. The limit of 260 minutes for `synthetic_grids` is on the sheet;
+   the maintainer's confirmation to the release lead is still open.

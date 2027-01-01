@@ -548,3 +548,27 @@ maintainer answered:
 **What this covers.** The release of the computer that the fifty-fourth message
 left open: both rehearsals may run today as soon as their preparation is ready.
 It authorizes no campaign launch.
+
+# Fifty-seventh message to the release lead: store copies and open programs (2027-01-01, before 11:00)
+
+> okay we can't keep the 55gb after wr ran the campaign but intermittently it's okay
+>
+> please check which other programs we need to close on the host
+
+**What this covers.** The store copies of the campaign may exist during the run
+and the morning checks. The ones the launch note names as deletable are deleted
+after those checks; the evidence stays.
+
+# Fifty-eighth message to the release lead: closing the programs (2027-01-01, before 11:04)
+
+Asked to approve (1) a limit of 260 instead of 188 minutes for the row
+`synthetic_grids` and (2) closing a named list of programs on the computer, the
+maintainer answered:
+
+> I am not at the computer, it would be good if you do it.
+
+**What this covers.** Item 2. The release lead asked the programs to close in
+the normal way; some did not react and were left running. Positron was on the
+list and was left open, because the WS3/WS9 session runs inside it.
+
+**Not covered.** Item 1, which is asked again.
