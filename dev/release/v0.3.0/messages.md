@@ -3586,3 +3586,22 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
 3. Host check, register the campaign task, one `Start-ScheduledTask`. Five minutes
    later report start time, window capture exit, first row started and High
    performance. Then idle, as update 118 says.
+
+## Update 120 (2027-01-01, 19:37) · the binding campaign has ended; follow-up checks and LDG-3463
+
+1. **Campaign:** started 12:51:25, ended 19:33:07. 15 of 15 rows reached, 13 `pass`
+   by the runner's verdict, Balanced restored. The exclusive window is over.
+   Nothing is binding evidence until the follow-up checks are done.
+2. **Not passed, both for the maintainer, no retry:**
+   - `verified_open_comparison`, `gate_miss`. Calibration passed. Paired median
+     changes against `be7c1d873`: tiny bars +15.3 ms and tiny facts +16.0 ms
+     (limit 10), default Sharadar +7.1 ms (a saving was required), one thread
+     +10.9 ms (referral). Large facts +476.0 ms, report only. The Cut 57 record
+     showed +45.1, +64.5, +54.0, +56.8 and +508.2 ms against the same base.
+   - `synthetic_grids`, `workload_fail` at its last timing command. The grids and
+     their checks completed. The Cut 56 recheck stopped at slot 1: the freshly
+     installed base does not match its frozen install root. No timing exists.
+3. **WS3/WS9:** the morning steps and the cause of the install mismatch, without
+   any timing slot. No store copy is deleted before the release lead confirms.
+4. **LDG-3463:** the existing version `b2a6cfcbe` is compared with the
+   sixty-second message and reviewed on January 2.

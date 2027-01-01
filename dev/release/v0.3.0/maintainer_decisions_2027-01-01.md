@@ -625,3 +625,51 @@ release lead has checked the file. The maintainer answered:
 
 **What this covers.** That line, and the one launch of the sixtieth message with
 the changed file. Candidate, sheet, measurements and pass criteria are unchanged.
+
+# Sixty-second message to the release lead: complete LDG-3463 by reuse (2027-01-01, about 13:00, recorded 19:37)
+
+Recorded after the campaign, because nothing was committed during the exclusive
+window. The maintainer wrote:
+
+> Please proceed with completing LDG-3463 using a reuse-first approach. I have
+> reviewed your January 1 attribution report. The existing investigation appears to
+> account for all 25 identity differences across the six identity families, with
+> unchanged economic outputs and successful recovery checks.
+
+The operative points, in the maintainer's words:
+
+1. **Evidence.** "Reuse the existing LDG-3462 diagnostic, Cut 64 identity rehearsal
+   and January 1 integrated comparison", "Commit the supporting evidence required for
+   independent verification, respecting the existing provenance and redaction rules.
+   Avoid repeating historical investigations unless the independent review identifies
+   a concrete evidentiary gap."
+2. **Mechanism.** "Adapt the existing `terminal_update_target()` implementation
+   pattern into the single shared, read-only comparison-target constructor required by
+   the accepted certification amendment." The original `expected.json` and the
+   historical controls stay unchanged; the target comes "exclusively from the verified
+   original reference and the separately approved transition record"; "exactly the 25
+   authorized identity paths, with verified old and new values"; the legacy `--accept`
+   route keeps refusing. "Avoid introducing a general migration framework, additional
+   abstraction layers or parallel comparison implementations."
+3. **Qualification.** "Retain every existing requirement, including exact
+   whole-payload comparison, economic assertions, schema checks, interruption and
+   recovery evidence, positive controls, transition-specific refusal witnesses, build
+   provenance and the same-R-version basis for source identity attribution. The final
+   two-clone certification and G9 obligations remain separate and unchanged."
+4. **Close.** "Proceed through the existing independent Type 1 review and return the
+   completed transition record, supporting evidence and review verdict to me for
+   explicit acceptance before closing LDG-3463 and Cut 71. Any unexplained identity
+   movement, economic discrepancy or material evidence gap must be escalated under the
+   existing rules. I regard the historical attribution investigation as substantially
+   complete, subject to independent confirmation."
+
+Scheduling: "within the existing Codex budget and concurrency limits, following the
+campaign hand-back". Governance, responsibilities and release scope are unchanged.
+
+After the campaign's end the release lead reported the results and the next steps.
+The maintainer answered:
+
+> go ahead
+
+**What this covers.** The follow-up checks and the start of LDG-3463. It decides
+nothing about the two rows that did not pass; they return with a recommendation.
