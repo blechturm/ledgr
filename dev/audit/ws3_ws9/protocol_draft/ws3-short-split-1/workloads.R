@@ -2,7 +2,7 @@
 # or historical protocol is loaded. WS3_HELPERS can name a frozen copy later.
 short_helper_path <- Sys.getenv("WS3_HELPERS", "dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 short_helper_bytes <- readBin(short_helper_path, "raw", n = file.info(short_helper_path)$size)
-short_helper_pin <- "373ec20e510cdf14a7c51287c39b59f6f3ec0241457cad416008892a593a9010"
+short_helper_pin <- "0233710809b1320cab4186a40006b132f5df9f694595221aca79f39a8a294af2"
 if (!identical(digest::digest(short_helper_bytes, algo = "sha256", serialize = FALSE), short_helper_pin))
   stop("short books: helper bytes differ from frozen digest")
 short_helper_con <- rawConnection(short_helper_bytes)
@@ -27,7 +27,7 @@ short_build <- function() {
   if (!length(stamps)) stop("short books: missing build stamp")
   build <- unique(trimws(unlist(lapply(stamps, readLines, warn = FALSE))))
   if (length(build) != 1L || !build %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b",
-      "5bec69a3e7e5846789bbb221d46d12dae865450d")) stop("short books: unqualified build")
+      "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6")) stop("short books: unqualified build")
   build
 }
 short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
@@ -36,10 +36,10 @@ short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
   stopifnot(length(mode) == 1L, mode %in% c("clock", "reset", "counts", "profile"), identical(x[["mode", exact = TRUE]], mode),
     identical(x[["timed", exact = TRUE]], mode %in% c("clock", "reset")), mode != "reset" || x[["reset", exact = TRUE]], mode != "clock" || !x[["reset", exact = TRUE]])
   stopifnot(x[["n", exact = TRUE]] >= 2L, length(x[["books", exact = TRUE]]) == x[["n", exact = TRUE]], identical(x[["clocks", exact = TRUE]][["book", exact = TRUE]], seq_len(x[["n", exact = TRUE]])),
-    x[["build", exact = TRUE]] %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+    x[["build", exact = TRUE]] %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"),
     identical(x[["clocks", exact = TRUE]][["segment", exact = TRUE]], 1L + as.integer(x[["reset", exact = TRUE]] & seq_len(x[["n", exact = TRUE]]) >= 51L)),
     identical(x[["axis", exact = TRUE]], sort(unique(as.double(x[["bars", exact = TRUE]][["ts_utc", exact = TRUE]])))),
-    identical(x[["input_digest", exact = TRUE]], ws3_input_digest(x[["bars", exact = TRUE]])), x[["default_threads", exact = TRUE]] == 24L,
+    identical(x[["input_digest", exact = TRUE]], ws3_input_digest(x[["bars", exact = TRUE]])), x[["default_threads", exact = TRUE]] == 16L,
     x[["duckdb", exact = TRUE]] == "2.0.0", x[["TTR", exact = TRUE]] == "0.24.4", !x[["debug_requested", exact = TRUE]],
     identical(x[["numeric_threads", exact = TRUE]], stats::setNames(rep("1", 5L), ws3_thread_vars)),
     identical(x[["rng", exact = TRUE]], c("Mersenne-Twister", "Inversion", "Rejection")))
@@ -65,7 +65,7 @@ short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
     !anyDuplicated(vapply(x[["stores", exact = TRUE]], `[[`, "", "path")))
   for (s in x[["stores", exact = TRUE]]) stopifnot(identical(s[["before_create", exact = TRUE]], FALSE), sum(names(s) == "runs") == 1L,
     identical(s[["runs", exact = TRUE]], character()),
-    identical(s[["path", exact = TRUE]], s[["actual", exact = TRUE]]), file_test("-f", s[["path", exact = TRUE]]))
+    identical(s[["path", exact = TRUE]], s[["actual", exact = TRUE]]))
   rows <- vapply(x[["persisted", exact = TRUE]], function(p) paste(p[["rows", exact = TRUE]], collapse = "/"), "")
   if (length(unique(rows)) != 1L) stop("short books: persisted rows differ")
   work <- paste(work, "persisted", rows)
@@ -114,7 +114,11 @@ short_series <- function(args, work_dir, observe = function(...) NULL) {
   n <- as.integer(args$n %||% "100"); reset <- identical(args$reset, "yes")
   flat <- identical(args$prices, "flat"); mode <- args$mode %||% "clock"; timed <- mode %in% c("clock", "reset")
   stopifnot(length(n) == 1L, !is.na(n), n >= 2L, n <= 100L, !reset || n >= 51L)
-  label <- args$label %||% paste0("slot_", Sys.getpid())
+  # A paired slot carries no label: its record is named by the harness slot
+  # number, because process ids repeat within a window. An untimed exercise has
+  # no slot number and uses its process id. An existing file is refused below.
+  slot <- sub("^--slot=", "", grep("^--slot=[0-9]+$", commandArgs(TRUE), value = TRUE))
+  label <- args$label %||% paste0("slot_", if (length(slot) == 1L) slot else Sys.getpid())
   stopifnot(grepl("^[A-Za-z0-9_-]+$", label))
   output <- file.path(Sys.getenv("WS3_SIDECAR"), paste0(label, ".rds"))
   if (file.exists(output)) stop("short books: output already exists")
@@ -170,6 +174,10 @@ short_series <- function(args, work_dir, observe = function(...) NULL) {
   x$seconds <- c(series = if (timed) sum(seconds) else NA_real_)
   x$work <- paste("books", n, x$clocks$work[[1L]], setup$input_digest)
   saveRDS(x, output) # Preserve even a rejected observation, before checking it.
+  # Only this live process can test that each store is a file at its intended
+  # path: the harness removes the slot folder afterwards, so a replayed check
+  # of the record cannot.
+  for (s in stores) if (!file_test("-f", s$path)) stop("short books: store missing at intended path")
   short_check(x)
   utils::write.csv(x$clocks, sub("[.]rds$", "_books.csv", output), row.names = FALSE)
   x
