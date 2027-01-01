@@ -3930,3 +3930,15 @@ need a figure that is not in the table.
 
 **Already done:** Horizon entry H007 holds the verified-opening opportunities with the
 800,000-row case. The saved-run findings join it after the assessment.
+
+## Update 132 (2027-01-02, 00:15) · source trace passed on; LDG-3463 reviewed, now with the maintainer
+
+1. **LDG-3463:** independent review `PASS`, no blocking finding
+   ([report and the release lead's check](ldg3463_review.md)). The record stays `pending`.
+   LDG-3463 and Cut 71 stay open until the maintainer accepts explicitly.
+2. **Cut 74:** the playbook names the full Git history as a requirement for G9 and the
+   certification clones; the target constructor refuses in a shallow checkout.
+3. **Saved-run investigation:** the source trace ended at 00:12 and is with WS3/WS9 for the
+   assessment. Its statements are unverified until then.
+4. **WS3/WS9:** the private walk-forward steps of update 130 may run now, shared mode.
+5. **Codex:** both sessions of 00:07 have ended. WS12 keeps its slot of update 131.
