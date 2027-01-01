@@ -5,7 +5,35 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 21:36, 2027-01-01 (newest of all): two repeat windows done
+## State at 00:31, 2027-01-02 (newest of all): assessment pushed, private walk-forward trial passed
+
+Authority: plan branch, update 130 and the coordinator's message of
+2027-01-02, 00:12. Campaign branch `audit/ws3-ws9-campaign` at `38b06c3e1`
+(pushed): the oracle repair `e8501f92a` and the multi-lot fill reference
+`7e7e5048b` are merged.
+
+- **Assessment:** `dev/audit/ws3_ws9/short_run_assessment.md` (`7d3877540`).
+  No new timing. Both differences are fixed work per committed run outside
+  the pulse loop; counts and the probe of 2026-12-28 point at the number of
+  append calls; no time is attributed to a part on the candidate. Horizon
+  entries are the coordinator's to consolidate.
+- **`walk_forward_private`:** the repaired oracle passed all 22 labelled
+  calls on a new disposable copy (`walk_diagnosis_2.R`, started by
+  `walk-diagnosis-run-2.ps1`, both in
+  `E:/ledgr-tmp/night-prep/campaign-launch/`; copy deleted). The one
+  shared-mode trial of the row's chain passed, 00:14:50 to 00:30:10
+  (`walk-trial-4.ps1`, folder `E:/ledgr-tmp/night-prep/private-fg-smoke-4`):
+  book, schedule (15.1 min, two observations, peak 1.77 GiB), schedule-check,
+  aggregate (one cell, count 2, pass). The sheet line went to the coordinator:
+  `night2.csv` line 9 with 16 and 32 minutes. No sheet file is committed and
+  no window is authorized; the window is the maintainer's.
+- **Waiting for the coordinator's confirmation before deleting:** the store
+  files of the two trial folders (`private-fg-smoke-3`: 2 files, 1.23 GiB;
+  `private-fg-smoke-4`: 4 files, 2.45 GiB). Worktree `prep-window-b` can be
+  removed.
+- **Memory items:** unchanged, observer not qualified.
+
+## State at 21:36, 2027-01-01 (superseded where the section above differs): two repeat windows done
 
 Authority: plan branch, maintainer's sixty-third to sixty-sixth messages and
 updates 122 to 128. Campaign branch `audit/ws3-ws9-campaign` at `de3c6a4d8`
