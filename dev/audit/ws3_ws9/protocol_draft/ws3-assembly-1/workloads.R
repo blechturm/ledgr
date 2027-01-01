@@ -20,7 +20,7 @@ assembly_build <- function() {
 }
 assembly_expectation <- function(build) {
   map <- c(ed259ed09d3a11afc1d09ec6399ad7e741a5df32 = "historical",
-    "5bec69a3e7e5846789bbb221d46d12dae865450d" = "replacement")
+    "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6" = "replacement")
   if (!build %in% names(map)) stop("no expectation for build")
   unname(map[[build]])
 }
@@ -51,7 +51,7 @@ assembly_manifest <- function(lib) {
 assembly_proof <- function(build) {
   pins <- list(
     "ed259ed09d3a11afc1d09ec6399ad7e741a5df32" = c(R = "4ab644da1e0b5939006b7d677095693a50b70ad1", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "db7a7f894f15ce83835f670e936bd209159e77c9", NAMESPACE = "0c8515ba3fb88f2c4871244178546f0c39910e95"),
-    "5bec69a3e7e5846789bbb221d46d12dae865450d" = c(R = "4766426d567237b87ff00dc25aacdfe2e1f0356c", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "7123d9ed7c167f382a9b9bd7a44081af11af6358", NAMESPACE = "5959943d0e8581c069ab654ea921415fb41d51a3")
+    "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6" = c(R = "28d82df93b5a7b1f2fc76834abf0e473b807ed1f", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "371dbe2c426e4a798392a2f671c109978dac2d89", NAMESPACE = "479086294008efabc2214420bfc2889c7eef940a")
   )
   pins[[build]]
 }
@@ -100,7 +100,7 @@ assembly_normal <- function(v, build) {
   root <- if (historical) "0aa84b16e92067f423ab72243da59d5b97eb7d04006eae1ec381a70a8689a5bc" else
     "a3b0345713cb0730cb3850bd3dc31b31ee2d7dbdd3f8ebce0f9c292496b631c4"
   engine <- if (historical) "b0d3b4d750cb9df76a6000770d101638973ac49edce7438bfdc005de02c4b122" else
-    "feeb7db59739d7d56ecc00c227252aa9e586b8f60747d170beae0a348b3bef00"
+    "26290fb945f8b745d297d6751c660a6fd8cd13d97c52c0020bbfeb406a3c23b2"
   stopifnot(identical(attr(v, "snapshot_hash"), root), identical(attr(v, "feature_engine_version"), engine),
     all(vapply(v$provenance, function(p) identical(p$snapshot_hash, root) &&
       identical(p$provenance_version, "ledgr_provenance_v5"), logical(1))))
@@ -224,10 +224,14 @@ assembly <- function(args, work_dir) {
   checked$work <- paste(checked$work, fingerprint)
   sidecar <- Sys.getenv("WS3_SIDECAR")
   if (!nzchar(sidecar) || !dir.exists(sidecar)) stop("WS3_SIDECAR must name an existing evidence directory")
-  row <- data.frame(pid = Sys.getpid(), kind = kind, build = build, warm = elapsed,
+  slot <- sub("^--slot=", "", grep("^--slot=[0-9]+$", commandArgs(TRUE), value = TRUE))
+  if (length(slot) != 1L) slot <- as.character(Sys.getpid())
+  path <- file.path(sidecar, sprintf("slot_%s.csv", slot))
+  if (file.exists(path)) stop("ws3-assembly-1: sidecar already exists: ", basename(path))
+  row <- data.frame(pid = Sys.getpid(), slot = slot, kind = kind, build = build, warm = elapsed,
     actual_digest = checked$actual_digest, expected_digest = checked$expected_digest,
     expectation = checked$expectation, manifest = manifest, inputs = fingerprint, work = checked$work,
     verdict = "PASS (workload checks only)", limitation = "Record explicitly that this fixture primarily qualifies the assembly workload and provides limited independent economic assurance because none of its candidates closes a trade.")
-  utils::write.csv(row, file.path(sidecar, sprintf("slot_%d.csv", Sys.getpid())), row.names = FALSE)
+  utils::write.csv(row, path, row.names = FALSE)
   list(seconds = c(warm = elapsed), work = checked$work)
 }

@@ -32,7 +32,7 @@ Expectation comes from the loaded namespace's library: timing_arm.txt under
 the shared runner, SOURCE_COMMIT.txt in supplied rehearsal libraries. At least
 one is mandatory; if both exist they must agree. Caller arm labels do not
 select expectations. The exact build allow-list is ed259ed09d3a11afc1d09ec6399ad7e741a5df32
-(historical) and 5bec69a3e7e5846789bbb221d46d12dae865450d (replacement).
+(historical) and ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6 (replacement).
 A later candidate must be qualified and added by exact commit before use;
 all unlisted builds refuse, including for walk. This draft cannot silently
 extend approval to an unknown future build.
@@ -54,8 +54,10 @@ The walk uses ws3-assembly-1, walk, 1000 and its unchanged five-vector digest.
 Both arms must return the identical string for each cell. The common string
 never substitutes for the build-specific label-bearing digest validation.
 WS3_SIDECAR must name an existing directory: each successful slot writes
-slot_<pid>.csv with build, kind, warm, actual and selected expected digest,
-expectation and work. Preserve that directory beside the attempt record;
+slot_<n>.csv using the harness slot number, or the process id when no slot
+number is supplied. Existing files are refused. Each row records slot, pid,
+build, kind, warm, actual and selected expected digest, expectation and work.
+Preserve that directory beside the attempt record;
 the shared checker validates work but does not independently check sidecars.
 
 Authority: origin/plan/release-v0.3.0,
@@ -1144,7 +1146,7 @@ Historical expectations, matrix, thresholds and bounds are unchanged.
 <!-- install-roots -->
 build,root,format,archive,R,src,DESCRIPTION,NAMESPACE
 ed259ed09d3a11afc1d09ec6399ad7e741a5df32,41463f71022fbea49555f1f76951a57badee31c2d9d3c4eea720b02497b39bba,cut56-provision-v1,d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779,4ab644da1e0b5939006b7d677095693a50b70ad1,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,db7a7f894f15ce83835f670e936bd209159e77c9,0c8515ba3fb88f2c4871244178546f0c39910e95
-5bec69a3e7e5846789bbb221d46d12dae865450d,48b9c0543a76a5f961c9ef2f35e2f58c029e48195ea55ad54558729a81ddcb99,cut56-provision-v1,9042531c8aca45dcecb3de7090684871f0fee4ec0e7220faa2c831fee0c3ad32,4766426d567237b87ff00dc25aacdfe2e1f0356c,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,7123d9ed7c167f382a9b9bd7a44081af11af6358,5959943d0e8581c069ab654ea921415fb41d51a3
+ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6,afc07c5ab72aa70eab042ae4befef058e6d760d1dcc1bfa8d5cc0166e742040a,cut56-provision-v1,049a23b2f605fe0ae4d1ea0e0c2041f4eb3ddbc00b75249d62f5075c9151c3a4,28d82df93b5a7b1f2fc76834abf0e473b807ed1f,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,371dbe2c426e4a798392a2f671c109978dac2d89,479086294008efabc2214420bfc2889c7eef940a
 <!-- /install-roots -->
 ```
 
@@ -1263,7 +1265,7 @@ to typed missing character values in the union. A populated metadata field
 cannot disappear in this mapping; unexpected schemas refuse. Stored source_text
 and its provider/source_priority neighbours now change work and refuse.
 
-Summary refuses duplicate normalized sidecar paths and duplicate pid/kind/build
+Summary refuses duplicate normalized sidecar paths and duplicate slot/kind/build
 rows, including copies reached by another directory. sweep_id must be present,
 one nonmissing character value matching sweep_ and exactly 16 lowercase hex
 digits; its generated value is still excluded from deterministic equality.
@@ -1313,12 +1315,12 @@ probe generated labels outside the clock. The base must generate
 `strategy_` plus twelve lowercase hex digits, and the candidate must generate
 `c` plus seven lowercase hex digits.
 
-| Expectation | Base `ed259ed0` | Candidate `5bec69a3e` |
+| Expectation | Base `ed259ed0` | Candidate `ebc9cb24a` |
 | --- | --- | --- |
 | Sweep digest | `af3bd24887356cae6af8c5e603588c314ab7d560af38f0b1dbce83ad93621db7` | `89d2633de1e196487f10fc82dd6e367e58fc502a4f128307d4dd870e08048927` |
 | Walk digest | `4d0359b96a84bce9044081a5068d05c0f31c1168bff196d6819eb1a5b319491f` | Same historical digest |
 | Snapshot hash | `0aa84b16e92067f423ab72243da59d5b97eb7d04006eae1ec381a70a8689a5bc` (rule 5) | `a3b0345713cb0730cb3850bd3dc31b31ee2d7dbdd3f8ebce0f9c292496b631c4` (rule 6) |
-| Feature-engine fingerprint | `b0d3b4d750cb9df76a6000770d101638973ac49edce7438bfdc005de02c4b122` | `feeb7db59739d7d56ecc00c227252aa9e586b8f60747d170beae0a348b3bef00` |
+| Feature-engine fingerprint | `b0d3b4d750cb9df76a6000770d101638973ac49edce7438bfdc005de02c4b122` | `26290fb945f8b745d297d6751c660a6fd8cd13d97c52c0020bbfeb406a3c23b2` |
 
 Before measurement, run the declaration once for both arms from the same
 checkout and Git attributes environment the frozen runner will use.
@@ -1346,8 +1348,8 @@ path, and retain the output with the window evidence. The environment
 variable records the intended runner command. Precheck does not execute it.
 
 ```powershell
-$env:LEDGR_DECLARE_COMMAND = 'Rscript dev/bench/timing/runner.R --protocol=dev/bench/timing/protocols/ws3-assembly-1 --base=ed259ed09d3a11afc1d09ec6399ad7e741a5df32 --candidate=5bec69a3e7e5846789bbb221d46d12dae865450d --label=ed259ed0-5bec69a3'
-& '<Rscript.exe>' --vanilla '<path-to-branch-copy-of-declare.R>' '<dependency-library>' '<reference-registry.csv>' '<runner-checkout>' ed259ed09d3a11afc1d09ec6399ad7e741a5df32 5bec69a3e7e5846789bbb221d46d12dae865450d '<new-precheck.csv>' 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 0xFFFF ed259ed0-5bec69a3 '<window-record-label-directory>' precheck
+$env:LEDGR_DECLARE_COMMAND = 'Rscript dev/bench/timing/runner.R --protocol=dev/bench/timing/protocols/ws3-assembly-1 --base=ed259ed09d3a11afc1d09ec6399ad7e741a5df32 --candidate=ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6 --label=ed259ed0-ebc9cb24'
+& '<Rscript.exe>' --vanilla '<path-to-branch-copy-of-declare.R>' '<dependency-library>' '<reference-registry.csv>' '<runner-checkout>' ed259ed09d3a11afc1d09ec6399ad7e741a5df32 ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6 '<new-precheck.csv>' 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 0xFFFF ed259ed0-ebc9cb24 '<window-record-label-directory>' precheck
 ```
 
 The frozen runner exports and installs each arm itself, separately from
