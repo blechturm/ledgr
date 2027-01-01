@@ -3942,3 +3942,23 @@ need a figure that is not in the table.
    assessment. Its statements are unverified until then.
 4. **WS3/WS9:** the private walk-forward steps of update 130 may run now, shared mode.
 5. **Codex:** both sessions of 00:07 have ended. WS12 keeps its slot of update 131.
+
+## Update 133 (2027-01-02, 00:31) · assessment accepted as delivered; private walk-forward ready for a window
+
+1. **Saved-run assessment:** `7d3877540` on `audit/ws3-ws9-v0.3.0`. Checked by the release
+   lead: the totals of the count table, the append call sites at `19c05266` (11 on this
+   path) and `ebc9cb24a`, and the second empty summary write on a fresh attempt. No
+   correctness, integrity or architectural defect was found. No release obligation needs
+   another measurement, so none is proposed before the release. The time of each part on
+   the candidate stays unknown.
+2. **Horizon:** H007 holds the consolidated findings and the verified-opening costs,
+   `integration/v0.3.0` at `34128f554`. Planning text only.
+3. **Private walk-forward:** the repaired chain passed its short check and one complete
+   trial in shared mode, 00:14:50 to 00:30:10: book, schedule, schedule-check and aggregate
+   all `PASS`, two observations. A trial is not campaign evidence. Campaign branch
+   `38b06c3e1`, checked: it adds only the two accepted changes.
+4. **Window:** estimate 16, limit 32 minutes, one attempt. It needs the maintainer's
+   authorization and then its own numbered update. WS3/WS9 prepares sheet, launcher and dry
+   run, and launches nothing.
+5. **Deletion confirmed** under the fifty-seventh message: six store copies of the two
+   trials (3.68 GiB). Records, logs and aggregates stay.
