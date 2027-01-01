@@ -507,3 +507,33 @@ the computer.
 any other runner change. The rule that a row's maximum must fit before the end
 time came from WS3/WS9 after the request (the release lead's first proposal
 used the estimate); the maintainer is told of it.
+
+# Fifty-fifth message to the release lead: four decisions for the combined window (2027-01-01, before 10:51)
+
+The release lead gave the execution assessment that the fifty-second message
+asked for, and asked:
+
+> Do you approve (1) moving the four memory items to a later session, (2) counting tonight's first complete Sharadar grid run as binding, (3) one exclusive rehearsal of the short-book row right after the Schur rehearsal, and (4) running both campaigns in one launch where an invalid row stops only its own group?
+
+The maintainer answered:
+
+> yes
+
+As put to the maintainer:
+
+1. **Deferred to one later memory session,** still owed before the release:
+   worker memory sampling (`sampler_neutrality`) and its compatibility record
+   (the tool does not exist yet); the H1 memory record (6 to 8 hours of work and
+   three quiet daytime slots); separate phase and workspace memory evidence for
+   reconstruction (Q11, needs new instrumentation).
+2. **Sharadar grid:** the first complete run tonight is binding, designated in
+   advance. If it fails, it has failed; there is no retry.
+3. **Short books:** one exclusive rehearsal after the Schur rehearsal, about 35
+   minutes, at most 60. Preparation evidence only.
+4. **One launch for both campaigns.** A host failure stops everything. An
+   invalid result stops only the rows that belong with it. This replaces the
+   condition of the fifty-first message that an integrity concern in night 1
+   stops what follows.
+
+**Not covered.** The launch of either binding campaign; the release lead asks
+for that separately after the rehearsals.

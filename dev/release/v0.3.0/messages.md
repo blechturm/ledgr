@@ -3401,3 +3401,25 @@ It replaces the objective of update 104. Nothing is authorized to launch.
    any private rerun. Cut-off about 15:00; otherwise the row is proposed for
    deferral.
 4. **Combined sheet:** expected about 11:30, without that row.
+
+## Update 111 (2027-01-01, 10:51) · to WS3/WS9: four decisions, prepare the short-book rehearsal
+
+The maintainer approved all four points (fifty-fifth message).
+
+1. **Deferred:** the sampler row, its compatibility record, H1, and the separate
+   phase and workspace evidence of Q11. Keep a short list of what the memory
+   session needs; no work on it today.
+2. **Private grid row:** tonight's first complete run is binding, designated in
+   advance. Say so in the launch note. Today's two trials stay trials.
+3. **Short-book rehearsal:** prepare a one-row sheet with the line of
+   `short_book_split` byte for byte, its own report folder, the campaign's
+   environment and the confirmed runner with the end-time option. One attempt,
+   after the Schur rehearsal has passed and the host is restored. Read
+   completion, verdict, slot count, wall time and guard line; do not read
+   ratios or medians. A failure of either rehearsal stops and comes back.
+4. **One launch:** `campaign.csv` as it is. The transition check is not used.
+5. **Order of the exclusive time,** once the maintainer releases the computer:
+   host check, Schur rehearsal, short-book rehearsal, then the campaign launch
+   only after the maintainer's separate authorization. Each opens by its own
+   numbered update.
+6. The short-book sheet and its launch line come to me for a check before use.
