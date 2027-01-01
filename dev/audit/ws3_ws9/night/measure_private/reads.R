@@ -110,6 +110,12 @@ p28_oracle <- function(s, bt, bars, kind, input_digest, identity = NULL) {
   p28_equal(overview$metrics, metrics, "overview metrics with attributes")
   universe <- if (is.null(identity)) sort(unique(bars$instrument_id), method = "radix") else identity$universe
   instrument <- universe[[1L]]
+  if (kind == "heldout") {
+    # A held-out fold's run need not decide on the first universe instrument.
+    # Take the first one, in universe order, with a decision in this run.
+    decided <- universe[universe %in% tables$diagnostics$instrument_id[tables$diagnostics$stage == "decision"]]
+    if (length(decided)) instrument <- decided[[1L]]
+  }
   history <- ledgr_run_explain(bt, instrument)
   stopifnot(nrow(history) > 0L)
   axis <- if (is.null(identity)) sort(unique(as.double(bars$ts_utc))) else identity$axis
