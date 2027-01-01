@@ -50,6 +50,6 @@ Checks ran partly side by side. Nothing here is timing evidence. Logs are under
 `E:/ledgr-tmp/q15`, outside the repository.
 
 **What this qualifies.** The integrated product at `ebc9cb24a` with current
-dependencies. The minimum-version checks on the same archive are a separate
-record and still running. Neither record certifies the release or authorizes a
+dependencies. The minimum-version checks on the same archive passed afterwards
+([record](qualification_q15_floors.md)). Neither record certifies the release or authorizes a
 campaign night.

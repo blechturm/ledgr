@@ -3190,3 +3190,13 @@ narrower than the release lead's proposal; where they differ, it governs.
    `ebc9cb24a`, unless a later update names another commit.
 5. Item 5 of update 100 stays in force: nothing is registered before the
    maintainer's answer.
+
+## Update 102 (2027-01-01, 05:25) · to all: candidate fully qualified, host free
+
+1. The minimum-version checks passed on Windows and Ubuntu
+   ([record](qualification_q15_floors.md)). With q15, every technical check
+   planned for `ebc9cb24a` before night 1 has passed.
+2. The Ubuntu booking is released. The release lead runs nothing heavy now.
+   The host stays in shared mode.
+3. Unchanged: nothing is registered before the maintainer's answer; quiet
+   from 21:20; the Schur repeat opens by its own update.
