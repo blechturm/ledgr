@@ -69,14 +69,34 @@ preflight checks the whole sheet, including rows that are later skipped.
 
 ## Launch
 
-This checkout at the confirmed commit, working tree clean. One fresh
-PowerShell window opened by the maintainer outside the editor, no R process
-as parent. The three steps below are run from that window through the
-operator-held launcher file `campaign-launch.ps1`, which holds exactly these
-lines and which the release lead checked line by line against this note;
-pasting the lines by hand is equivalent. A start from an agent's session is
-ruled out: it is not established that such a process survives for the
-length of the run.
+This checkout at the confirmed commit, working tree clean. The three steps
+below are held, exactly as written here, by the operator-held launcher file
+`campaign-launch.ps1`, which the release lead checked line by line against
+this note.
+
+How it is started (maintainer's decision of 2027-01-01, "scheduler", on the
+condition that the short-book rehearsal has passed the same way): as ONE
+on-demand Windows scheduled task that runs the launcher file. The task is
+registered by the operator-held `campaign-task.ps1` with priority 4 (normal;
+the scheduler's default 7 lowers processor, disk and memory priority),
+interactive logon of the logged-on user with normal rights, no time limit,
+no battery or idle condition, one instance, no restart and no trigger; its
+console is copied to a log file. It is started once with
+`Start-ScheduledTask` and removed after the run. Tested on 2027-01-01 with
+the launcher's dry-run switch: the task's process hangs below the Windows
+service host, not below the editor or an agent's shell, runs at Normal
+priority with an R child at Normal, and outlived its starting call by eleven
+minutes until it ended by itself.
+
+Equivalent, if the maintainer is at the computer: one fresh PowerShell
+window outside the editor, running the launcher file or pasting its lines.
+A start from an agent's session is ruled out: a process started that way was
+reaped within minutes in a test, and no such process is known to survive
+the length of this run.
+
+Earliest start: the runner refuses an end time more than 24 hours ahead, so
+with `--until=2027-01-02T12:00:00` no launch can start before 12:00 on
+2027-01-01.
 
 1. The environment lines of `night1_launch.md`, section "Launch", and with
    the line that clears `R_LIBS` also:
