@@ -101,7 +101,7 @@ ws3_environment <- function(snapshot = NULL) {
   # Read the actual verified snapshot connection only after the clocks.
   con <- get("ledgr_snapshot_connection", envir = ns)(snapshot)$con
   threads <- DBI::dbGetQuery(con, "SELECT current_setting('threads') n")$n[[1L]]
-  if (threads != 24L) stop("ws3-integrated-1: DuckDB threads differ from frozen default 24")
+  if (threads != 16L) stop("ws3-integrated-1: DuckDB threads differ from the default under the registered affinity, 16")
   if (!identical(as.character(getNamespaceVersion("TTR")), "0.24.4"))
     stop("ws3-integrated-1: loaded TTR version differs")
   data.frame(duckdb = as.character(getNamespaceVersion("duckdb")), TTR = as.character(getNamespaceVersion("TTR")),
@@ -238,7 +238,12 @@ ws3_sidecar <- function(args, seconds, units, observed, environment, input_diges
     ledgr = as.character(utils::packageVersion("ledgr")), input_digest = input_digest,
     rng_kind = paste(RNGkind(), collapse = "/"), stringsAsFactors = FALSE)
   row <- cbind(row, environment)
-  utils::write.csv(row, file.path(dir, sprintf("slot_%d.csv", Sys.getpid())), row.names = FALSE, fileEncoding = "UTF-8")
+  # One file per harness slot number; process ids repeat within a window. An
+  # untimed exercise has no slot number and uses its process id. Never overwrite.
+  slot <- sub("^--slot=", "", grep("^--slot=[0-9]+$", commandArgs(TRUE), value = TRUE))
+  path <- file.path(dir, sprintf("slot_%s.csv", if (length(slot) == 1L) slot else Sys.getpid()))
+  if (file.exists(path)) stop("ws3-integrated-1: sidecar already exists: ", basename(path))
+  utils::write.csv(row, path, row.names = FALSE, fileEncoding = "UTF-8")
 }
 
 ws3_open <- function(setup) {

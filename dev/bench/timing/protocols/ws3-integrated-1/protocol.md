@@ -27,9 +27,11 @@ Qualification on the current DuckDB is a separate record and not this one.
 
 Registered Windows host, High performance plan, affinity `0xFFFF`, release
 debug off, eight alternating fresh-process pairs per cell. Effective DuckDB
-2.0.0, TTR 0.24.4, DuckDB's default 24 threads and the five numeric-library
-thread variables set to 1 are frozen and checked per slot; the sidecar
-records these and the effective debug flag. See the run sheet for startup.
+2.0.0, TTR 0.24.4, DuckDB's default thread count under the registered
+affinity, 16, and the five numeric-library thread variables set to 1 are
+frozen and checked per slot; the sidecar records these and the effective
+debug flag. Each slot writes one sidecar named by its harness slot number,
+`slot_<n>.csv`, and refuses to overwrite one. See the run sheet for startup.
 
 ## What is run
 
