@@ -3107,3 +3107,33 @@ Update 95 stays in force and comes first.
    It opens by a later numbered update, after the host check.
 3. The dry run that the rehearsal note asks for belongs between 21:20 and
    21:50, on the quiet host.
+
+## Update 98 (2027-01-01, 01:48) · to WS3/WS9: content check of the verified-opening protocol, correction released
+
+Authority: forty-eighth message, `maintainer_decisions_2027-01-01.md`. It is
+narrower than the release lead's proposal; where they differ, it governs.
+
+1. **Rule, for the `sharadar` fixture only.** Left out of direct equality:
+   `fact_id` in lifetime, membership and equity_corporate_actions, and
+   `set_id` in membership_sets. Nothing else.
+2. **Links.** `membership.set_id` is replaced by the list's `universe_id`,
+   `effective_from`, `knowledge_time` and `complete`. Refused: a member
+   without a `set_id`, a `set_id` that names no list or more than one, and
+   two lists with the same four values. Repeated rows keep counting, as in
+   v1; the join must not add or drop rows.
+3. **trading_status stays exactly as in v1**, including `fact_id` and
+   `supersedes_fact_id`. Item 4 of the lead's message is withdrawn.
+4. **Public fixtures keep v1**, with unchanged digests.
+5. **Negative witnesses on small synthetic stores:** a member moved to
+   another list (required by the maintainer); also an unresolved `set_id`
+   and two lists with the same four values. Each is refused.
+6. Protocol text, rule text, registered copy and draft change together. One
+   implementation session, then one independent confirmation by the release
+   lead, then registration. A finding returns to the maintainer. The brief
+   carries the private-data boundary; Codex sees synthetic stores only.
+7. **No store is rebuilt under this decision.** The release lead's request
+   to rebuild the three public current-format fixtures with the candidate is
+   withdrawn. The protocol binds a store by its format, so today's fixtures
+   stay, unless the candidate changes the format.
+8. Unchanged: preflight, integrity checks, work labels, clocks, repetitions,
+   thresholds, private-data rules.

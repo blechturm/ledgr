@@ -241,3 +241,36 @@ It does not authorize either binding campaign night, additional rehearsal attemp
 The January 1 Schur rehearsal retains its existing authorization and conditions.
 
 I want us to be ambitious about scheduling and conservative about correctness. If we can recover calendar time through better sequencing, parallel preparation and existing tooling, we should do so.
+
+# Forty-eighth message to the release lead: content check of the verified-opening protocol (2027-01-01, before 01:48)
+
+Context: the registered protocol refused the private pair, because its
+content check compares identifiers that each store format generates in its
+own way ([finding](https://github.com/blechturm/ledgr/blob/4b804ac6e/dev/audit/ws3_ws9/night/verified_open_registry_2027-01-01.md)).
+The release lead proposed option B: leave the generated identifiers out and
+compare each membership link through the content of the list it names, for
+the private fixture only. The read-only comparison named in the message had
+already passed when it arrived: equal content in every affected table, no
+unresolved link, no ambiguous link.
+
+> I approve option B, subject to the read-only comparison confirming equivalence without ambiguity.
+>
+> Please proceed with the bounded correction to the private verified-opening protocol.
+>
+> - Compare membership relationships through the substantive identity of the referenced membership set, including universe, effective time, knowledge time and completeness.
+> - Require an unambiguous mapping and preserve row multiplicities. Missing, ambiguous or incorrectly assigned relationships must be refused.
+> - Exclude generated identifiers from direct equality only where the investigated format transition demonstrably requires it.
+> - Retain the existing comparison of trading-status identifiers and "supersedes_fact_id", since the investigation identifies no discrepancy in that table. Do not generalize the exception unnecessarily.
+> - Keep the existing public-fixture comparison unchanged.
+>
+> Include the proposed negative witness that moves a member to a different membership set and demonstrate that the corrected check refuses it.
+>
+> Update the protocol text, registered implementation and corresponding drafts consistently. One bounded implementation round, one independent confirmation and re-registration are authorized.
+>
+> Preserve all existing private-data restrictions, preflight requirements, store integrity checks, economic comparisons, work labels, timing boundaries, repetitions, thresholds and qualification obligations.
+>
+> If the read-only investigation reveals an actual substantive difference or ambiguous relationship, stop and return it to me before proceeding.
+>
+> No product changes, adapter changes or store rebuilds are authorized by this decision.
+>
+> Continue pursuing the January 1–2 overnight window. Binding night 1 remains subject to my separate explicit authorization.
