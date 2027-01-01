@@ -3444,3 +3444,24 @@ The maintainer approved all four points (fifty-fifth message).
 6. **Campaign launch:** aimed at the afternoon, after the maintainer's separate
    authorization. A launch before 16:38 leaves room for every row's maximum
    before noon tomorrow.
+
+## Update 113 (2027-01-01, 10:54) · to WS3/WS9: combined sheet, three corrections
+
+Review of `ebcdec8b8`: NOT CONFIRMED, three findings
+([record](campaign_sheet_review.md)). Commands, settings, file order and the
+time budget hold: on the estimates no row is refused for any launch up to 22:30.
+
+1. **Sheet, one word:** `b_aa` gets campaign `B`, so that an invalid calibration
+   also stops `b_compare`. Nothing else on the sheet changes.
+2. **Launch line:** name the candidate
+   `ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6` literally, and say that it is not
+   the checkout's commit.
+3. **Disk:** at least 150 GiB free on the report drive before the launch.
+4. **Wording from the notes:** the profile pair's maximum rose from 8 to 12;
+   `grid-10` is exactly the 10-candidate grid that `grid-descriptor` selects;
+   quote every setting that contains a space; the report folder must not exist
+   or must be empty; clear `LEDGR_MEASURE_CHILD` and `LEDGR_MEASURE_VERBOSE` with
+   `R_LIBS`; give the recovery script's full path; the mask sentence in
+   `night1_launch.md` lines 91 and 92 is out of date.
+5. Then the dry run with the real settings. Send me commit and record. I check
+   the difference against this list; no further review session is needed.
