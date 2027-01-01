@@ -765,3 +765,37 @@ Scope: "All existing qualification requirements, governance, agent responsibilit
 restrictions and resource budgets remain unchanged. No additional product optimization,
 discretionary instrumentation or scope expansion is authorized. The January 2 product
 freeze remains our objective, subject to the actual qualification results."
+
+# Sixty-fifth message to the release lead and WS3/WS9: windows tonight, split allowed (2027-01-01, 20:07)
+
+Asked for one exclusive window tonight through the Windows scheduler and for the use of a
+later control, the maintainer wrote:
+
+> The host is available. Please bring the measurements forward and start as soon as their
+> prerequisites are satisfied.
+>
+> I authorize splitting tonight's exclusive window into multiple shorter windows if that
+> allows us to complete the outstanding measurements earlier.
+
+- "Start Schur and the 500-instrument comparison with its same-version control as soon as
+  they are qualified and ready."
+- "Run the assembly measurement and Sharadar repeat as soon as their respective
+  preparations and checks are complete."
+- "Keep the 500-instrument comparison and its control together, under identical conditions,
+  with the previously specified evidence disposition."
+- "Where splitting would delay preparation more than it saves, retain the combined window."
+- Readiness times are "estimates rather than earliest permissible starts".
+- "Each exclusive window remains subject to all established host controls, prerequisite
+  checks, dry runs, numbered announcements, restoration requirements and evidence rules."
+- "The authorization remains one attempt per measurement, with no automatic retries,
+  regardless of how many windows are used."
+- "Please also bring forward preparation of the private walk-forward and outstanding memory
+  measurements wherever genuinely possible, without interfering with the exclusive periods."
+- "No additional product changes or measurement exemptions are authorized." "Optimize for the
+  earliest valid completion of the outstanding work. The January 2 product freeze remains our
+  objective."
+
+**Release lead's reading of the 500-instrument pair, fixed before any result.** The
+comparison runs again beside its control. The January 1 record stays the binding version
+comparison and is not replaced. Tonight's comparison is read with tonight's control under
+the margin rule. Both are reported. If they disagree, the maintainer decides.

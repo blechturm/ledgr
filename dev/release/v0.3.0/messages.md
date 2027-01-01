@@ -3685,3 +3685,25 @@ The [sixty-fourth message](maintainer_decisions_2027-01-01.md) binds. The window
    asked for the window. No Codex session is needed for that.
 6. The assessment of update 122 also covers the composed Schur strategy: helper
    composition, strategy identity, provenance. It waits behind this preparation.
+
+## Update 124 (2027-01-01, 20:07) · to WS3/WS9: two windows tonight; window A first
+
+The [sixty-fifth message](maintainer_decisions_2027-01-01.md) authorizes tonight's
+windows. **One attempt per measurement, no retry. Each window opens only by its own
+numbered update.**
+
+1. **Window A:** `schur_fold` (confirmed), then the 500-instrument pair in one group: the
+   control (confirmed line), then `b_compare`'s line reduced to `--cells=run_500x1260` with a
+   new step name, label and folder. Same launcher, same environment, v0.2.2 on the base arm
+   as on January 1. Put these three lines into their own sheet.
+2. **Stop the fingerprint work at the next clean point** and prepare window A now: sheet,
+   dry run on the real clock through the launcher, host check. Send the commit; the release
+   lead confirms and opens window A by update 125.
+3. **Window B:** assembly and Sharadar, as soon as both are confirmed; if one is late, the
+   other runs alone.
+4. **The pair's disposition** is fixed in the maintainer record of this message, before any
+   result: January 1 stays binding, tonight's pair is read with its own control, both are
+   reported.
+5. **Between and after the windows:** the repair of the private walk-forward driver, then the
+   list of steps for the memory observer. Both start with the smallest real next step.
+6. During a window both sessions are idle: no R, no Codex, no commits.
