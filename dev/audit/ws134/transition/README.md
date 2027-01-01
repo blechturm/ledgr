@@ -43,6 +43,14 @@ target. The reference blob was unchanged. After acceptance `--review-pending`
 refuses. This is a rehearsal of the mechanism. It is neither the maintainer's
 acceptance nor one of the two certification clones.
 
+## Acceptance
+
+The maintainer accepted the record on 2027-01-02 ([decision](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md)) after the
+independent Type 1 review `PASS` ([review](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md)). The transition record now says
+`accepted`. The witnesses and `witness.log` describe the pending state at `34027d357`;
+run `witness.R` from that commit. The constructor needs the full Git history and
+refuses in a shallow checkout. The final two-clone certification and G9 stay separate.
+
 ## Earlier sources
 
 - The LDG-3462 [diagnostic](../diagnostic/) on `f305e6fc`.

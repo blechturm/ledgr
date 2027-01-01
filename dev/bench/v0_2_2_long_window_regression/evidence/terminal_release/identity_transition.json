@@ -1,7 +1,10 @@
 {
   "ticket": "LDG-3463",
   "prepared_on": "2027-01-01",
-  "acceptance": "pending",
+  "acceptance": "accepted",
+  "accepted_on": "2027-01-02",
+  "decision": "https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md",
+  "review": "https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md",
   "pin": {
     "path": "dev/bench/v0_2_2_long_window_regression/evidence/terminal_release/expected.json",
     "commit": "bdf950b9dac51244e3df9da7c003eded12fbfc45",

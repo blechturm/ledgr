@@ -12457,7 +12457,8 @@ cuts:
   - id: 71
     name: "Restore dependency-free qualification and the terminal release check"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2027-01-02 by the maintainer (\"yes\", [record](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md), sixty-eighth message), accepting the LDG-3463 transition record with its 25 identity changes after its independent Type 1 review ([PASS](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md)). LDG-3461 and LDG-3462 were accepted on 2026-12-29. The original terminal reference is unchanged, and no package code, contract or stored format changes. Owed afterwards, separately: the final two-clone certification and G9, which need the full Git history."
     workstreams: [134]
     accepted: >-
       Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/4696b4f1/dev/release/v0.3.0/cut71_proposal.md)
@@ -14816,7 +14817,8 @@ workstreams:
   - id: 134
     name: "WS13 preparation: dependency-free test, terminal fixture and floor runner"
     cut: 71
-    status: "pending"
+    status: "complete"
+    accepted: "2027-01-02: the maintainer accepted LDG-3463 and closed Cut 71."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3462; LDG-3463 separately after integrated evidence", reason: "Restores release evidence; the identity transition freezes evidence and needs its own close."}
   - id: 125
@@ -30220,7 +30222,7 @@ tickets:
   - id: "LDG-3463"
     title: "Terminal identity transition record (integrated product)"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3462"]
@@ -30229,7 +30231,7 @@ tickets:
       - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build. Scope widened by the maintainer on 2026-12-29 from eight to all 25 identity paths observed in the LDG-3462 diagnostic run (strategy_source_hash, config_hash, snapshot_hash, strategy_params_hash, risk_chain_hash, feature_set_hash across the run arms): for each identity family, establish the responsible accepted cut, the precise change to the identity inputs or encoding, and why it accounts for the observed differences, grouped by family across arms. Read-only target construction in both checkers with refusal witnesses; original reference unchanged; existing economic assertions, schema comparisons, recovery checks and positive controls retained. Any unexplained difference, unintended identity change or economic discrepancy is escalated before acceptance."
       - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
     evidence:
-      - "[Integrated comparison and checker witnesses](../../../dev/audit/ws134/transition/) on ebc9cb24a. Transition prepared for independent review and maintainer acceptance."
+      - "[Integrated comparison and checker witnesses](../../../dev/audit/ws134/transition/) on ebc9cb24a. Independent Type 1 review [PASS](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md); accepted by the maintainer on 2027-01-02 ([record](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md))."
   - id: "LDG-3447"
     title: "Extract a candidate from a review by explicit position or unique ID"
     workstream: 125
