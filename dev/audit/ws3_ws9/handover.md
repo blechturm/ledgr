@@ -5,7 +5,60 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 01:50, 2027-01-01 (newest of all)
+## State at 02:26, 2027-01-01 (newest of all)
+
+Authority added since 01:50: the maintainer's request to assess one
+extended exclusive window, January 1, 22:30, to January 2, 12:00 (sent to
+me directly and to the coordinator; it authorizes assessment and
+preparation only). Updates 97 to 99. No binding night, no further rehearsal
+and no extended window is authorized.
+
+- Content rule for the verified-opening pair: DONE. Implemented
+  (`3dd5ed537`), independently confirmed (update 99), registered again
+  (`5117f2abc`, draft and registered folder equal). The eight real stores
+  agree under it. Registry with digests: `registry_v2.csv` in the local
+  private folder (the `registry.csv` there is the refused first attempt;
+  keep, do not use). A preflight takes 15 to 20 seconds.
+- Night 1 sheet: `night/night1_no_memory.csv` (seven rows, 257 / 514),
+  launch note `night/night1_launch.md`, fallback sheet
+  `night/rehearsal_night1_rows.csv` (five never-run rows), campaign
+  `47388e766`. With the coordinator for its one confirmation: leave the
+  three files unchanged until the verdict.
+- Launch environment (new finding): `ws3-integrated-1` refuses every slot
+  unless five thread variables are 1; the runner sets none. The launch is
+  plain lines in one fresh PowerShell window: debug 0, five thread
+  variables 1, locale as at the calibration, no `R_LIBS`, then one runner
+  call. No script file. The Schur repeat keeps its own documented line with
+  nothing set.
+- Stand-in `ac9083936` results, untimed: Cut 43 cells 10 of 10 ok with the
+  calibration's labels; version comparison 8 of 8 ok on both arms, labels
+  equal; both Schur cells ok under the common environment; dry runs of both
+  sheets confirmed dry. Records in
+  `E:/ledgr-tmp/night-prep/standin-ac908393/` and `night1-dry-2027-01-01/`.
+- Readiness and fallback report, including the extended window:
+  `night/readiness_and_fallback_2027-01-01.md` (audit `9945cccd6`). The
+  07:00 cutoff is operational; the runner only refuses to start a row at or
+  after 07:00. No runner change today. The coordinator recommends to the
+  maintainer: night 1, then the private grid row as a rehearsal in a second
+  launch; not the pin move.
+- Private grid row (campaign E), preparation covered by the forty-seventh
+  message; running it on real inputs needs the maintainer. Operator script
+  `prepare_grids_real.R` (scratchpad) is RUNNING: it copies the sealed
+  current-format store to `E:/ledgr-data/reference/v0.3.0-campaign-e-1/`,
+  writes two reference runs and the descriptors
+  `grid-descriptor-regular.rds` and `grid-descriptor-five-year.rds`, and
+  checks them with the driver's own functions. Workload: the gate
+  protocol's real experiment (momentum, monthly, members universe, zero
+  cost), full history and the last five years, grids of 10/100 and 10/1000
+  candidates. The slot order is fixed in the confirmed helper (small cells
+  first); large-first would need a change. Then a one-row sheet and a dry
+  run.
+- Waiting for: the qualified candidate commit (coordinator sends it); then
+  install (`install_build.R` on a detached worktree), both label checks,
+  dry run. Tonight: quiet from 21:20, Schur dry run, launch at 22:00 on the
+  numbered update.
+
+## State at 01:50, 2027-01-01 (superseded where the section above differs)
 
 Authority: maintainer's forty-fifth to forty-eighth messages
 (`maintainer_decisions_2027-01-01.md` on the plan branch), updates 95 to
