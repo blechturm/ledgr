@@ -134,7 +134,9 @@ ledgr_candidate_validate_seed_rule <- function(candidate) {
   wf <- identical(p$evaluation_scope, "walk_forward")
   fold <- if (wf) p$walk_forward$fold_seq
   if (wf && is.null(fold)) ledgr_seed_mismatch()
-  expected <- if (is.null(seed) || (wf && identical(seed, NA_integer_))) NA_integer_ else {
+  expected <- if (is.null(seed) || (wf && identical(seed, NA_integer_))) {
+    NA_integer_
+  } else {
     ledgr_candidate_seed(ledgr_seed_normalize(seed), ledgr_hash_bytes(p$params_hash),
                          ledgr_hash_bytes(p$feature_params_hash), fold, if (wf) "test")
   }

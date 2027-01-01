@@ -171,7 +171,8 @@ test_that("durable restarts preserve carried entry and exit anchors and absolute
       expect_identical(field("age_exit"), if (carried) c(0, 1, 2, 0, 1, 2) else c(Inf, Inf, Inf, 0, 1, 2))
       expect_identical(field("price"), if (carried) c(10, 32 / 3, 12, NA, 15, 15) else c(NA, 12, 12, NA, 15, 15))
       close(bt)
-    }, anchor_observed = function(event) { seen$rows[[event$key]] <- event$value })
+    }, anchor_observed = function(event) {
+      seen$rows[[event$key]] <- event$value })
   }
 })
 
@@ -478,15 +479,19 @@ test_that("each decision header stores the digest of the handed member list and 
     venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   con <- disposable_connection(snapshot$db_path)
-  experiment <- function(universe) ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-    universe = universe, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
-    cost_model = ledgr::ledgr_cost_zero())
+  experiment <- function(universe) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      universe = universe, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_zero())
+  }
   dynamic <- ledgr::ledgr_run(experiment(ledgr::ledgr_universe_members("U")), run_id = "dynamic")
   on.exit(close(dynamic), add = TRUE)
   fixed <- ledgr::ledgr_run(experiment(c("CCC", "AAA", "bbb", "BBB")), run_id = "fixed")
   on.exit(close(fixed), add = TRUE)
-  headers <- function(id) DBI::dbGetQuery(con,
-    "SELECT cells, member_digest FROM run_diagnostic_pulses WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+  headers <- function(id) {
+    DBI::dbGetQuery(con,
+      "SELECT cells, member_digest FROM run_diagnostic_pulses WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+  }
   digest <- ledgr:::ledgr_member_digest
   # A changing universe: the members in byte order; the held nonmember is a
   # cell but not in the digest; a header with no member has the empty digest.
@@ -574,8 +579,10 @@ test_that("each decision header stores the digest of the handed member list and 
   DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED' WHERE run_id = 'dynamic'")
   DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = 'dynamic'")
   DBI::dbExecute(con, "DELETE FROM run_telemetry WHERE run_id = 'dynamic'")
-  published <- function() c(DBI::dbGetQuery(con, "SELECT status FROM runs WHERE run_id = 'dynamic'")$status,
-    DBI::dbGetQuery(con, "SELECT count(*) AS n FROM equity_curve WHERE run_id = 'dynamic'")$n)
+  published <- function() {
+    c(DBI::dbGetQuery(con, "SELECT status FROM runs WHERE run_id = 'dynamic'")$status,
+      DBI::dbGetQuery(con, "SELECT count(*) AS n FROM equity_curve WHERE run_id = 'dynamic'")$n)
+  }
   DBI::dbExecute(con, interior, params = list(days[[2L]]))
   refused_at(function() ledgr::ledgr_state_reconstruct("dynamic", con), days[[2L]])
   expect_identical(published(), c("FAILED", "0"))
@@ -674,7 +681,9 @@ test_that("a held nonmember needs a sealed close only when its decision must be 
   # A nonmember with a stored decision (a changed target) needs no close to
   # generate it; only its own stored row answers the point.
   stored <- member_record_fixture(function(ctx, params) {
-    x <- ctx$hold(); if ("AAA" %in% names(x)) x[["AAA"]] <- 0; x
+    x <- ctx$hold()
+    if ("AAA" %in% names(x)) x[["AAA"]] <- 0
+    x
   })
   ref <- ledgr:::ledgr_diagnostic_decode(stored$con, stored$bt$run_id,
     instrument_id = "AAA", explain_ts_utc = stored$first)
@@ -692,7 +701,9 @@ test_that("a held nonmember needs a sealed close only when its decision must be 
 
 test_that("a stored point returns its recorded target beside an omitted nonmember hold", {
   f <- member_record_fixture(function(ctx, params) {
-    x <- ctx$hold(); x[["CCC"]] <- 2; x
+    x <- ctx$hold()
+    x[["CCC"]] <- 2
+    x
   })
   stored <- DBI::dbGetQuery(f$con, paste("SELECT target, quantity FROM run_diagnostics",
     "WHERE instrument_id = 'CCC' AND stage = 'decision' AND ts_utc = ?"), params = list(f$first))
@@ -846,7 +857,9 @@ test_that("a reused validation proof stands for no held-suffix count, missing he
   }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"), .package = "ledgr")
   # A pulse with a decoded instrument decision must have a header at the view's lookup.
   g <- member_record_fixture(function(ctx, params) {
-    x <- ctx$hold(); x[["CCC"]] <- 2; x
+    x <- ctx$hold()
+    x[["CCC"]] <- 2
+    x
   })
   testthat::with_mocked_bindings({
     expect_no_error(ledgr::ledgr_results(g$bt, "availability"))
@@ -1076,7 +1089,8 @@ test_that("deciding pulses without context cells store no header and compute no 
         cost_model = ledgr::ledgr_cost_zero()))
       on.exit(close(bt), add = TRUE)
     }, ledgr_member_digest = function(...) stop("zero context was digested"), .package = "ledgr")
-  }, empty_context_seen = function(e) { calls <<- calls + 1L })
+  }, empty_context_seen = function(e) {
+    calls <<- calls + 1L })
   expect_identical(calls, 3L)
   con <- disposable_connection(snapshot$db_path)
   expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM run_diagnostic_pulses")$n, 0)

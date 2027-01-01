@@ -167,7 +167,8 @@ test_that("nonfinite and nondeterministic replacements fail both sinks at the sa
       expect_match(sweep$error_msg, "value", fixed = TRUE)
       expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
     }
-  }, decision_observed = function(event) { seen$pulses <- c(seen$pulses, event$value) })
+  }, decision_observed = function(event) {
+    seen$pulses <- c(seen$pulses, event$value) })
 })
 
 test_that("an empty axis still updates portfolio state and a reentering asset receives its declared default", {

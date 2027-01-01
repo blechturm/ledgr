@@ -299,12 +299,11 @@ ledgr_snapshot_from_df <- function(bars_df,
     )
   }
 
-  {
-    tryCatch(
-      bulk_copy_parquet(
-        inst_db,
-        "snapshot_instruments",
-        "SELECT CAST(snapshot_id AS TEXT) AS snapshot_id,
+  tryCatch(
+    bulk_copy_parquet(
+      inst_db,
+      "snapshot_instruments",
+      "SELECT CAST(snapshot_id AS TEXT) AS snapshot_id,
                 CAST(instrument_id AS TEXT) AS instrument_id,
                 CAST(symbol AS TEXT) AS symbol,
                 CAST(currency AS TEXT) AS currency,
@@ -313,19 +312,19 @@ ledgr_snapshot_from_df <- function(bars_df,
                 CAST(tick_size AS DOUBLE) AS tick_size,
                 provider, exchange_short_name, instrument_id_policy, source_priority, source_text
          FROM %s"
-      ),
-      error = function(e) {
-        rlang::abort(
-          sprintf("Instrument insert failed (likely duplicate PKs): %s", conditionMessage(e)),
-          class = "ledgr_invalid_args"
-        )
-      }
-    )
-    tryCatch(
-      bulk_copy_parquet(
-        bars_db,
-        "snapshot_bars",
-        "SELECT CAST(snapshot_id AS TEXT) AS snapshot_id,
+    ),
+    error = function(e) {
+      rlang::abort(
+        sprintf("Instrument insert failed (likely duplicate PKs): %s", conditionMessage(e)),
+        class = "ledgr_invalid_args"
+      )
+    }
+  )
+  tryCatch(
+    bulk_copy_parquet(
+      bars_db,
+      "snapshot_bars",
+      "SELECT CAST(snapshot_id AS TEXT) AS snapshot_id,
                 CAST(instrument_id AS TEXT) AS instrument_id,
                 CAST(ts_utc AS TIMESTAMP) AS ts_utc,
                 CAST(open AS DOUBLE) AS open,
@@ -334,24 +333,23 @@ ledgr_snapshot_from_df <- function(bars_df,
                 CAST(close AS DOUBLE) AS close,
                 CAST(volume AS DOUBLE) AS volume
          FROM %s"
-      ),
-      error = function(e) {
-        rlang::abort(
-          sprintf("Bars insert failed (likely duplicate PKs): %s", conditionMessage(e)),
-          class = "ledgr_invalid_args"
-        )
-      }
-    )
-    if (!is.null(availability_report)) {
-      ledgr_snapshot_write_availability(
-        con,
-        snapshot_id,
-        validated_facts,
-        availability_report$quarantine_rows,
-        invalid_observations,
-        off_session = availability_report$off_session_rows
+    ),
+    error = function(e) {
+      rlang::abort(
+        sprintf("Bars insert failed (likely duplicate PKs): %s", conditionMessage(e)),
+        class = "ledgr_invalid_args"
       )
     }
+  )
+  if (!is.null(availability_report)) {
+    ledgr_snapshot_write_availability(
+      con,
+      snapshot_id,
+      validated_facts,
+      availability_report$quarantine_rows,
+      invalid_observations,
+      off_session = availability_report$off_session_rows
+    )
   }
 
   created_at <- DBI::dbGetQuery(

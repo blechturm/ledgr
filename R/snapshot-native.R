@@ -23,9 +23,11 @@ ledgr_native_key <- function(fields) {
 }
 
 ledgr_native_empty <- function(layout, n = 0L) {
-  values <- lapply(layout, function(type) rep(switch(type, s = NA_character_, i = NA_integer_,
-    d = as.Date(NA_character_), n = NA_real_, l = NA,
-    t = as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")), n))
+  values <- lapply(layout, function(type) {
+    rep(switch(type, s = NA_character_, i = NA_integer_,
+      d = as.Date(NA_character_), n = NA_real_, l = NA,
+      t = as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")), n)
+  })
   list2DF(values)
 }
 

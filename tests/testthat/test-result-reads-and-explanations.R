@@ -131,7 +131,8 @@ test_that("unchanged targets explain as no action and explanations survive reope
     expect_identical(calls$n, n)
     expect_error(ledgr::ledgr_run_explain(reopened, "AAA", "2019-01-01"),
       class = "ledgr_run_explanation_unavailable")
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 expect_explanation_print <- function(x) {
@@ -811,8 +812,10 @@ test_that("summary returns a visible value whose focused reads are its component
     expect_null(s$schedule)
     expect_null(s$quantity_step)
     expect_identical(s$off_session_bars, 0L)
-    show <- function(width) withr::with_options(list(width = width), list(
-      capture.output(print(bt)), capture.output(print(s)), capture.output(print(s$completion))))
+    show <- function(width) {
+      withr::with_options(list(width = width), list(
+        capture.output(print(bt)), capture.output(print(s)), capture.output(print(s$completion))))
+    }
     displays <- lapply(c(48L, 80L, 120L), show)
     if (reopen) expect_identical(displays, live_displays) else live_displays <- displays
     capture.output(printed <- withVisible(print(s)))

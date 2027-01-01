@@ -432,10 +432,12 @@ ledgr_sweep_returns_panel <- function(x,
                                       complete = TRUE) {
   value <- match.arg(value)
   ledgr_sweep_returns_validate_complete(complete)
-  invalid <- function() rlang::abort(
-    "A sweep panel requires candidate IDs and consistent status, completion and errors on all supplied rows.",
-    class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args")
-  )
+  invalid <- function() {
+    rlang::abort(
+      "A sweep panel requires candidate IDs and consistent status, completion and errors on all supplied rows.",
+      class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args")
+    )
+  }
   if (!inherits(x, "ledgr_sweep_results") || !"candidate_id" %in% names(x)) invalid()
   admitted <- ledgr_evaluation_eligible(x, invalid)
   completed <- as.character(x$candidate_id[admitted])
@@ -1152,7 +1154,9 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, wide = FALSE, comp
     state <- x$status[match(target, ids)]
     excluded <- if (panel) target[!target %in% completed] else if (wide) {
       target[state != "DONE"]
-    } else target[state == "FAILED"]
+    } else {
+      target[state == "FAILED"]
+    }
     if (!length(target) || length(excluded)) {
       guidance <- if (!length(target)) {
         "No candidates in this view. Supply a nonempty completed view."
@@ -1160,7 +1164,9 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, wide = FALSE, comp
         "All requested candidates failed. Inspect candidate errors. No performance history is available."
       } else if (wide || panel) {
         if (any(state == "DONE")) "Request completed IDs explicitly." else "Supply a view with completed candidates."
-      } else "Omit failed candidates."
+      } else {
+        "Omit failed candidates."
+      }
       if (any(state == "INCOMPLETE")) guidance <- paste(guidance, "Use ledgr_sweep_returns() for qualified prefixes.")
       if (length(excluded)) guidance <- paste0(guidance, " Excluded: ", paste(excluded, collapse = ", "), ".")
       rlang::abort(guidance, class = c("ledgr_sweep_returns_candidate_not_completed", "ledgr_invalid_args"),

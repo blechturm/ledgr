@@ -440,8 +440,10 @@ test_that("a private split run checks knowledge in the proved source before any 
   cfg$data$snapshot_db_path <- unknown$db_path
   cfg$data$snapshot_id <- unknown$snapshot_id
   cfg$data$snapshot_hash <- unknown_root
-  invoke <- function(id) ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
-    snapshot_source = cfg$data$snapshot_db_path)
+  invoke <- function(id) {
+    ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
+      snapshot_source = cfg$data$snapshot_db_path)
+  }
   expect_error(invoke("new"), class = "ledgr_fact_knowledge_missing")
   expect_equal(store_rows(cfg$db_path, "SELECT count(*) n FROM runs")$n, 0)
   # A conflicting same-ID fact in the destination must not veto a valid source.
@@ -466,9 +468,11 @@ test_that("a private split run checks knowledge in the proved source before any 
       "VALUES (?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, 'known_active', 'test', 'evidenced')"),
       params = list(clean$snapshot_id))
   })
-  evidence <- function() lapply(c("runs", "run_provenance", "ledger_events", "run_telemetry",
-    "run_completion", "run_diagnostics", "run_diagnostic_summary", "equity_curve"),
-    function(table) store_rows(cfg$db_path, paste("SELECT * FROM", table)))
+  evidence <- function() {
+    lapply(c("runs", "run_provenance", "ledger_events", "run_telemetry",
+      "run_completion", "run_diagnostics", "run_diagnostic_summary", "equity_curve"),
+      function(table) store_rows(cfg$db_path, paste("SELECT * FROM", table)))
+  }
   before <- evidence()
   expect_error(invoke("live"), class = "ledgr_fact_knowledge_missing")
   expect_identical(evidence(), before)

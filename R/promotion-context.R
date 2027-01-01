@@ -363,7 +363,9 @@ print.ledgr_promotion_context <- function(x, ...) {
   promoted <- x$promoted_at_utc
   emit("Promoted", if (length(promoted) == 1L && !is.na(promoted)) {
     format(promoted, "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")
-  } else "-")
+  } else {
+    "-"
+  })
   emit("Note", scalar(x$note, "none"), max_lines = 3L)
   members <- length(x$candidate_summary)
   member <- sprintf(", member %s of %d", scalar(x$selected_position), members)

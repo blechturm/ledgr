@@ -82,7 +82,8 @@ test_that("alias and concrete-ID reads agree in a run, and each sweep candidate 
     # Day 5: SMA(2) of 114 and 115 is 114.5; SMA(3) of 113 to 115 is 114.
     expect_identical(seen[["2 2020-01-05T00:00:00Z"]], 114.5)
     expect_identical(seen[["3 2020-01-05T00:00:00Z"]], 114)
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("a feature read of an instrument off the current decision axis fails", {

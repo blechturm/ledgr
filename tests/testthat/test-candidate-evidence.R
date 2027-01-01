@@ -8,7 +8,7 @@ test_that("walk-forward draws follow coordinates while evidence binds execution 
     cost_model_hash = "cost", risk_chain_hash = "risk", master_seed = 31L, fold_seq = 2L, window = "test")
   derive <- function(x) do.call(ledgr:::ledgr_walk_forward_candidate_identity, x)
   reference <- function(x) {
-    raw_hash <- function(x) as.raw(strtoi(substring(x, seq(1,63,2), seq(2,64,2)), 16))
+    raw_hash <- function(x) as.raw(strtoi(substring(x, seq(1, 63, 2), seq(2, 64, 2)), 16))
     wire <- serialize(list("ledgr.candidate_seed", 1L, "walk_forward", x$master_seed,
                            x$fold_seq, x$window, raw_hash(x$params_hash), raw_hash(x$feature_params_hash)),
                       NULL, version = 2L)
@@ -214,7 +214,9 @@ test_that("reviews require an explicit choice and check the ranking, issues and 
   before <- .Random.seed
   expect_identical(pick(review, 3L), pick(review$ranked, 3L))
   expect_identical(.Random.seed, before)
-  pick(review, { stats::runif(1); 1L })
+  pick(review, {
+    stats::runif(1)
+    1L })
   after <- .Random.seed
   set.seed(975L)
   stats::runif(1)
@@ -595,9 +597,11 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
                         c("candidate_seed_contract", ""),
                         c("candidate_seed_contract", "ledgr_walk_forward_seed_v1"),
                         c("strategy_hash", strrep("0", 64)))) {
-      set <- function(value) DBI::dbExecute(con,
-        paste("UPDATE walk_forward_sessions SET", change[1L], "= ? WHERE session_id = ?"),
-        params = list(value, wf$session_id))
+      set <- function(value) {
+        DBI::dbExecute(con,
+          paste("UPDATE walk_forward_sessions SET", change[1L], "= ? WHERE session_id = ?"),
+          params = list(value, wf$session_id))
+      }
       set(change[2L])
       expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id),
         class = "ledgr_walk_forward_invalid_session")

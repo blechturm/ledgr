@@ -268,8 +268,10 @@ test_that("a retained rectangle can trim an ordered edge but cannot lose a cell 
   levels <- c("cold", "warm", "hot", "boiling")
   grid <- expand.grid(x = ordered(levels, levels), y = c(1, 20, 200))
   grid$candidate_id <- paste0("p", seq_len(nrow(grid)))
-  region <- function(keep) ledgr:::ledgr_stable_region_detect(
-    grid, rep(1, 12), c("x", "y"), admitted = keep)
+  region <- function(keep) {
+    ledgr:::ledgr_stable_region_detect(
+      grid, rep(1, 12), c("x", "y"), admitted = keep)
+  }
   expect_error(region(grid$x != "warm"), class = "ledgr_stable_region_invalid_grid")
   expect_error(region(grid$x != "hot" | grid$y != 20), class = "ledgr_stable_region_invalid_grid")
   expect_error(region(grid$y == 1), class = "ledgr_stable_region_collapsed_axis")

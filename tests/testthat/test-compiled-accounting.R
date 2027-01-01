@@ -72,7 +72,8 @@ test_that("spot_fifo canonicalizes a fractional opening close to an exactly zero
       expect_identical(trades$realized_pnl, 0)
       expect_identical(seen$position, c(0.1 + 0.2, 0, 0, 0))
     }
-  }, decision_observed = function(event) { seen$position <- c(seen$position, event$value) })
+  }, decision_observed = function(event) {
+    seen$position <- c(seen$position, event$value) })
 })
 
 test_that("a spot_fifo sweep refuses a corporate-action plan's CASHFLOW kind at fold entry", {
@@ -118,7 +119,8 @@ test_that("an accounting model other than spot_fifo fails closed before any cand
     expect_identical(c(paste(class(refused), collapse = "/"), conditionMessage(refused)),
                      unlist(pin[pin$id == "unsupported_accounting_model", c("class", "message")], use.names = FALSE))
     expect_identical(called$n, 0L)
-  }, strategy_called = function(event) { called$n <- called$n + 1L })
+  }, strategy_called = function(event) {
+    called$n <- called$n + 1L })
 })
 
 test_that("a spot_fifo sweep accounts multi-lot partial closes exactly as the canonical R path", {

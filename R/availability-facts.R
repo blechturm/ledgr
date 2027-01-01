@@ -965,7 +965,9 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     normalized_overrides <- normalized_overrides[order(normalized_overrides$session_date),
       names(ledgr_snapshot_layout$snapshot_session_overrides), drop = FALSE]
     rownames(normalized_overrides) <- NULL
-  } else normalized_overrides <- ledgr_native_empty(ledgr_snapshot_layout$snapshot_session_overrides)
+  } else {
+    normalized_overrides <- ledgr_native_empty(ledgr_snapshot_layout$snapshot_session_overrides)
+  }
   if (nrow(normalized_overrides) > 0L) {
     replace_at <- match(normalized_overrides$session_date, rows$session_date)
     for (field in intersect(names(rows), names(normalized_overrides))) {

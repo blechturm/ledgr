@@ -23,8 +23,10 @@ test_that("a positional decision cannot reuse a run with different ordered or ty
     targets
   })
   con <- ledgr:::get_connection(s)
-  evidence <- function() lapply(c("runs", "ledger_events", "parameter_owners", "parameter_nodes"),
-    function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  evidence <- function() {
+    lapply(c("runs", "ledger_events", "parameter_owners", "parameter_nodes"),
+      function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  }
   run <- function(x, id = NULL) {
     bt <- ledgr::ledgr_run(exp, params = list(x = x), run_id = id)
     on.exit(close(bt))
@@ -288,8 +290,10 @@ test_that("invalid indicator data refuses at the factory output before calculati
   s <- native_run_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s))
   con <- ledgr:::get_connection(s)
-  tables <- function() lapply(c("runs", "ledger_events", "parameter_owners", "parameter_nodes"),
-    function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  tables <- function() {
+    lapply(c("runs", "ledger_events", "parameter_owners", "parameter_nodes"),
+      function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  }
   before <- tables()
   expect_identical(vapply(before, nrow, 0L), c(0L, 0L, 1L, 1L))
   expect_identical(before[[3L]]$owner_kind, "snapshot")
@@ -332,8 +336,10 @@ test_that("precompute keys separate inner order, type and both callback captures
   expect_true(all(unlist(pre$payload[[1L]]$values) == 2))
   testthat::local_mocked_bindings(ledgr_call_strategy_fn = function(...) stop("dispatch"),
                                   .package = "ledgr")
-  reject <- function(e, g) expect_error(ledgr::ledgr_sweep(e, g, precomputed_features = pre),
-                                        class = "ledgr_precomputed_feature_mismatch")
+  reject <- function(e, g) {
+    expect_error(ledgr::ledgr_sweep(e, g, precomputed_features = pre),
+                 class = "ledgr_precomputed_feature_mismatch")
+  }
   for (other in list(rev(a), c(b = 2L, a = 1L), list(b = 2, a = 1))) {
     reject(exp, grid(other))
     reject(make(other, a), grid(a))
@@ -377,8 +383,10 @@ test_that("a nonterminal restart keeps its admission and starts again on pulse o
   }, .package = "ledgr")
   expect_error(run(), "interrupted fold")
   con <- ledgr:::get_connection(s)
-  owners <- function() lapply(c("parameter_owners", "parameter_nodes"),
-    function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  owners <- function() {
+    lapply(c("parameter_owners", "parameter_nodes"),
+      function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  }
   before <- owners()
   metadata <- before[[1L]]$owner_kind == "snapshot"
   expect_identical(before[[1L]]$role[metadata], "metadata")

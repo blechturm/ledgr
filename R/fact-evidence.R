@@ -31,7 +31,9 @@ ledgr_source_dictionary <- function(df) {
         ledgr_evidence_abort("availability_lag_days must be nonnegative integers.")
       }
       out[[name]] <- lag
-    } else out[[name]] <- ledgr_source_column(df, name, name == "source_metadata_id")
+    } else {
+      out[[name]] <- ledgr_source_column(df, name, name == "source_metadata_id")
+    }
   }
   if (anyDuplicated(out$source_metadata_id)) ledgr_evidence_abort("Duplicate source_metadata_id.")
   out <- out[order(out$source_metadata_id, method = "radix"), , drop = FALSE]
@@ -101,7 +103,9 @@ ledgr_civil_view <- function(rows) {
   all <- do.call(rbind, parts)
   # Canonical row names are local to the declaration, never the source vector.
   parts <- split(all[-1L], all$group)
-  view[present] <- lapply(parts, function(x) { rownames(x) <- NULL; x })[groups]
+  view[present] <- lapply(parts, function(x) {
+    rownames(x) <- NULL
+    x })[groups]
   view
 }
 
@@ -179,15 +183,19 @@ ledgr_invalid_family <- function() {
 }
 
 ledgr_check_families <- function(families) {
-  versioned <- function(x) inherits(x, "ledgr_fact_family") && is.list(x) &&
-    identical(x[["schema_version"]], ledgr_fact_schema_version)
+  versioned <- function(x) {
+    inherits(x, "ledgr_fact_family") && is.list(x) &&
+      identical(x[["schema_version"]], ledgr_fact_schema_version)
+  }
   if (!length(families) || !all(vapply(families, versioned, TRUE))) ledgr_invalid_family()
   if (!all(vapply(families, ledgr_fact_family_intact, TRUE))) ledgr_invalid_family()
 }
 
 ledgr_stored_facts_check <- function(data) {
-  fail <- function() rlang::abort("Stored fact evidence is incomplete or inconsistent.",
-    class = c("ledgr_snapshot_fact_evidence_invalid", "ledgr_invalid_state"))
+  fail <- function() {
+    rlang::abort("Stored fact evidence is incomplete or inconsistent.",
+      class = c("ledgr_snapshot_fact_evidence_invalid", "ledgr_invalid_state"))
+  }
   owners <- data$snapshot_fact_families
   sources <- data$snapshot_source_metadata
   overrides <- data$snapshot_session_overrides

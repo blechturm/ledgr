@@ -22,14 +22,14 @@ test_that("execution envelopes preserve typed bytes and the declared key order",
     execution_seed = NA_integer_, feature_params_hash = "f", feature_set_hash = NULL,
     metric_context_hash = "m", params_hash = "p", risk_chain_hash = "r", sizing = NULL,
     strategy_hash = "s", strategy_schedule = NULL)
-  expect_identical(ledgr:::ledgr_walk_forward_candidate_key("p","f","s",NA_character_,"a","m","c","r"),
+  expect_identical(ledgr:::ledgr_walk_forward_candidate_key("p", "f", "s", NA_character_, "a", "m", "c", "r"),
                    sha(body("ledgr.walk_candidate", candidate)))
   session <- list(cost_model_hash = "c", experiment_hash = "e", fold_list_hash = "f",
     ledgr_version = "recorded", master_seed = NULL, metric_context_hash = "m", no_selection = NULL,
     opening_state_policy = "carry_test_state", param_grid_hash = "g", risk_chain_hash = "r",
     selection_rule_hash = "a", snapshot_hash = "s", walk_forward_schema_version = "v4")
   id <- sha(body("ledgr.walk_session", session))
-  expect_identical(ledgr:::ledgr_walk_forward_session_id("s","e","g","f","a","m","c","r",
+  expect_identical(ledgr:::ledgr_walk_forward_session_id("s", "e", "g", "f", "a", "m", "c", "r",
     ledgr_version = "recorded"), id)
   session$no_selection <- session$walk_forward_schema_version <- NULL
   session$master_seed <- NA_integer_

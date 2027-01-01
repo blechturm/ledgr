@@ -393,11 +393,13 @@ test_that("session pins preserve case-distinct identities and recovery writes on
     close(bt)
   }
   peer <- disposable_connection(snapshot$db_path)
-  sentinels <- function() lapply(c("runs", "equity_curve", "ledger_events", "run_telemetry"), function(table) {
-    DBI::dbGetQuery(peer, paste0("SELECT * FROM ", table,
-      " WHERE encode(run_id) <> encode('Alpha') ORDER BY encode(run_id) ASC",
-      if (table == "ledger_events") ", event_seq ASC" else if (table == "equity_curve") ", ts_utc ASC" else ""))
-  })
+  sentinels <- function() {
+    lapply(c("runs", "equity_curve", "ledger_events", "run_telemetry"), function(table) {
+      DBI::dbGetQuery(peer, paste0("SELECT * FROM ", table,
+        " WHERE encode(run_id) <> encode('Alpha') ORDER BY encode(run_id) ASC",
+        if (table == "ledger_events") ", event_seq ASC" else if (table == "equity_curve") ", ts_utc ASC" else ""))
+    })
+  }
   before <- sentinels()
   # A committed fold whose publication must be reconstructed, with the other
   # books retained as witnesses for DELETE, UPDATE and ON CONFLICT scope.

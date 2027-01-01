@@ -78,7 +78,9 @@ test_that("results disclose assumed session knowledge and mark defaults by value
       focused <- withr::with_options(list(width = width), capture.output(print(valuation)))
       expect_identical(focused, ws136_display(if (identical(run$run_id, two$run_id)) {
         "valuation-declared"
-      } else "valuation-assumed"))
+      } else {
+        "valuation-assumed"
+      }))
       shown <- withr::with_options(list(width = width), capture.output(print(run)))
       at <- grep("^  Assumption-backed facts:", shown)
       expect_length(at, 1L)

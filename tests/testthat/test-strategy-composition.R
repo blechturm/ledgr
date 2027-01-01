@@ -14,8 +14,10 @@ test_that("a bundle is explicit, functional and exact at the experiment boundary
   expect_error(ledgr::ledgr_strategy_preflight(signal, list(a = id)), class = "ledgr_invalid_args")
   s <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
-  make <- function(...) ledgr::ledgr_experiment(s, root, opening = ledgr::ledgr_opening(1000),
-                                              cost_model = ledgr::ledgr_cost_zero(), ...)
+  make <- function(...) {
+    ledgr::ledgr_experiment(s, root, opening = ledgr::ledgr_opening(1000),
+                          cost_model = ledgr::ledgr_cost_zero(), ...)
+  }
   expect_error(make(help = list(a = id)), class = "ledgr_invalid_args")
   expect_identical(make()$strategy_admission$evidence, make(helpers = list())$strategy_admission$evidence)
   unused <- make(helpers = list(unused_fn = function(x) x + captured))
@@ -42,8 +44,10 @@ test_that("a diamond uses one definition, preserving helper defaults and root lo
   expect_output(print(report), "ignore_fn")
   s <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
-  make <- function(h) ledgr::ledgr_experiment(s, root, opening = ledgr::ledgr_opening(1000),
-                                             cost_model = ledgr::ledgr_cost_zero(), helpers = h)
+  make <- function(h) {
+    ledgr::ledgr_experiment(s, root, opening = ledgr::ledgr_opening(1000),
+                           cost_model = ledgr::ledgr_cost_zero(), helpers = h)
+  }
   ex <- make(bundle)
   pulse <- ledgr::ledgr_pulse_snapshot(ex, ts_utc = "2020-01-03T16:00:00Z")
   # Flat insertion would let the root's min leak into leaf_fn.
@@ -101,7 +105,8 @@ test_that("preflight traverses both paths, defaults and nested scopes without ex
   expect_false(grepl("params|ctx", report$helper_call))
   captured <- 17
   refused <- list(function() one_fn(), function() captured, function() get("x"),
-                  function() { n <<- 1 }, function(x) x$.history, function() getOption("foo"))
+                  function() {
+                    n <<- 1 }, function(x) x$.history, function() getOption("foo"))
   reasons <- c("Helper cycle", "captured resolves to user data", "Forbidden calls or RNG mutation: get",
                "global assignment", "private context internals", "option access: getOption")
   for (i in seq_along(refused)) {
@@ -118,7 +123,10 @@ test_that("preflight traverses both paths, defaults and nested scopes without ex
 
 test_that("call fallback differs from reading a value and respects an original local", {
   local_fn <- function(x) x + 1
-  root <- function(ctx, params) { local_fn <- 0; local_fn(1) }
+  root <- function(ctx, params) {
+    local_fn <- 0
+    local_fn(1)
+  }
   bundle <- list(local_fn = local_fn)
   expect_true(ledgr::ledgr_strategy_preflight(root, bundle)$allowed)
   environment(root) <- new.env(parent = baseenv())
@@ -127,7 +135,10 @@ test_that("call fallback differs from reading a value and respects an original l
   value <- function(ctx, params) vapply(1, local_fn, numeric(1))
   environment(value) <- environment(root)
   expect_false(ledgr::ledgr_strategy_preflight(value, bundle)$allowed)
-  local <- function(ctx, params) { local_fn <- function(x) 7; local_fn(1) }
+  local <- function(ctx, params) {
+    local_fn <- function(x) 7
+    local_fn(1)
+  }
   expect_length(ledgr::ledgr_strategy_preflight(local, bundle)$reachable, 0)
 })
 
@@ -171,8 +182,10 @@ test_that("a default can use a later definition and a rebuilt unused entry chang
   allocate <- function(x) x
   bundle <- list(score = score, transform_fn = transform_fn, allocate = allocate)
   root <- function(ctx, params = list(x = 3)) c(AAA = score(params$x))
-  make <- function(h, fn = root) ledgr::ledgr_experiment(s, fn, opening = ledgr::ledgr_opening(1000),
-    cost_model = ledgr::ledgr_cost_zero(), helpers = h)
+  make <- function(h, fn = root) {
+    ledgr::ledgr_experiment(s, fn, opening = ledgr::ledgr_opening(1000),
+      cost_model = ledgr::ledgr_cost_zero(), helpers = h)
+  }
   ex <- make(bundle)
   expect_identical(ex$strategy(NULL), c(AAA = 6))
   expect_identical(make(list(), ex$strategy)$strategy_admission$evidence, ex$strategy_admission$evidence)
@@ -195,8 +208,10 @@ test_that("a stored composition needs trust, keeps its kind and rejects inconsis
   s <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
   root <- function(ctx, params) c(AAA = units_fn(params$n))
-  make <- function(fn, h = list()) ledgr::ledgr_experiment(s, fn, helpers = h,
-    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  make <- function(fn, h = list()) {
+    ledgr::ledgr_experiment(s, fn, helpers = h,
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
   ex <- make(root, list(units_fn = function(x) x + 1))
   close(ledgr::ledgr_run(ex, params = list(n = 2), run_id = "composed"))
   info <- ledgr::ledgr_run_strategy(s, "composed")

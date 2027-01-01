@@ -32,7 +32,8 @@ test_that("ledgr_run refuses an empty run_id and non-list params before any run 
     expect_identical(err$path, "params")
     expect_identical(called$n, 0L)
     expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
-  }, strategy_called = function(event) { called$n <- called$n + 1L })
+  }, strategy_called = function(event) {
+    called$n <- called$n + 1L })
 })
 
 test_that("a run without params hands the strategy an empty list on every pulse", {
@@ -49,7 +50,8 @@ test_that("a run without params hands the strategy an empty list on every pulse"
     bt <- ledgr::ledgr_run(exp, run_id = "no-params")
     on.exit(close(bt), add = TRUE)
     expect_identical(seen$params, rep(list(list()), 3L))
-  }, decision_observed = function(event) { seen$params[[length(seen$params) + 1L]] <- event$value })
+  }, decision_observed = function(event) {
+    seen$params[[length(seen$params) + 1L]] <- event$value })
 })
 
 test_that("a run on a subset universe of a sealed snapshot completes and stores its snapshot ID", {
