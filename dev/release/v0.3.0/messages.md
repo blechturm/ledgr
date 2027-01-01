@@ -3148,3 +3148,31 @@ narrower than the release lead's proposal; where they differ, it governs.
    report the commit and the file digests. If the private pair differs or a
    link is refused, register nothing and report.
 3. Any further change to the rule returns to the maintainer.
+
+## Update 100 (2027-01-01, 04:19) · to all: candidate commit, open decisions, Ubuntu booking
+
+1. **Candidate: `ebc9cb24a`** on `integration/v0.3.0`, pushed. It holds the
+   lint cleanup (Cut 75, [review](cut75_review.md) `PASS`) and the dependency
+   floors (Cut 73). One identity moved, as authorized: the feature engine
+   version.
+2. **Qualification q15 is not finished.** Passed: build, install, debug
+   comparison, README example, lint count with no findings, Windows package
+   check, whole suite. The first Linux package check stopped at the
+   dependency test, before any ledgr code ran: that machine's libraries
+   offered `cpp11` 0.5.4, the floor is 0.5.5. It runs again on the same archive with
+   `cpp11` 0.5.5 added. The record follows when it ends.
+3. **Registration of `ws9-verified-open-1`** with the confirmed content
+   rule: done by WS3/WS9 at `5117f2abc`; the release lead checked that the
+   registered folder equals the confirmed draft.
+4. **Night 1 sheet:** confirmed after one correction round
+   ([record](night1_sheet_confirmation_2027-01-01.md)).
+5. **Not released.** The corrected comparison protocol `ws3-integrated-1`
+   stays a draft and the Cut 43 gate run on the candidate stays unaccepted
+   until the maintainer has answered. WS3/WS9 registers nothing before a
+   numbered update says so.
+6. **Ubuntu booking (release lead):** the minimum-version checks on the q15
+   archive, about 35 minutes, start when the Linux package check ends and
+   finish this morning. The Windows part is running now. WS12 may start at
+   09:00 regardless. No timing runs are possible in this period.
+7. Unchanged: quiet host from 21:20; the Schur repeat opens by its own
+   update; no campaign night is authorized.
