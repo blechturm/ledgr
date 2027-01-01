@@ -3200,3 +3200,22 @@ narrower than the release lead's proposal; where they differ, it governs.
    The host stays in shared mode.
 3. Unchanged: nothing is registered before the maintainer's answer; quiet
    from 21:20; the Schur repeat opens by its own update.
+
+## Update 103 (2027-01-01, 09:15) · to WS3/WS9: comparison protocol released for registration, gate limits accepted
+
+The maintainer answered "yes" to four questions
+([record](maintainer_decisions_2027-01-01.md), fiftieth message).
+
+1. **Registration released.** Copy the corrected draft of `ws3-integrated-1`
+   (`9ac022358`) to the registered folder unchanged and commit. Then repeat
+   the masked check through the registered folder, untimed. Report the
+   commit, the file digests and the result. A difference from the draft or a
+   failed check is reported, not corrected.
+2. **Cut 43 gate run on `ebc9cb24a`:** the five stated limits are accepted for
+   this run only. The evening's window capture must still match the
+   [calibration statement](cut43_calibration_applicability.md), and the work
+   labels must be equal before any gate result is read.
+3. **Cuts 73 and 75 are closed.** The register commit changes planning text
+   only. The candidate stays `ebc9cb24a`.
+4. Unchanged: quiet host from 21:20; the Schur repeat opens by its own
+   update; no campaign night is authorized.

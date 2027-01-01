@@ -293,3 +293,28 @@ removing the pair is none of the three approved transformations.
 > No additional review round is required solely for this amendment.
 >
 > Proceed with the remaining work as planned.
+
+# Fiftieth message to the release lead: four approvals (2027-01-01, before 09:15)
+
+The release lead asked:
+
+> Do you approve (1) registering the corrected v0.2.2 comparison protocol, (2) accepting the five limits for the Cut 43 gate run on the release candidate, (3) closing Cut 75, and (4) closing Cut 73?
+
+The maintainer answered:
+
+> yes
+
+The five limits, as listed to the maintainer, for this gate run only:
+
+1. The run doesn't record which compiled ledgr file was loaded.
+2. Package versions and locations are checked before the run, not inside each
+   timed process.
+3. The source archives that the measurement tool builds itself aren't checked
+   again.
+4. The run's settings are recorded just before launch, so they show the normal
+   power plan. The switch to high performance is logged separately and checked
+   in every slot.
+5. The work labels are compared by hand in the morning.
+
+The question also stated that none of the four authorizes night 1. Binding
+night 1 still needs the maintainer's separate explicit authorization.
