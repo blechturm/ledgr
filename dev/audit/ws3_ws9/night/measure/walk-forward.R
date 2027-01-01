@@ -38,7 +38,7 @@ p28_wf_check <- function(x) {
     p28_equal(p28_trade_frame(x$tests[[i]]$trades),
       p28_trade_frame(x$trade_reference[[i]][x$trade_reference[[i]]$side == "SELL", , drop = FALSE]), "independent ordered held-out trades")
   }
-  stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"), nzchar(x$input_digest),
+  stopifnot(identical(x$build, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"), nzchar(x$input_digest),
     all(is.finite(x$seconds)), all(x$seconds >= 0), x$n == nrow(x$grid),
     identical(x$folds$fold_seq, seq_len(nrow(x$folds))),
     all(x$folds$status == "DONE"), all(!is.na(x$scores$execution_seed)))
@@ -125,7 +125,7 @@ p28_wf_run <- function(input, n, scratch) {
     gap_class <- tryCatch({ ledgr_walk_forward(p28_wf_ex(s, data), data$grid, data$gap_folds,
       ledgr_rule_argmax("annualized_return"), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
   }
-  x <- list(build = "5bec69a3e7e5846789bbb221d46d12dae865450d", input_digest = ws3_input_digest(data$bars),
+  x <- list(build = "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6", input_digest = ws3_input_digest(data$bars),
     expected_folds = seq_along(data$folds), rule = list(metric = "annualized_return", direction = "max"), trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,

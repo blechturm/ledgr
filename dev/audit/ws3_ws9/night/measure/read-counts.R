@@ -45,7 +45,7 @@ p28_count_check <- function(x) {
   if (x$surface %in% c("promotion", "promotion_id") && any(grepl(
     "selectr.run_id,r.status,r.config_binding", tolower(gsub("[[:space:]]+", "", x$statements$statement)), fixed = TRUE)))
     stop("Opener header found in promotion-reader trace")
-  stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+  stopifnot(identical(x$build, "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6"),
     nzchar(x$input_digest),
     all(x$statements$operation %in% c("dbGetQuery", "dbSendQuery", "dbFetch", "dbExecute", "dbSendStatement")),
     identical(x$statements$surface, rep(x$surface, nrow(x$statements))),
