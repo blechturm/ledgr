@@ -988,6 +988,40 @@ under the applicable process. The current v0.3.0 process is unchanged. The
 broader question of sustainable agent-assisted development stays a
 non-binding [Horizon note](horizon.md#h146).
 
+<a id="planning-assumptions"></a>
+**Who challenged the schedule? (2027-01-01).** Include cognitive
+offloading in the v0.3.1 process review. The maintainer delegated both
+release planning and a second assessment of the plan. The coordinator
+and adviser both took “night 1” and “night 2” as given. Their agreement
+gave the maintainer little reason to revisit the calendar assumption.
+
+Use the v0.3.0 campaign as a worked example. What would invalidate a
+measurement if both groups ran in sequence in one window? The host
+had to be quiet. The runner also enforced fixed hours. Once the maintainer
+offered the machine all day, a reviewed change allowed daytime starts
+while requiring each row’s maximum duration to fit before the deadline. Both rehearsals passed.
+The maintainer authorised one launch covering 15 rows across both groups.
+The deferred memory work and private walk-forward remained due. Compare
+the decisions and updates 107–108 and 117–119 of 1 January. Authorisation
+alone tells us neither actual duration nor how much time was saved.
+
+Try three questions in the existing planning discussion. Have the adviser
+reconstruct the earliest feasible sequence from the obligations before
+comparing dates with the coordinator.
+
+1. Which steps depend on a prior result, a shared resource or an approval?
+   What would fail if we moved each apparent dependency earlier?
+2. With the same obligations and available resources, what could start
+   first, overlap or share a window? Identify any change needing approval
+   and distinguish that scenario from the expected finish.
+3. Which durations come from comparable runs? Check earlier estimates
+   against actuals for the same work. Separate execution, waiting and
+   contingency, and account for work moved elsewhere.
+
+Use existing records and handoffs. This adds no role, report, review
+round or gate. Scope, governance and qualification requirements stay
+unchanged.
+
 <a id="safeguard-proportionality"></a>
 **Proportionality of safeguards (maintainer, 2026-12-30).** Part of the
 development-process review above. Through v0.3.0, technically valid but
