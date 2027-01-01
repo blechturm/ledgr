@@ -3605,3 +3605,33 @@ time budget hold: on the estimates no row is refused for any launch up to 22:30.
    any timing slot. No store copy is deleted before the release lead confirms.
 4. **LDG-3463:** the existing version `b2a6cfcbe` is compared with the
    sixty-second message and reviewed on January 2.
+
+## Update 121 (2027-01-01, 19:48) · campaign checks done; what returns to the maintainer
+
+Checked by WS3/WS9; the main figures and the install cause confirmed by the
+release lead from the records. Nothing was repeated.
+
+1. **The checks hold:** ten checker replays identical, labels equal 10 of 10,
+   sidecars 48 and 128, receipts present, Cut 43 binding in order, all ten Cut 43
+   limits met. Sharadar grids: 24 of 24 records. Disclosed by WS3/WS9: the gate
+   tables were displayed by a search before the labels check had run.
+2. **Against v0.2.2** (candidate / base medians): runs 0.365, 0.208, 0.145, 0.279;
+   100-candidate grid 0.373; repeated sweeps 0.932 (beyond the 2.1% margin);
+   one cold short run 1.380; 100 short runs 1.626. The short-book split gives
+   0.38 s against 0.64 s per run, the same early and late in the series. The cost is
+   per committed run, outside the fold. No record names the cut that added it.
+3. **Schur:** full run 1.129 (build), 1.060 (helper), 1.197 (original); fold clock
+   0.982, 1.012, 0.993; economics equal. The approved rule calls for one full
+   repeat. No regression is confirmed.
+4. **Other approved rules that fire:** calibration for `run_500x1260` (spread 6.3%
+   against 5%); a second 100-candidate Sharadar run at two and four workers (time
+   per candidate 20% and 42% lower than at 10 candidates).
+5. **Cause of the assembly stop:** the frozen install roots were made in a session
+   whose locale setting R could not apply, so ten serialized data files carry the
+   label ASCII. The launch sets `English_United States.utf8`, and the same files carry
+   UTF-8. Reproduced both ways by WS3/WS9 with the same archive. The candidate's root
+   was made in the same kind of session. New roots need the maintainer's approval.
+6. **To the maintainer:** the verified-opening miss, the corrected install roots,
+   and which repeats go into one later exclusive session with the deferred items.
+7. **WS3/WS9:** delete the listed store copies, commit the handover, and on January 2
+   count the statements of short runs on both builds (obligation 6).
