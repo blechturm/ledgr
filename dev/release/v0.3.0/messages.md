@@ -3263,3 +3263,27 @@ Neither launch is authorized. The Schur repeat is unchanged.
    independent confirmation fits before the assessment.
 7. Not part of this: a change to the runner, a reordering of the 24 runs, the
    three public rows of night 2.
+
+## Update 105 (2027-01-01, 09:41) · to all: both campaigns tonight is the objective
+
+Basis: the maintainer's [fifty-second message](maintainer_decisions_2027-01-01.md).
+It replaces the objective of update 104. Nothing is authorized to launch.
+
+1. **Window under preparation:** January 1, 22:30 to January 2, 12:00. The
+   Schur repeat at 22:00 is unchanged.
+2. **WS3/WS9, first and within the next half hour:** the list of every night 2
+   row with what is missing, who can do it, what it depends on, and a
+   time estimate. Name separately each correction that needs the maintainer's
+   approval, with the exact change, so that they go to him in one request.
+3. **WS3/WS9, at the same time:** start every correction that needs no
+   decision. Night 1 readiness stays first.
+4. **Runner deadline:** WS3/WS9 writes the smallest change as a draft only,
+   07:00 staying the default and noon possible only when stated explicitly at
+   the launch. It is not applied before the maintainer approves it.
+5. **Private grid:** WS3/WS9 says whether the inputs and the procedure can be
+   qualified by day, so that the first complete run is named binding in
+   advance, and whether memory sampling at the same time prevents that.
+6. **Transition check of update 104:** paused until the sequence is settled.
+7. **WS12 and certification tooling (Cut 74):** wait until January 2. The
+   Codex sessions go to campaign preparation. Three at most, counted over all
+   agents. The release lead assigns them.

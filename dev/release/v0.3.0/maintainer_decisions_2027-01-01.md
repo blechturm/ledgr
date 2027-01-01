@@ -391,3 +391,93 @@ Addressed to the coordinator and WS3/WS9. It authorizes preparation only.
 > The previously authorized Schur rehearsal remains unchanged. Binding night 1 and the subsequent private Sharadar grid rehearsal each require my separate explicit authorization. Please present both decisions so that I can settle them before the unattended execution begins.
 >
 > All existing substantive qualification requirements, governance, measurement protocols, performance gates, memory limits, evidence obligations, stop conditions, retry restrictions and product scope boundaries remain unchanged.
+
+# Fifty-second message to the release lead: both campaigns in one window (2027-01-01, before 09:41)
+
+Addressed to the coordinator and WS3/WS9. It revises the objective of the
+fifty-first message. It authorizes accelerated preparation, no launch.
+
+> To the coordinator and WS3/WS9,
+>
+> I am revising today's scheduling objective.
+>
+> Our primary objective is now to prepare and execute both binding campaigns during the January 1–2 exclusive window.
+>
+> The host can be available exclusively from January 1 at 22:30 CET until January 2 at noon. This provides 810 minutes against approximately 623 minutes of currently planned campaign work excluding H1, or 668 minutes including it.
+>
+> We have the entire remaining day to prepare. The candidate is qualified and Cuts 73 and 75 are closed. Please reassess the execution plan against the actual situation now.
+>
+> 1. Start remaining campaign preparation immediately
+>
+> Subject to existing authorization boundaries, bring forward all remaining work required for binding execution, including:
+>
+> - Candidate-specific corrections to the public reads, walk-forward and reconstruction drivers.
+> - Short-book protocol corrections, qualification and registration.
+> - Synthetic grid preparation, Cut 56 candidate identities and protocol registration.
+> - Sampler neutrality and compatibility preparation.
+> - Private reads, walk-forward and Sharadar grid preparation and qualification.
+> - The second reconstruction size.
+> - Outstanding memory measurement prerequisites and executable sheet entries.
+>
+> Where a specific correction requires my authorization, bring it to me immediately in a consolidated decision request. Do not postpone otherwise authorized work while waiting for unrelated decisions.
+>
+> 2. Treat the two nights as a scheduling convention
+>
+> The campaign assessment establishes that neither campaign depends generally on the other's results.
+>
+> Organize execution around actual methodological dependencies, available machine time and qualification readiness.
+>
+> Retain the separate protocols, evidence records, calibration requirements and substantive sequencing dependencies, including the mandatory sampler qualification sequence.
+>
+> 3. Reconsider the Sharadar rehearsal
+>
+> The proposed rehearsal executes the same 24 workloads as the binding measurement.
+>
+> Establish whether we can qualify the inputs and measurement procedure during the day and designate the first complete execution as binding in advance.
+>
+> If concurrent memory sampling prevents this, assess whether separately qualified memory measurement would preserve all substantive obligations.
+>
+> Do not retrospectively promote rehearsal results or reclassify failed binding attempts. Any necessary amendment remains mine to approve.
+>
+> 4. Extended execution window
+>
+> Assess the smallest correction necessary to permit an explicitly authorized noon deadline while retaining the existing default scheduling protection.
+>
+> If necessary, bring me that correction for approval immediately, including its focused confirmation requirements. Do not let the original 07:00 scheduling assumption determine campaign scope.
+>
+> 5. Resource allocation
+>
+> Campaign readiness takes priority over discretionary documentation preparation, certification tooling implementation and other work that can safely wait until January 2.
+>
+> Retain the existing Codex budget, concurrency limits, model allocation and agent responsibilities. Use the available slots efficiently and run deterministic qualification steps without continuous agent supervision wherever practical.
+>
+> 6. Readiness checkpoint
+>
+> Please provide an initial execution assessment by 12:00 CET, or as soon as possible thereafter, showing:
+>
+> - Every remaining campaign preparation task.
+> - Its owner, actual dependencies and estimated completion time.
+> - Work already underway.
+> - Remaining decisions required from me.
+> - The earliest credible readiness of the complete campaign.
+>
+> For every measurement proposed for deferral, identify the concrete reason it cannot be made ready today.
+>
+> Our fallback order is:
+>
+> 1. Both complete binding campaigns.
+> 2. Both campaigns with only specifically identified, genuinely unready measurements deferred.
+> 3. Night 1 plus the maximum independently qualified binding coverage from night 2.
+> 4. Targeted rehearsals where binding execution is genuinely unavailable.
+>
+> 7. Governance
+>
+> All existing substantive qualification requirements, governance, performance thresholds, memory limits, evidence requirements, independent reviews, private-data restrictions and the product scope freeze remain unchanged.
+>
+> This instruction authorizes accelerated preparation within existing authority. It does not authorize either binding campaign, additional live attempts, runner changes or methodological amendments that remain reserved for my decision.
+>
+> Final execution authorization remains separate.
+>
+> Please proceed on the assumption that we intend to finish the campaign within the available window unless concrete evidence establishes that this is infeasible.
+>
+> I do not want us to spend another calendar day waiting simply because the original plan was organized around two nights.

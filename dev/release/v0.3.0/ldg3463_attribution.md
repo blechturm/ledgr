@@ -45,14 +45,33 @@ would stay unseen. It could not affect the candidate's values.
 | `feature_set_hash` | 4 | `2b5a36fd6`, Cut 55 | The hash covers a typed record instead of JSON text. The fixture declares no features, so the input is the empty set before and after |
 | `risk_chain_hash` | 4 | `2b5a36fd6`, Cut 55 | The same change of encoding. The input is the default "no risk rule" before and after |
 | `snapshot_hash` | 5 | `e8287b3bd`, Cut 57 | Snapshot hash rule 5 became rule 6. Cut 57 states that snapshot hashes change even without facts |
-| `config_hash` | 4 | All of the above, and `36d210b87`, Cut 52 | It contains the other identities. Cut 52 also replaced the strategy text in the configuration by the admitted strategy's digest ("New strategy keys change config … identities") and kept rule 7; Cut 54 moved the configuration rule to 8, Cut 55 to 9 |
+| `config_hash` | 4 | All of the above, and `36d210b87`, Cut 52 | It contains the snapshot, parameter, risk and strategy source hashes and the strategy key, but not `feature_set_hash`. Every changed input is listed below |
 
 **Direct check of three families.** The fixture's own inputs, given to the
 old and the new hash function on installed builds, reproduce the recorded
 values: the empty feature set, the default risk rule, and the parameters of
 both arms. Their inputs did not change; only the encoding did.
-`config_hash` was not recomputed by hand. Its explanation rests on the
-bisection, the change to its inputs and the accepted cut texts.
+
+**Direct check of `config_hash`.** On each build of the chain, the product's
+own function was applied to the configuration of both runs. It reproduced the
+recorded value 14 of 14 times. Comparing all hashed inputs (63 to 70 per run)
+between neighbouring builds gives the complete list of what changed:
+
+| Step | Inputs that changed |
+| --- | --- |
+| Fixture edit | The strategy text, its source hash and the strategy key |
+| Cut 52 | The strategy text is no longer stored in the configuration (its source hash stays); the strategy key is defined anew |
+| Cut 54 | The parameter values and their JSON copies are no longer stored in it; the typed hashes of strategy and feature parameters stand for them; rule 8 |
+| Cut 55 | Cost plan, risk plan and alias map are typed values instead of JSON text; `cost_model_hash`, `risk_chain_hash` and the strategy key follow; rule 9. The hash itself covers a typed record instead of JSON text |
+| Cut 57 | Only `snapshot_hash` |
+| Cut 57 to the candidate | None |
+
+Costs are zero and there is no risk rule before and after. `cost_model_hash`
+moves as well, but the terminal record does not contain it.
+
+Corrected on 2027-01-01: the first version said that `config_hash` contains
+all the other identities. It removes `feature_set_hash` before hashing. The
+implementing session found this. No value, path or responsible commit changed.
 
 The feature engine version, which Cut 75 moved, is not among the 25: the
 terminal record does not contain it.
@@ -61,8 +80,8 @@ terminal record does not contain it.
 
 Outside the repository, `E:/ledgr-tmp/ldg3463`: `definitive-ebc9cb24a/`
 (diagnostic, 25 differences, build record), `attribute.py`, `attribute.log`,
-`moves.csv`, `probe.R`, `family.R`. They go into the repository with the
-transition record.
+`moves.csv`, `probe.R`, `family.R`, `config_inputs.R` with its driver and log.
+They go into the repository with the transition record.
 
 ## Still to do
 
