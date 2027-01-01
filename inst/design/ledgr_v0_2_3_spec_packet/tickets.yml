@@ -12588,7 +12588,8 @@ cuts:
   - id: 73
     name: "Measure and qualify the dependency floor"
     cut: "2026-12-30"
-    status: "open"
+    status: "closed"
+    closed: "2027-01-01 by the maintainer (\"yes\" to closing Cut 73, [record](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/maintainer_decisions_2027-01-01.md), fiftieth message), accepting WS137 (LDG-3469, LDG-3470) on the [settled-tree qualification](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/qualification_q15_floors.md): one archive built with vignettes from ebc9cb24a, SHA-256 21db2f952e45269b3dca11a6fbb85d84e4ba4b5869dd48dba037cca92c0156c7, installed, checked (Status OK, no warnings or notes) and passing the README cold start on Windows (R 4.6.1) and Ubuntu (R 4.6.0) with only the floor libraries visible. The approved floors hold unchanged; no floor rose and no product code or test expectation changed for them. Owed afterwards, unchanged: the Windows floor proof on the final candidate and the hosted Ubuntu floor gate in certification."
     workstreams: [137]
     accepted: >-
       Maintainer accepted the [proposal](https://github.com/blechturm/ledgr/blob/b5d78efa6/dev/release/v0.3.0/cut73_proposal.md) at b5d78efa6 on 2026-12-30,
@@ -12633,7 +12634,8 @@ cuts:
   - id: 75
     name: "Clear the blocking formatting lint gate"
     cut: "2026-12-31"
-    status: "open"
+    status: "closed"
+    closed: "2027-01-01 by the maintainer (\"yes\" to closing Cut 75, [record](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/maintainer_decisions_2027-01-01.md), fiftieth message), accepting WS139 (LDG-3475, LDG-3476) on the independent review and combined qualification [q15](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/qualification_q15.md) at ebc9cb24a: no lint findings in 264 files with the unchanged configuration, Windows and Linux checks OK on one archive, whole suite and README example passed, debug comparison identical. One identity moved, as approved: the feature engine version, feeb7db5 to 26290fb9. Consequences of that one movement: prepared features of an earlier build refuse with ledgr_precomputed_engine_mismatch; the reproduction key derived when a candidate is extracted from an earlier walk-forward session reports the current engine version, while the persisted session and selected candidate keys stay unchanged. Owed afterwards, as the sequencing states: the applicability assessment of the Cut 64 gate record."
     workstreams: [139]
     accepted: >-
       Maintainer approved option A of the [proposal](https://github.com/blechturm/ledgr/blob/f8b63341e/dev/release/v0.3.0/lint_cleanup_proposal.md) on 2026-12-29
@@ -14885,7 +14887,9 @@ workstreams:
   - id: 137
     name: "Measured dependency floor"
     cut: 73
-    status: "pending"
+    status: "complete"
+    accepted: "2027-01-01: the maintainer closed Cut 73; see the cut's closed line."
+    close_review: "Independent Type 1 (fresh Codex session, 2026-12-30): NEEDS_TYPE_2 on the archive question, four required and two advised patches ([close_review.md](../../../dev/audit/ws137/close_review.md)). The maintainer required one archive built with vignettes for the settled tree and kept the earlier runs as development evidence. Patches 1 to 3 applied at 9f6ffea81; patch 4, the settled-tree qualification, CONFIRMED without findings by a fresh Codex session on 2027-01-01 ([confirmation](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/cut73_confirmation.md))."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3470, before product freeze", reason: "Verify the settled floor inputs, the read-only exact restore, both platforms at the archive's source commit and both blocking witnesses."}
   - id: 138
@@ -14897,7 +14901,9 @@ workstreams:
   - id: 139
     name: "Formatting lint cleanup"
     cut: 75
-    status: "pending"
+    status: "complete"
+    accepted: "2027-01-01: the maintainer closed Cut 75; see the cut's closed line."
+    close_review: "PASS, no blocking findings, on ac9083936..839487d2f (independent Codex session, Type 1; [review](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/cut75_review.md)). Covers the layout commit, the token-level commit and the one redundant pair of braces removed in its own commit. Three non-blocking observations, no patch."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3476", reason: "Independent equivalence and identity verification of both commits: whitespace only in the first, only the three authorized transformations in the second."}
 tickets:
@@ -30377,7 +30383,7 @@ tickets:
   - id: "LDG-3469"
     title: "Refresh hard floors, manifest and exact restore"
     workstream: 137
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3462"]
@@ -30388,7 +30394,7 @@ tickets:
   - id: "LDG-3470"
     title: "Qualify the measured floor on Ubuntu and Windows"
     workstream: 137
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3469"]
@@ -30443,7 +30449,7 @@ tickets:
   - id: "LDG-3475"
     title: "Layout-only lint cleanup"
     workstream: 139
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3468"]
@@ -30454,7 +30460,7 @@ tickets:
   - id: "LDG-3476"
     title: "Authorized token-level lint cleanup"
     workstream: 139
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3475"]
