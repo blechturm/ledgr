@@ -4051,3 +4051,17 @@ changes an accepted obligation.
 6. **State of the four references on the candidate:** v0.2.2 public, eight cells with equal
    fills and final equity, done on 2027-01-01; pin, running; dense oracle, next; private
    v0.2.2, port owed.
+
+## Update 138 (2027-01-02, 01:32) · WS3/WS9: worker memory window approved in advance, conditions first
+
+1. **Approved by the maintainer** (sixty-ninth message): one exclusive window of up to 90
+   minutes this morning, one run of the worker memory measurement, no retry.
+2. **It is not open yet.** It opens by a numbered update from me, after all of these:
+   the pin, dense and private v0.2.2 comparisons have finished; the observer and its driver
+   passed an independent review; one real trial with workers passed; I checked both.
+3. **Dropped for v0.3.0:** the neutrality check and the 16-slot compatibility record.
+4. **For the sheet line:** six cells (G1 and G3 at 100 candidates, 1, 2 and 4 workers), the
+   launches per cell that fit, an estimate from the trial, and a hard limit that ends
+   inside 90 minutes with the host restored. If five launches per cell do not fit, say so
+   before the window; the count is fixed before the start.
+5. Trial results stay trial results.
