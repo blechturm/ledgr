@@ -39,7 +39,8 @@ test_that("a Date cutoff settles a due dividend at that session close just as th
     expect_null(seen$first)
     close(ledgr::ledgr_run(exp))
     expect_identical(seen$first, c(cash = 101, equity = 121, quantity = 2))
-  }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
+  }, decision_observed = function(event) {
+    if (is.null(seen$first)) seen$first <- event$value })
 })
 
 # AAA and BBB on eight daily bars from 2020-01-01, closing 110 + k and 120 + k.
@@ -115,7 +116,8 @@ test_that("inspection refuses unresolved parameterized maps and factories, and r
     for (field in c("feature_params", "active_alias_map", "alias_map_json", "alias_map_hash", "alias_map_version")) {
       expect_error(pulse[[field]], class = "ledgr_unknown_context_field", label = field)
     }
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("long and wide pulse views name and order rows and columns as contracted and equal the flat reads", {
@@ -193,7 +195,8 @@ test_that("a pulse snapshot is the context a run starting at the cutoff passes i
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", universe = "AAA"), class = "ledgr_invalid_args")
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", cash = 5), class = "ledgr_invalid_args")
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T12:00:00Z"), class = "ledgr_history_outside_axis")
-  }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
+  }, decision_observed = function(event) {
+    if (is.null(seen$first)) seen$first <- event$value })
 })
 
 # LDG-3466: the longest pulse label shifted its value out of the value column.

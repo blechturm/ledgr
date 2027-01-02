@@ -1,5 +1,7 @@
 # Proposed DESCRIPTION floors (M4, for the WS13 cut)
 
+**Historical M4 evidence.** See the [Cut 73 implementation record](../../audit/ws137/implementation.md) for the refreshed graph.
+
 Proposal only. `DESCRIPTION` is not edited by M4. Every proposed floor is the
 version in the minimum coherent snapshot, P3M CRAN `2026-10-24`
 (`find_snapshot.R`, `snapshot_search.csv`), on which ledgr installed and passed

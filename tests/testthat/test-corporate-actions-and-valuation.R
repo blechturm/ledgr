@@ -69,12 +69,30 @@ test_that("held refused facts count as unsupported while unheld facts only count
     on.exit(close(bt), add = TRUE)
     report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, "unsupported")
+    expect_identical(capture.output(print(report)), ws136_display(paste0("actions-refused-", strict)))
     expect_identical(report$refusal_counts, c(basis_unverified = 1L))
     expect_identical(report$sealed_refusal_counts, c(basis_unverified = 2L))
+    for (width in c(48L, 80L, 120L)) {
+      withr::with_options(list(width = width), {
+        overview <- capture.output(printed <- withVisible(print(bt)))
+        expect_identical(printed, list(value = bt, visible = FALSE))
+        expect_s3_class(printed$value, "ledgr_backtest")
+        for (entry in list(c("Refusal reasons:", "refusal_counts"),
+                           c("Sealed refusal reasons:", "sealed_refusal_counts"))) {
+          found <- which(overview == entry[[1L]])
+          expect_length(found, 1L)
+          counts <- report[[entry[[2L]]]]
+          expect_identical(overview[found + seq_along(counts)],
+                           sprintf("  %s: %d", names(counts), counts))
+        }
+      })
+    }
     expect_identical(report$refusal_entitled_quantity, c(basis_unverified = 2))
     expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
     if (strict) {
       expect_identical(summary(bt, what = "completion")$stop_reason, "corporate_action_quantity_refused")
+      expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+        "The corporate-action policy blocked an action on A (corporate_action_quantity_refused).", fixed = TRUE)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
       expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
       d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -82,15 +100,21 @@ test_that("held refused facts count as unsupported while unheld facts only count
     } else {
       expect_identical(report$unsupported_facts, 1L)
       expect_identical(report$gross_cash_posted, 1)
+      for (object in list(bt, summary(bt))) {
+        expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+          "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
+      }
       expect_identical(report$choice_counts[["cash_amount.gross"]], 1L)
       expect_identical(report$choice_counts[["cash_posting.effective_close"]], 1L)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 1L)
     }
     printed <- capture.output(summary(bt))
-    expect_true(any(grepl("Economic events: UNSUPPORTED", printed, fixed = TRUE)))
+    expect_match(paste(trimws(printed), collapse = " "),
+      "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
     # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
-    expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
-    expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
+    at <- match(c("Refusal reasons:", "Sealed refusal reasons:"), trimws(printed))
+    expect_identical(trimws(printed[at]), c("Refusal reasons:", "Sealed refusal reasons:"))
+    expect_identical(trimws(printed[at + 1L]), c("basis_unverified: 1", "basis_unverified: 2"))
     close(bt)
   }
 })
@@ -111,6 +135,10 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
     expect_identical(report$unsupported_facts, 1L)
     expect_identical(report$corporate_action_fidelity, "unsupported")
     expect_identical(report$gross_cash_posted, 0)
+    for (object in list(bt, summary(bt))) {
+      expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+        "Economic events unsupported. At least one supplied effect was not represented.", fixed = TRUE)
+    }
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
     close(bt)
     ledgr::ledgr_snapshot_close(snapshot)
@@ -120,7 +148,14 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
 test_that("absent unheld and represented facts have distinct economic event headlines", {
   absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
   expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
-  expect_true(any(grepl("Economic events: NOT SUPPLIED", capture.output(print(absent)), fixed = TRUE)))
+  for (object in list(absent, summary(absent), summary(absent, what = "actions"))) {
+    lines <- capture.output(print(object))
+    expect_false(any(grepl("dividends?|distributions?", lines, ignore.case = TRUE)))
+    expect_true((if (inherits(object, "ledgr_corporate_action_summary")) "No corporate-action facts were supplied." else
+      "No economic events were supplied.") %in% trimws(lines))
+    expect_true("Price adjustments are unknown." %in% trimws(lines))
+    expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
+  }
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
   snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
     venue_id = "XNYS", knowledge_time = NULL)
@@ -133,8 +168,20 @@ test_that("absent unheld and represented facts have distinct economic event head
     report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
     expect_identical(report$gross_cash_posted, qty * 0.5)
-    expect_true(any(grepl(if (qty == 0) "Economic events: NONE" else "Economic events: MODELED",
+    focused <- capture.output(print(report))
+    if (qty == 0) expect_true(
+      "Economic events: NONE - supplied corporate actions did not affect held instruments" %in% focused)
+    expect_length(grep("Check whether your price data", focused, fixed = TRUE), 0L)
+    expect_true(any(grepl(if (qty == 0) "Corporate actions supplied. None affected a held instrument." else "Economic events modeled.",
       capture.output(print(bt)), fixed = TRUE)))
+    financial <- capture.output(print(summary(bt)))
+    annualization <- grep("^Annualization:", financial)
+    expect_identical(financial[(annualization + 1L):(annualization + 2L)], c(
+      if (qty == 0) "Corporate actions supplied. None affected a held instrument." else
+        "Economic events modeled. Configured settlement conventions were exercised.",
+      "Price basis split_adjusted (declared)."))
+    expect_false(any(c("Warnings", "Data limitations") %in% financial))
+    expect_false("Data limitations" %in% capture.output(print(bt)))
     close(bt)
   }
 })
@@ -167,7 +214,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
   text <- capture.output(print(bt))
   warning <- grep("[Ww]arning|[Aa]ssumption", text)
   expect_true(length(warning) > 0L)
-  expect_true(any(grepl("FROZEN", text, fixed = TRUE)))
+  expect_length(grep("^Valuation: FROZEN", text), 1L)
+  expect_length(grep("^Valuation: STALE", text), 1L)
 })
 
 test_that("valuation refusal discloses stopped time and holdings without an assumption warning", {
@@ -183,9 +231,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
   expect_identical(report$valuation_stop_reason, "valuation_horizon_exhausted")
   expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
   expect_identical(report$valuation_stop_instruments, "A")
-  expect_true(any(grepl("STOPPED", capture.output(print(bt)), fixed = TRUE)))
+  expect_output(print(bt), "Valuation stopped on 2020-01-03 16:00:00.", fixed = TRUE)
   for (printer in list(print, summary)) {
-    expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", capture.output(printer(bt)))))
+    output <- capture.output(printer(bt))
+    expect_false(any(grepl("Valuation: (CURRENT|FROZEN)", output)))
+    expect_length(grep("Valuation: STALE", output, fixed = TRUE), 1L)
   }
   expect_length(ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions")), 0L)
 })
@@ -246,6 +296,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
     completion <- summary(bt, what = "completion")
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason, "corporate_action_cash_refused")
+    expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+      "The corporate-action policy blocked a cash settlement for", fixed = TRUE)
     expect_identical(completion$affected_instrument_ids, "A")
     expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
@@ -302,7 +354,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn 
     for (printer in list(print, summary)) {
       output <- capture.output(printer(bt))
       if (missing) {
-        expect_equal(sum(grepl("Valuation: STOPPED", output, fixed = TRUE)), 1)
+        expect_length(grep("^Valuation stopped on 2020-01-02 16:00:00[.]$", output), 1L)
+        expect_match(paste(trimws(output), collapse = " "),
+          "The price needed to settle A was unavailable (terminal_mark_unavailable).", fixed = TRUE)
         expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
       } else {
         warning <- grep("[Ww]arning|[Aa]ssumption", output)
@@ -333,10 +387,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
     expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
     for (printer in list(print, summary)) {
       output <- capture.output(printer(bt))
-      expect_false(any(grepl("WARNING|Warning|Assumption", output)))
+      expect_identical(grep("warning|assum", output[output != "Warnings"], ignore.case = TRUE, value = TRUE), character())
       if (kind == "bar_native") expect_false(any(grepl("[Vv]aluation", output)))
     }
     if (kind == "settlement") {
+      printed_actions <- capture.output(printed <- withVisible(print(corporate)))
+      expect_identical(printed_actions, ws136_display("actions-settlement"))
+      expect_identical(printed, list(value = corporate, visible = FALSE))
+      expect_false(any(grepl("assumed worthless|assumption-backed", printed_actions)))
       expect_identical(corporate$terminal_outcomes$assumption, "evidence")
       expect_identical(corporate$choice_counts[["cash_posting.effective_close"]], 0L)
     }
@@ -391,4 +449,77 @@ test_that("the economic key orders credits before a cash-sensitive decision", {
   expect_identical(tail(equity$positions_value, 1), 20)
   expect_identical(tail(equity$cash, 1), (1 + .01) + .12)
   expect_identical(ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(s))$equity_curve$cash, equity$cash)
+})
+
+test_that("corporate-action knowledge assumptions follow the sealed header through the displays", {
+  notice <- "Corporate actions: some knowledge times were assumed from event dates."
+  for (kind in c("assumed", "evidenced", "missing", "declared", "absent")) local({
+    row <- result_cash_fact("dividend", "AAA", 1)
+    if (kind %in% c("assumed", "missing", "declared")) row$knowledge_time[] <- NA
+    if (kind == "missing") {
+      row$effective_time[] <- row$entitlement_time[] <- NA
+      row$complete <- FALSE
+      row$refusal_reason <- "basis_unverified"
+    }
+    facts <- if (kind == "absent") list() else list(ledgr::ledgr_facts_equity_corporate_actions(row))
+    snapshot <- availability_snapshot(list(AAA = rep(10, 4)), families = facts,
+      sessions = if (kind == "declared") availability_sessions() else NULL, knowledge_time = NULL)
+    withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    withr::defer(close(bt))
+    show <- function(x) paste(trimws(capture.output(print(x))), collapse = " ")
+    shown <- show(bt)
+    financial <- summary(bt)
+    focused <- summary(bt, what = "actions")
+    expect_identical(focused$knowledge_assumed, kind %in% c("assumed", "declared"))
+    expect_identical(grepl(notice, show(focused), fixed = TRUE), focused$knowledge_assumed)
+    for (lines in c(shown, show(financial))) {
+      mentions <- regmatches(lines, gregexpr(notice, lines, fixed = TRUE))[[1L]]
+      expect_length(mentions, if (kind == "assumed") 1L else 0L)
+      if (kind == "declared") {
+        expect_length(regmatches(lines, gregexpr("equity_corporate_actions (knowledge assumed effective)", lines,
+          fixed = TRUE))[[1L]], 1L)
+      }
+    }
+    if (kind == "assumed") {
+      reopen <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+      withr::defer(close(reopen))
+      expect_identical(show(reopen), shown)
+      expect_identical(show(summary(reopen)), show(financial))
+      saved <- tempfile()
+      saveRDS(financial, saved)
+      testthat::with_mocked_bindings(
+        expect_identical(show(readRDS(saved)), show(financial)),
+        ledgr_backtest_read_connection = function(...) stop("offline print opened a connection"),
+        .package = "ledgr")
+    }
+  })
+})
+
+test_that("undeclared adjustments warn about double counting only for credited corporate cash", {
+  facts <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "AAA", 1))
+  snapshot <- availability_snapshot(families = list(facts), sessions = NULL, price_basis = NULL)
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+  for (quantity in c(0, 2)) {
+    opening <- if (quantity == 0) ledgr::ledgr_opening(100) else
+      ledgr::ledgr_opening(100, positions = c(AAA = quantity), cost_basis = c(AAA = 10))
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = opening, cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    withr::defer(close(bt))
+    financial <- summary(bt)
+    expect_identical(financial$actions$price_basis, "undeclared")
+    expect_identical(financial$actions$gross_cash_posted, quantity)
+    for (object in list(bt, financial, financial$actions)) {
+      lines <- trimws(capture.output(print(object)))
+      expect_true("Price adjustments are unknown." %in% lines)
+      expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
+      expect_false("No economic events were supplied." %in% lines)
+      expect_identical("If prices already include the credited cash, returns may count it twice." %in% lines,
+        quantity != 0)
+    }
+  }
 })

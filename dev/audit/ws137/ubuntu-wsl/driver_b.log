@@ -1,0 +1,9 @@
+started=2026-12-30T14:45:56+01:00
+R version 4.6.0 (2026-04-24) -- "Because it was There"
+locale=LC_COLLATE="en_US.UTF-8"
+commit=328df2cdbf0a5dae72341f0f905ced33584c162e
+archive_sha256=08c7691eb93463384c27f8038e056e5eec372eaf36beb4da9542042cf4f5aa2c
+ubuntu-verify-before-checks exit=0
+ubuntu-floor-checks exit=0, seconds=2103
+worktree_changes=0
+finished=2026-12-30T15:21:04+01:00

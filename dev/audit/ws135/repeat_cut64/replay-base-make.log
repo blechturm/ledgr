@@ -1,0 +1,22 @@
+R version 4.6.1 (2026-06-24 ucrt) 
+ledgr 0.3.0 
+duckdb 2.0.1 
+tibble 3.3.1 
+pillar 1.11.1 
+TTR 0.24.4 
+xts 0.14.3 
+             case reproduced gate evidence_ends
+         flat-why       TRUE                 NA
+     flat-focused       TRUE                 NA
+         held-why       TRUE                 NA
+     held-focused       TRUE                 NA
+      refused-why       TRUE PASS             4
+     one-decision       TRUE PASS             3
+  refused-focused       TRUE                 NA
+         snapshot       TRUE                 NA
+ snapshot-summary       TRUE                 NA
+    after-summary       TRUE                 NA
+            pulse       TRUE                 NA
+    quick-why-all       TRUE PASS             2
+        quick-why       TRUE PASS             3
+  quick-why-mixed       TRUE PASS             4

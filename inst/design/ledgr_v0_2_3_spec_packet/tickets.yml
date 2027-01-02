@@ -12457,7 +12457,8 @@ cuts:
   - id: 71
     name: "Restore dependency-free qualification and the terminal release check"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2027-01-02 by the maintainer (\"yes\", [record](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md), sixty-eighth message), accepting the LDG-3463 transition record with its 25 identity changes after its independent Type 1 review ([PASS](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md)). LDG-3461 and LDG-3462 were accepted on 2026-12-29. The original terminal reference is unchanged, and no package code, contract or stored format changes. Owed afterwards, separately: the final two-clone certification and G9, which need the full Git history."
     workstreams: [134]
     accepted: >-
       Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/4696b4f1/dev/release/v0.3.0/cut71_proposal.md)
@@ -12516,7 +12517,8 @@ cuts:
   - id: 72
     name: "Console presentation refinement"
     cut: "2026-12-29"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-31 under the maintainer's forty-third message (\"Proceed with the remaining qualification, integration and closure of WS136 and Cut 72 through the established process.\"), after final visual acceptance of WS136 on 36e892cf4 and [combined qualification q13](https://github.com/blechturm/ledgr/blob/dc457f922/dev/release/v0.3.0/qualification_q13.md) at a919d16d1: Windows and Linux checks OK on one archive, whole suite and README example passed, debug comparison identical. q13's first run, on the merge 1f6825de9, failed on both platforms on five test lines that expected moved or reworded output; it stays recorded as failed. Seven test lines changed with the maintainer's approval (0e2f0fe89), no package code. WS135 was accepted on 2026-12-29; its owed explanation evidence repeat after Cut 64 is done (4ca6e0270). Deferred to v0.3.1: summary(bt, what = \"execution\") (C2) and the closed-trade count without replay (Horizon H148). Owed afterwards: the vignette renders in WS12's single re-render."
     workstreams: [135, 136]
     accepted: >-
       Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_proposal.md)
@@ -12530,7 +12532,17 @@ cuts:
       to the close review.
     authority: "Maintainer console presentation decisions, 2026-12-29 (plan/release-v0.3.0 maintainer_decisions_2026-12-29.md)."
     sequencing: "Independent workstreams. WS135 after registration, coordinating with WS132's hunks in R/availability-results.R and repeating its read and print evidence after Cut 64. WS136 from the integrated Cut 64 semantics, reconciled on Cut 65's tree, after WS135's close review. Both accepted before freeze. Renders ride WS12's single re-render."
-    identity: "Printed text of six print methods only. No value, class, column, read, identity, persistence or format change."
+    amendment: >-
+      Maintainer, 2026-12-31 (thirty-fifth and thirty-sixth messages, plan/release-v0.3.0
+      maintainer_decisions_2026-12-31.md): WS136 visual acceptance withheld, then packages A, B and C1 of the
+      [assessment](https://github.com/blechturm/ledgr/blob/b9f6786f8/dev/release/v0.3.0/ws136_assessment_2026-12-31.md)
+      approved as one bounded amendment. A: formatting, terminology, grouping and focused completion. B: initial
+      equity, annualized return and Sharpe ratio in the overview, routine configuration removed. C1: summary(bt) as a
+      financial report with displaced evidence in the existing focused views and a two-line execution block kept.
+      C2, summary(bt, what = "execution"), is deferred to v0.3.1. Exact changes of existing test expectations go to
+      the maintainer before merge. D2 option b is
+      superseded for the full summary's completion section only; the run-info print stays.
+    identity: "Printed text of the print methods, plus run_id in the ledgr_run_completion value and one capital component (opening cash, initial and final equity) in the ledgr_backtest_summary value. No export, argument, selector, metric, admissibility, stored identity, persistence or format change."
   - id: 64
     name: "One transition for performance and membership evidence"
     cut: "2026-12-29"
@@ -12556,7 +12568,8 @@ cuts:
   - id: 65
     name: "Qualified retained exports"
     cut: "2026-12-30"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-31 by the maintainer (\"I accept Cut 65 at 661c93258, covering WS127, LDG-3450 and LDG-3451\"), on the independent close review and [combined qualification q12](https://github.com/blechturm/ledgr/blob/b2c7d5d6e/dev/release/v0.3.0/qualification_q12.md): Cut 65 with WS136 at bc6e57f19, Windows and Linux checks OK on one archive, debug comparison identical, README example passed. Merged at 304332bcf before WS136; that tree differs from the qualified one only by WS136 files and planning text, and the three test files Cut 65 changed pass on it installed, debug on. Performance: the paired record stays attached to da41a0869 and does not describe the corrected commit as directly measured; the maintainer accepted reopening at 1.114 and trades at 1.382 of the base on 2026-12-30 ([record](https://github.com/blechturm/ledgr/blob/2c4e73328/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md), eighteenth message). Owed after close: the integrated functional revalidation that the proposal names under Repeat on the integrated pin (fresh format-137 stores, red and green controls, serial and two workers). No performance measurement is owed: the proposal required one paired record before close, and the maintainer accepted it without a repeat."
     workstreams: [127]
     accepted: >-
       Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/cb9d68e56/dev/audit/m1/cut65.md) on 2026-12-29, subject to the
@@ -12573,6 +12586,78 @@ cuts:
     authority: "[Q4](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#5-retained-observations-q4a-b) and the [maintainer's choices](../rfc/rfc_performance_admissibility_v0_3_0_maintainer_decisions.md)."
     sequencing: "LDG-3450 then LDG-3451, on a separate branch based on the joint Cut 64 candidate at 1c07054f (maintainer, 2026-12-30, amending his sequencing of 2026-12-29). M1 makes no change to the joint candidate. Cut 64 is accepted and integrated before Cut 65 integrates or closes. Cut 65 is reconciled against the final integrated Cut 64 tree, including any intervening corrections, and its witnesses are repeated there on rebuilt stores in the current format. Independent reviews, read-path measurement and qualification as approved; combined qualification with WS136 where applicable."
     identity: "No stored field, format, identity or hash change. A saved subset no longer carries observations of candidates it omits. Unexplained identity movement returns to the maintainer."
+  - id: 73
+    name: "Measure and qualify the dependency floor"
+    cut: "2026-12-30"
+    status: "closed"
+    closed: "2027-01-01 by the maintainer (\"yes\" to closing Cut 73, [record](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/maintainer_decisions_2027-01-01.md), fiftieth message), accepting WS137 (LDG-3469, LDG-3470) on the [settled-tree qualification](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/qualification_q15_floors.md): one archive built with vignettes from ebc9cb24a, SHA-256 21db2f952e45269b3dca11a6fbb85d84e4ba4b5869dd48dba037cca92c0156c7, installed, checked (Status OK, no warnings or notes) and passing the README cold start on Windows (R 4.6.1) and Ubuntu (R 4.6.0) with only the floor libraries visible. The approved floors hold unchanged; no floor rose and no product code or test expectation changed for them. Owed afterwards, unchanged: the Windows floor proof on the final candidate and the hosted Ubuntu floor gate in certification."
+    workstreams: [137]
+    accepted: >-
+      Maintainer accepted the [proposal](https://github.com/blechturm/ledgr/blob/b5d78efa6/dev/release/v0.3.0/cut73_proposal.md) at b5d78efa6 on 2026-12-30,
+      including the cut review's confirmed amendments in its Section 12 ([record](https://github.com/blechturm/ledgr/blob/1adaa054c/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+      "Eleventh message"). His decisions: the floors codetools 0.2-20, DBI 1.3.0, digest 0.6.39, rlang 1.3.0, tibble 3.3.1 and cpp11 0.5.5,
+      conditional on successful qualification of the refreshed graph, recorded as qualified sufficient versions; collapse 2.1.8 and duckdb 2.0.0 kept;
+      R 4.6.0 kept; the Ubuntu proof under local WSL with R 4.6.0 in a booked shared slot; if the historical graph cannot qualify, the search needs a
+      later snapshot or a floor must rise beyond these values, stop and return to him before the supported range changes. No product code or existing
+      test expectation changes to accommodate a failed floor qualification without separate authorization.
+    cut_review: >-
+      [Independent cut review](https://github.com/blechturm/ledgr/blob/b5d78efa6/dev/release/v0.3.0/cut73_review.md) (clean-context Claude, did not draft; Codex drafted):
+      Type 1 PASS_AFTER_PATCHES, Type 2 PASS_AFTER_PATCHES; three required and five advised patches applied as Section 12; focused confirmation PASS.
+      Agent-drafted brief.
+    authority: "WS13 Part A (T6): [synthesis D4 and Section 5 item 4](../rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md#d4-isolation-and-the-minimum-environment); [certification amendment](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), row 18 and procedure step 6."
+    sequencing: "LDG-3469 then LDG-3470. Preparation and implementation now; measure on the integrated Cut 64 tree; confirm the graph against the settled dependency metadata and the actual integrated changes of Cut 65, WS136 and the lint cut before the definitive qualification; DESCRIPTION, manifest and restore integrated and qualified before product freeze. This cut's evidence discharges T6; the Windows floor proof is rerun on the final candidate and the certification run covers Ubuntu there. No redundant qualification for scheduling reasons alone."
+    identity: "The supported dependency range and the archive change. No durable identity or stored-format change intended. Installed DESCRIPTION feeds worker bootstrap identity: one build is used consistently across workers."
+  - id: 74
+    name: "Certify and publish the exact ledgr release candidate"
+    cut: "2026-12-30"
+    status: "open"
+    workstreams: [138]
+    accepted: >-
+      Maintainer accepted the amended revision 2 [proposal](https://github.com/blechturm/ledgr/blob/20699d4d4/dev/release/v0.3.0/cut74_proposal.md) on 2026-12-30, including its closing amendments and the final
+      independent Type 1 and Type 2 confirmations ([record](https://github.com/blechturm/ledgr/blob/4bf737b59/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+      "Fifteenth message"). His conditions: registration and implementation under the normal process and the accepted simplified WS13 architecture;
+      conventional GitHub Actions infrastructure, reuse, a small maintained code surface and documented procedures where those satisfy the accepted
+      requirements; the disposable repository, bounded remote mutations, production settings, credentials, workflow bootstrap and publication actions
+      remain subject to their existing separate authorizations; the product-freeze versus tooling-completion decision remains open.
+    cut_review: >-
+      [Independent cut review](https://github.com/blechturm/ledgr/blob/e4e828c12/dev/release/v0.3.0/cut74_review.md) (fresh Codex sessions, did not draft): CHANGES_REQUIRED twice,
+      dispositions in the proposal ("Disposition of the review's findings"), then two closing amendments; second focused confirmation Type 1 PASS and
+      Type 2 PASS. Agent-drafted brief.
+    authority: "WS13 T7, both 2026-12-30 amendments in the [maintainer decisions](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), and the release CI playbook."
+    sequencing: "Register witnesses first. Scratch preparation and drafting may overlap. Integrate after registration. Census and close follow integration and authorized rehearsal."
+    amendment: >-
+      Maintainer, 2026-12-31: six amendments on the independently checked [reassessment](https://github.com/blechturm/ledgr/blob/4619b01db/dev/release/v0.3.0/cut74_reassessment_2026-12-31.md),
+      items 12 to 17 of the [certification amendment](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md). They govern where the accepted
+      proposal differs: check job, protected release job and protected website job with one check script; refusals on saved records;
+      complete ruleset read by the coordinator before approval; interruption by a rejected website approval and native re-run.
+      Rehearsal counts: 6 dispatches, 3 approvals and 1 rejection, 2 native re-runs; ceilings 9, 5 and 3.
+    identity: "Binds the candidate SHA, exact G0 tarball, site contents and terminal evidence. No durable identity or stored-format change."
+  - id: 75
+    name: "Clear the blocking formatting lint gate"
+    cut: "2026-12-31"
+    status: "closed"
+    closed: "2027-01-01 by the maintainer (\"yes\" to closing Cut 75, [record](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/maintainer_decisions_2027-01-01.md), fiftieth message), accepting WS139 (LDG-3475, LDG-3476) on the independent review and combined qualification [q15](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/qualification_q15.md) at ebc9cb24a: no lint findings in 264 files with the unchanged configuration, Windows and Linux checks OK on one archive, whole suite and README example passed, debug comparison identical. One identity moved, as approved: the feature engine version, feeb7db5 to 26290fb9. Consequences of that one movement: prepared features of an earlier build refuse with ledgr_precomputed_engine_mismatch; the reproduction key derived when a candidate is extracted from an earlier walk-forward session reports the current engine version, while the persisted session and selected candidate keys stay unchanged. Owed afterwards, as the sequencing states: the applicability assessment of the Cut 64 gate record."
+    workstreams: [139]
+    accepted: >-
+      Maintainer approved option A of the [proposal](https://github.com/blechturm/ledgr/blob/f8b63341e/dev/release/v0.3.0/lint_cleanup_proposal.md) on 2026-12-29
+      ([record](https://github.com/blechturm/ledgr/blob/f8b63341e/dev/release/v0.3.0/maintainer_decisions_2026-12-29.md), "Lint cleanup: option A approved"): one cut of two separately
+      reviewable commits, layout first, then the specified mechanical token-level changes; the blocking lint configuration kept
+      without suppressions or exceptions; the equivalence checker of the second commit restricted to the authorized transformations;
+      deparsed function bodies and source representations accounted for in fingerprints and strategy identity. Every economic
+      assertion, expected value, fixture, identity requirement, review and gate is preserved. Unexpected identity movement or a
+      non-mechanical change returns to the maintainer.
+    amendment: >-
+      Maintainer, 2027-01-01: the feature engine version may change once, through the braces in
+      ledgr_feature_adapter_ttr_candidates, whose body it hashes. The installed comparison also covers that value, stored
+      strategy sources and feature fingerprints. Any other movement returns to the maintainer.
+      Also 2027-01-01: the one redundant pair of braces around the import block in ledgr_snapshot_from_df is removed, as an
+      additional mechanical transformation in its own commit; statement order, comments and literals, including the multiline
+      SQL strings, stay. It is the layout finding that whitespace cannot clear; the existing independent review covers it.
+    recount: "2026-12-31 on 1f6825de9, as the approval requires: 419 findings in 74 files on 245 lines (58 in R/, 361 in tests/). Layout 186 (143 opening braces, 17 closing braces, 26 commas); token-level 233 (133 semicolons, 65 multi-line function bodies, 35 if/else branch pairs). Same six kinds as the 399 of the proposal."
+    cut_review: "Drafted by a Codex session and read by the release lead before approval. Independent coverage check 2027-01-01 (fresh Codex session, did not draft): CHANGES_REQUIRED on LDG-3476, both findings closed by the amendment; LDG-3475 checkable as written."
+    authority: "Cut 71, Lint; WS13 certification gate G1; [contract verification release gates](../contracts.md#contract-verification-release-gates)."
+    sequencing: "After Cut 64, Cut 65 and WS136, all integrated. LDG-3475 then LDG-3476. Before the settled-tree qualification of Cut 73 and the final campaign candidate. After integration the release lead brings the maintainer one applicability assessment of the Cut 64 gate record over all changes since its window; no advance waiver."
+    identity: "One approved movement, the feature engine version; otherwise none expected in any durable identity, stored format or output. Compared by value on installed builds before and after, not inferred from equal expression trees. Worker bootstrap digests of package sources change with the build and must agree within one build."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14732,7 +14817,8 @@ workstreams:
   - id: 134
     name: "WS13 preparation: dependency-free test, terminal fixture and floor runner"
     cut: 71
-    status: "pending"
+    status: "complete"
+    accepted: "2027-01-02: the maintainer accepted LDG-3463 and closed Cut 71."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3462; LDG-3463 separately after integrated evidence", reason: "Restores release evidence; the identity transition freezes evidence and needs its own close."}
   - id: 125
@@ -14770,10 +14856,12 @@ workstreams:
   - id: 136
     name: "Run presentation"
     cut: 72
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-31: the maintainer gave final visual acceptance on 36e892cf4 (forty-third message) and approved the changed test expectations; see the cut's closed line."
     depends_on_workstream: 135
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3468", reason: "Overview, summary opening and completion prints against Cut 64 metric semantics and the contracted disclosures; carries round 3 F2 and F5."}
+    close_review: "First version: [close_review.md](../../../dev/audit/ws136/close_review.md). Amendment (Codex Astra, clean context, Type 1; Codex implemented): CHANGES_REQUIRED, three correction rounds, the third approved by the maintainer, then the six presentation refinements, final verdict PASS at 36e892cf4 ([amendment_review.md](../../../dev/audit/ws136/amendment_review.md)). Of the seven test lines corrected after q13's first run, a separate independent check passed six and proposed the seventh. Known limit: balances from $1 trillion print rounded in scientific form; stored values are exact."
   - id: 126
     name: "Consistent performance admissibility and the coordinated format transition"
     cut: 64
@@ -14793,9 +14881,33 @@ workstreams:
   - id: 127
     name: "Qualified retained exports"
     cut: 65
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-31: the maintainer accepted Cut 65 at 661c93258; see the cut's closed line."
+    close_review: "PASS_AFTER_PATCHES at 661c93258, second round, no further edit (independent Type 1 close by M1's reviewer; [recheck](https://github.com/blechturm/ledgr/blob/1e5854715/dev/audit/m1/close-review-65.md))."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Independent implementation review after LDG-3451; one independent Type 1 close across LDG-3450 and LDG-3451 on the tree reconciled with integrated Cut 64", reason: "Ownership checked on both keys and source before narrowing at subset, export, save and open; completed-only default pools with classed disclosure; unavailable retention, missing promised evidence, legitimate empty results and corrupt evidence kept apart. Review emphasis (maintainer): grouped validation and reuse of the admitted population within one operation; no added persistent queries, per-candidate scans, redundant admission passes or unnecessary reconstruction."}
+  - id: 137
+    name: "Measured dependency floor"
+    cut: 73
+    status: "complete"
+    accepted: "2027-01-01: the maintainer closed Cut 73; see the cut's closed line."
+    close_review: "Independent Type 1 (fresh Codex session, 2026-12-30): NEEDS_TYPE_2 on the archive question, four required and two advised patches ([close_review.md](../../../dev/audit/ws137/close_review.md)). The maintainer required one archive built with vignettes for the settled tree and kept the earlier runs as development evidence. Patches 1 to 3 applied at 9f6ffea81; patch 4, the settled-tree qualification, CONFIRMED without findings by a fresh Codex session on 2027-01-01 ([confirmation](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/cut73_confirmation.md))."
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3470, before product freeze", reason: "Verify the settled floor inputs, the read-only exact restore, both platforms at the archive's source commit and both blocking witnesses."}
+  - id: 138
+    name: "WS13 certification and protected publication"
+    cut: 74
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After integrated witnesses and authorized rehearsal, before final certification", reason: "Verify gate coverage, exact inputs, durable evidence, readiness and publication refusals."}
+  - id: 139
+    name: "Formatting lint cleanup"
+    cut: 75
+    status: "complete"
+    accepted: "2027-01-01: the maintainer closed Cut 75; see the cut's closed line."
+    close_review: "PASS, no blocking findings, on ac9083936..839487d2f (independent Codex session, Type 1; [review](https://github.com/blechturm/ledgr/blob/a1c5bb469/dev/release/v0.3.0/cut75_review.md)). Covers the layout commit, the token-level commit and the one redundant pair of braces removed in its own commit. Three non-blocking observations, no patch."
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3476", reason: "Independent equivalence and identity verification of both commits: whitespace only in the first, only the three authorized transformations in the second."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -30110,7 +30222,7 @@ tickets:
   - id: "LDG-3463"
     title: "Terminal identity transition record (integrated product)"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3462"]
@@ -30118,6 +30230,8 @@ tickets:
     acceptance:
       - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build. Scope widened by the maintainer on 2026-12-29 from eight to all 25 identity paths observed in the LDG-3462 diagnostic run (strategy_source_hash, config_hash, snapshot_hash, strategy_params_hash, risk_chain_hash, feature_set_hash across the run arms): for each identity family, establish the responsible accepted cut, the precise change to the identity inputs or encoding, and why it accounts for the observed differences, grouped by family across arms. Read-only target construction in both checkers with refusal witnesses; original reference unchanged; existing economic assertions, schema comparisons, recovery checks and positive controls retained. Any unexplained difference, unintended identity change or economic discrepancy is escalated before acceptance."
       - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
+    evidence:
+      - "[Integrated comparison and checker witnesses](../../../dev/audit/ws134/transition/) on ebc9cb24a. Independent Type 1 review [PASS](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/ldg3463_review.md); accepted by the maintainer on 2027-01-02 ([record](https://github.com/blechturm/ledgr/blob/28c535986/dev/release/v0.3.0/maintainer_decisions_2027-01-02.md))."
   - id: "LDG-3447"
     title: "Extract a candidate from a review by explicit position or unique ID"
     workstream: 125
@@ -30187,7 +30301,7 @@ tickets:
   - id: "LDG-3467"
     title: "Backtest overview presentation"
     workstream: 136
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -30195,10 +30309,12 @@ tickets:
     acceptance:
       - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; both corporate-action refusal counts shown when facts were refused, with a witness that fails on today's overview; every existing disclosure kept; Point in time as one entry with indented continuation."
       - "Witnesses and planted faults as in the proposal, including the parsed refusal call against the independently selected diagnostic; role-aware Cut 58 replay; affected-cell review on the measurement matrix including R1."
+      - "Amendment 2026-12-31 (B), superseding the conflicting parts above: initial equity is portfolio equity at the first recorded valuation, the denominator of total return, documented so; opening cash shown when it differs; annualized return and Sharpe equal ledgr_compute_metrics() for the same arguments, with its admissibility and calendar warning; routine sizing, schedule, calendar, current valuation and clean point-in-time lines leave the overview; stale or frozen marks, assumed knowledge times and every other material limitation stay; zero cash refusals silent, unavailable explicit; assumption warning before any return."
+      - "Descriptive before-and-after print cost of overview and full summary on the existing fixture; no gate."
   - id: "LDG-3468"
     title: "Summary opening and focused completion presentation"
     workstream: 136
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3467"]
@@ -30206,6 +30322,8 @@ tickets:
     acceptance:
       - "Summary opening aligned with the overview within the eight-line, 80-column lead, ID-only clipping on the status line and the contracted window and withheld fallbacks for empty and nonempty intraday prefixes (round 3 F2); focused completion with aligned requested and achieved periods, separate last valuation and execution times, stop reasons and exposure evidence; zero, unavailable, unknown and inapplicable kept distinct."
       - "Witnesses and planted faults as in the proposal, including the first-pulse requested-window fixture and achieved-bound substitution at the formatting seam; replay expectations of round 3 F5; offline printing; integrated qualification on the Cut 64 candidate."
+      - "Amendment 2026-12-31 (A, C1), superseding the conflicting parts above: focused completion headed by run and status, Requested and Valued windows, stop block worded by the recorded reason with a neutral fallback, no empty stop fields on a completed run, missing evidence stated plainly; summary(bt) grouped as Performance, Risk, Trading, Exposure, Execution, Warnings and routes; every displaced item keeps a printed route."
+      - "Witnesses: opening positions; one stop per category; no valuation; zero against unavailable; metric equality; 48, 80 and 120 columns; live, reopened and offline."
   - id: "LDG-3448"
     title: "Consistent performance admissibility and strict validation of persisted and supplied evidence"
     workstream: 126
@@ -30245,7 +30363,7 @@ tickets:
   - id: "LDG-3450"
     title: "Qualify retained histories and refuse ambiguous wide requests"
     workstream: 127
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3449"]
@@ -30257,7 +30375,7 @@ tickets:
   - id: "LDG-3451"
     title: "Separate the completed trade pool from deliberate trade access"
     workstream: 127
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3450"]
@@ -30266,3 +30384,93 @@ tickets:
       - "The default returns completed owners only and signals one ledgr_sweep_trades_excluded warning listing the excluded IDs in view order in text and payload, also when none qualifies, with the typed empty result; no warning for an empty view or an entirely completed population; investigative access is explained for INCOMPLETE only, never for FAILED; a named failed ID refuses."
       - "Duplicate, missing, excess, zero, gapped and orphan trade rows refuse; character status from validated membership on every public trade row including the typed zero-row schema; filter objectives, their explicit completed population and scores preserved; of the existing tests only approved changes 2, 3 and 4; all existing economic assertions binding."
       - "Paired read-path measurement on large retained results against integrated Cut 64 under the shared protocol, reported before close, with no added persistent query, per-candidate scan or R loop over a growing collection; the proposal's repeat on the integrated pin; one combined qualification through the release lead; a substantive public semantic departure returns to the maintainer."
+  - id: "LDG-3469"
+    title: "Refresh hard floors, manifest and exact restore"
+    workstream: 137
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3462"]
+    scope: "LDG-3469 in the accepted Cut 73 proposal: DESCRIPTION floors, the regenerated manifest and coherence record, and one read-only restore mode in the existing builder. No workflow change and no change under R/, src/ or tests/."
+    acceptance:
+      - "Settled DESCRIPTION carries the approved floors; the manifest is exactly its closure, including check-only dependencies and source URLs, without yyjsonr; coherence shows zero unmet constraints."
+      - "Restore reads the committed manifest into a clean library from the recorded sources, refuses --snapshot and --resolve-only, leaves the manifest byte-identical, and blocks with FLOOR_UNAVAILABLE when a recorded source is unavailable."
+  - id: "LDG-3470"
+    title: "Qualify the measured floor on Ubuntu and Windows"
+    workstream: 137
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3469"]
+    scope: "LDG-3470 in the accepted Cut 73 proposal: qualification of the integrated archive on both platforms and the two D4 failure witnesses, recorded under dev/audit/ws137/ with local home-directory paths redacted."
+    acceptance:
+      - "Ubuntu with R 4.6.0 (local WSL) and local Windows restore and verify the same manifest and pass the plain check and the README cold start, from a clean checkout at the archive's source commit, with that commit and the archive's SHA-256 recorded."
+      - "One wrong installed version fails verification; one unavailable source blocks without substitution, shown on a witness library created empty, with the planted HTTP status recorded and the verifier listing every package as missing. Both outcomes are recorded."
+  - id: "LDG-3471"
+    title: "Certify one build in the existing check workflow"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3461", "LDG-3462", "LDG-3464", "LDG-3470"]
+    scope: "LDG-3471 in the accepted Cut 74 proposal: shared workflow wiring, amended gate matrix, G0 artifact, site identity, G10 and evidence bundle."
+    acceptance:
+      - "The hosted matrix satisfies the proposal's Section 3; the nightly G3 is witnessed as its closing amendment 1 places it (in the rehearsal before close, on the production default branch at the release closeout). Every package consumer traces to the verified original G0 bytes."
+      - "A completed successful run and successful G10 are both required. Incomplete native results and missing mandatory results fail. The rerun witness proves attempt-aware checks and original artifact retention."
+  - id: "LDG-3472"
+    title: "Verify terminal and registered release evidence"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3463"]
+    scope: "LDG-3472 in the accepted Cut 74 proposal: G9 checks using the existing functions, accepted constructor and owning record reviews."
+    acceptance:
+      - "The complete two-clone pack passes all checks of the proposal's Section 2.3. The named transport, constructor and per-clone mutations fail."
+      - "Absent, stale or corrupted applicable records and incomplete terminal bindings block certification."
+  - id: "LDG-3473"
+    title: "Publish from the protected candidate ref"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3471", "LDG-3472"]
+    scope: "LDG-3473 in the accepted Cut 74 proposal: protected publisher, reviewed bootstrap, manual site-only pkgdown and disposable rehearsal. Owner actions stay with the maintainer under their separate authorizations."
+    acceptance:
+      - "The production check script refuses every named preflight defect, on saved records, hosted or live as the amended evidence map assigns (items 12 to 14); it runs before approval and again after approval, before the first write; an incomplete read of the ruleset parts visible to the workflow token stops publication."
+      - "Rehearsal proves protected approval, ordered writes, durable attachments, exact read-back, installed smoke and controlled recovery."
+  - id: "LDG-3474"
+    title: "Document and independently reconcile the release gates"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3471", "LDG-3472", "LDG-3473"]
+    scope: "LDG-3474 in the accepted Cut 74 proposal: playbook, qualification record template, retry checklist, tag-validity rule and independent census. Drafting may overlap."
+    acceptance:
+      - "The coordinator's original-failure record precedes any eligible rerun. The checklist refuses every ineligible case in the proposal's Section 3."
+      - "The independent inventory accounts for every binding obligation and detects the planted omission. Missing bindings, rehearsal evidence or measurements fail close."
+  - id: "LDG-3475"
+    title: "Layout-only lint cleanup"
+    workstream: 139
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3468"]
+    scope: "The 186 layout findings of the recount under R/ and tests/: brace placement and the space after a comma, with adjacent indentation. Own commit."
+    acceptance:
+      - "Every changed file has an identical stream of tokens, literals and comments and an identical expression tree before and after; the checker fails on a changed literal, a changed comment and a changed expression boundary."
+      - "No file added or removed; no change outside flagged spans and their indentation."
+  - id: "LDG-3476"
+    title: "Authorized token-level lint cleanup"
+    workstream: 139
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3475"]
+    scope: "The 233 token-level findings: a compound semicolon becomes a newline, a multi-line function body is wrapped in braces, an if/else with braces on one branch gets them on both. Nothing else. Own commit."
+    acceptance:
+      - "Before editing, an inventory of every place where ledgr deparses a function body or hashes source text, including test fixtures that pin such values, and for each edited function whether it can reach one."
+      - "The checker accepts exactly the three transformations and fails on any other token or tree difference."
+      - "Snapshot, strategy, configuration, run and output identities, stored strategy sources and feature fingerprints are equal by value before and after on installed builds, on fixed data and arguments that exercise the edited functions. The feature engine version changes once, as the cut's amendment approves. Any other movement returns to the maintainer."
+      - "The blocking lint job reports zero findings with the unchanged configuration; whole suite, debug comparison and both package checks in the combined qualification."

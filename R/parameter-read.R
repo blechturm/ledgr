@@ -96,9 +96,11 @@ ledgr_parameter_restore <- function(rows, counts, kind, role, fingerprint) {
     keys <- rows$labels[[i]]
     if (!sizes[[i]]) {
       if (!is.null(keys)) invalid()
-    } else if (is.null(keys) || anyNA(keys) || anyDuplicated(keys) ||
-               any(grepl("^[ \t\r\n]*$", keys, useBytes = TRUE)) ||
-               !identical(order(keys, method = "radix"), seq_along(keys))) invalid()
+    } else {
+      if (is.null(keys) || anyNA(keys) || anyDuplicated(keys) ||
+          any(grepl("^[ \t\r\n]*$", keys, useBytes = TRUE)) ||
+          !identical(order(keys, method = "radix"), seq_along(keys))) invalid()
+    }
   }
   if (anyNA(rows$labels, recursive = TRUE)) invalid()
   for (i in which(rows$kind == "factor")) {

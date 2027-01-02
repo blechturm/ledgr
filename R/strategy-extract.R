@@ -320,11 +320,15 @@ print.ledgr_extracted_strategy <- function(x, ...) {
   providers <- record$providers
   line("Providers", if (length(providers)) {
     encodeString(paste0(unlist(providers), "::", names(providers), collapse = ", "))
-  } else "no additional bindings")
+  } else {
+    "no additional bindings"
+  })
   requirements <- record$requirements
   line("Direct packages", if (length(requirements)) {
     encodeString(paste(names(requirements), unlist(requirements), collapse = ", "))
-  } else "none")
+  } else {
+    "none"
+  })
   if (is.null(x$sweep_id)) line("Params Hash", value("strategy_params_hash"))
   line("Hash Verified", value("hash_verified", "FALSE"))
   line("Trust", value("trust", "FALSE"))

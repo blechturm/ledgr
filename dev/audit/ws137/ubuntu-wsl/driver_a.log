@@ -1,0 +1,28 @@
+started=2026-12-30T14:24:23+01:00
+attempt=2 (attempt 1 stopped at fs 2.1.0: system library libuv1-dev absent; no floor involved)
+R version 4.6.0 (2026-04-24) -- "Because it was There"
+Ubuntu 24.04.4 LTS
+locale=LC_COLLATE="C.UTF-8"
+nproc=24
+system_packages_missing=[ libuv1-dev ]
+ubuntu-apt exit=0, seconds=2
+ubuntu-clone exit=0, seconds=7
+commit=328df2cdbf0a5dae72341f0f905ced33584c162e
+ubuntu-restore exit=0, seconds=1241
+manifest_sha256_before=ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c
+manifest_sha256_after=ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c
+library_entries=107
+ubuntu-verify exit=0, seconds=0
+ubuntu-wrong-version-install exit=0, seconds=2
+ubuntu-wrong-version-verify exit=1, seconds=0
+planted_rows=1
+ubuntu-unavailable-restore exit=2, seconds=9
+unavailable_library_entries=0
+ubuntu-unavailable-verify exit=1, seconds=0
+ubuntu-refuse-snapshot exit=1, seconds=0
+ubuntu-refuse-resolve-only exit=1, seconds=0
+ubuntu-refuse-nonempty exit=1, seconds=0
+refuse_library_entries=0
+manifest_sha256_end=ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c
+worktree_changes=0
+finished=2026-12-30T14:45:26+01:00

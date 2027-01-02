@@ -58,9 +58,11 @@ ledgr_validate_test_selection <- function(candidate, p) {
       wf$selection_source_fold_seq > wf$fold_seq ||
       (wf$selection_source == "train") != (wf$selection_source_fold_seq == wf$fold_seq)) invalid()
   schedule <- ledgr_strategy_schedule_identity(p[["strategy_schedule"]], candidate$params)
-  key <- function(seed) ledgr_walk_forward_candidate_key(
-    p$params_hash, p$feature_params_hash, p$strategy_hash, p$feature_set_hash, p$alias_map_hash,
-    meta[["metric_context_hash"]], p$cost_model_hash, p$risk_chain_hash, seed, schedule, p[["quantity_step"]])
+  key <- function(seed) {
+    ledgr_walk_forward_candidate_key(
+      p$params_hash, p$feature_params_hash, p$strategy_hash, p$feature_set_hash, p$alias_map_hash,
+      meta[["metric_context_hash"]], p$cost_model_hash, p$risk_chain_hash, seed, schedule, p[["quantity_step"]])
+  }
   train_seed <- ledgr_walk_forward_execution_seed(p$master_seed, wf$fold_seq, "train",
                                                   p$params_hash, p$feature_params_hash)
   if (!identical(key(candidate$execution_seed), wf$test_candidate_key) ||
@@ -197,8 +199,10 @@ ledgr_promotion_read_members <- function(con, parent) {
                                                       fields$test_candidate_key), fields$test_run_id)) invalid()
       if (is.na(fields$selection_rationale)) fields["selection_rationale"] <- list(NULL)
       row$provenance$walk_forward <- fields
-    } else if (!identical(p$evaluation_scope, "exploratory") ||
-               any(!is.na(unlist(lapply(selection, `[[`, i), use.names = FALSE)))) invalid()
+    } else {
+      if (!identical(p$evaluation_scope, "exploratory") ||
+          any(!is.na(unlist(lapply(selection, `[[`, i), use.names = FALSE)))) invalid()
+    }
     if (!is.na(m$candidate_row[i])) row$candidate_row <- m$candidate_row[i]
     row$params <- strategy[[i]]
     row$feature_params <- feature[[i]]

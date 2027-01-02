@@ -107,7 +107,8 @@ test_that("FAILED inventory rows expose retained real completion and run info re
     expect_identical(calls$n, invoked)
     after <- lapply(stats::setNames(tables, tables), function(table) DBI::dbReadTable(con, table))
     expect_identical(after, before)
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 test_that("scheduled completed readers verify declarations and counts while unfinished counts may be missing", {
@@ -206,7 +207,7 @@ test_that("an incomplete drawdown retains prefix metrics and prints completion b
   expect_true(all(is.na(unlist(metrics[c("annualized_return", "volatility", "sharpe_ratio")]))))
   expect_setequal(attr(metrics, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
   output <- capture.output(summary(bt))
-  expect_true(any(grepl("achieved", output, ignore.case = TRUE)))
+  expect_true(any(grepl("^Valued .* to 2020-01-02 16:00:00 UTC$", output)))
   expect_true(any(grepl("Total Return.*-3[.]33%", output)))
   expect_true(any(grepl("Max.*Drawdown.*-3[.]33%", output)))
   for (field in c("Annualized Return", "Volatility", "Sharpe")) {

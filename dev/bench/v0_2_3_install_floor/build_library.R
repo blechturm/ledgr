@@ -3,8 +3,10 @@
 #
 # Usage:
 #   Rscript --vanilla dev/bench/v0_2_3_install_floor/build_library.R \
-#     --snapshot=2026-10-24 --lib=C:/Users/maxth/ledgr-wt/m4-libs/lib \
+#     --snapshot=2026-10-24 --lib=<separate-library> \
 #     [--root=<ledgr checkout>] [--manifest=<manifest.csv>] [--resolve-only]
+#   Rscript --vanilla dev/bench/v0_2_3_install_floor/build_library.R \
+#     --restore --lib=<empty-library> [--manifest=<manifest.csv>]
 #
 # Roles in the manifest:
 #   import      ledgr Imports
@@ -33,6 +35,100 @@ lib <- value_arg("lib")
 manifest_path <- value_arg("manifest", file.path(here, "manifest.csv"))
 coherence_path <- file.path(dirname(manifest_path), "coherence.csv")
 resolve_only <- "--resolve-only" %in% args
+restore <- "--restore" %in% args
+
+# Isolate the target library in this process and in R CMD INSTALL children.
+setup_library <- function(lib, clean = FALSE) {
+  if (is.null(lib)) stop("--lib=<path> is required to install.")
+  dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+  lib <- normalizePath(lib, winslash = "/", mustWork = TRUE)
+  if (clean && length(list.files(lib, all.files = TRUE, no.. = TRUE)) > 0L) {
+    stop("--restore requires an empty library: ", lib)
+  }
+  no_lib <- file.path(dirname(lib), "no-such-library")
+  Sys.setenv(R_LIBS = lib, R_LIBS_USER = no_lib, R_LIBS_SITE = no_lib)
+  .libPaths(c(lib, .Library), include.site = FALSE)
+  cat("Library paths:", paste(.libPaths(), collapse = " | "), "\n")
+  lib
+}
+
+source_order <- function(src, db) {
+  deps <- tools::package_dependencies(src, db = db, which = c("Depends", "Imports", "LinkingTo"))
+  ordered <- character()
+  while (length(src) > 0L) {
+    ready <- src[vapply(src, function(p) !any(deps[[p]] %in% src), logical(1))]
+    if (length(ready) == 0L) stop("Dependency cycle among source installs.")
+    ordered <- c(ordered, ready)
+    src <- setdiff(src, ready)
+  }
+  ordered
+}
+
+if (restore) {
+  if (!is.null(snapshot) || "--snapshot" %in% args || resolve_only) {
+    stop("--restore cannot be combined with --snapshot or --resolve-only.")
+  }
+  restore_library <- function(lib, manifest_path) {
+    manifest <- utils::read.csv(manifest_path, colClasses = "character")
+    required <- c("package", "version", "source_url")
+    if (!all(required %in% names(manifest)) || nrow(manifest) == 0L ||
+        anyNA(manifest[required]) || anyDuplicated(manifest$package) ||
+        !all(grepl("^[A-Za-z][A-Za-z0-9.]*$", manifest$package)) ||
+        !all(nzchar(manifest$version) & nzchar(manifest$source_url))) {
+      stop("Manifest must list unique package names, versions and source URLs.")
+    }
+    lib <- setup_library(lib, clean = TRUE)
+    stage <- tempfile("floor-restore-")
+    dir.create(stage)
+    on.exit(unlink(stage, recursive = TRUE))
+    archives <- setNames(file.path(stage, paste0(manifest$package, ".tar.gz")), manifest$package)
+    fields <- c("Package", "Version", "Depends", "Imports", "LinkingTo")
+    descriptions <- vector("list", nrow(manifest))
+
+    # Validate every recorded archive before installing any of them.
+    for (i in seq_len(nrow(manifest))) {
+      pkg <- manifest$package[[i]]
+      version <- manifest$version[[i]]
+      url <- manifest$source_url[[i]]
+      archive <- archives[[pkg]]
+      cat(sprintf("Fetching %s %s %s\n", pkg, version, url))
+      status <- tryCatch(utils::download.file(url, archive, mode = "wb", quiet = TRUE),
+                         error = function(e) {
+                           message(conditionMessage(e))
+                           1L
+                         })
+      if (status != 0L) {
+        cat(sprintf("FLOOR_UNAVAILABLE %s %s %s\n", pkg, version, url))
+        return(2L)
+      }
+      member <- paste0(pkg, "/DESCRIPTION")
+      status <- utils::untar(archive, files = member, exdir = stage)
+      if (status != 0L || !file.exists(file.path(stage, member))) {
+        stop("Missing archive DESCRIPTION for ", pkg, " ", version, ": ", url)
+      }
+      desc <- read.dcf(file.path(stage, member), fields = fields)
+      if (nrow(desc) != 1L || !identical(unname(desc[1L, c("Package", "Version")]), c(pkg, version))) {
+        stop("Archive package or version differs from manifest for ", pkg, " ", version, ": ", url)
+      }
+      descriptions[[i]] <- desc
+    }
+
+    db <- do.call(rbind, descriptions)
+    rownames(db) <- db[, "Package"]
+    r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "R.exe" else "R")
+    for (pkg in source_order(manifest$package, db)) {
+      status <- system2(r, c("CMD", "INSTALL", shQuote(paste0("--library=", lib)), shQuote(archives[[pkg]])))
+      if (status != 0L) {
+        cat(sprintf("FLOOR_INSTALL_FAILED %s %s\n", pkg, db[pkg, "Version"]))
+        return(3L)
+      }
+    }
+    cat("Installed into", lib, "\n")
+    0L
+  }
+  quit(save = "no", status = restore_library(lib, manifest_path))
+}
+
 if (is.null(snapshot)) stop("--snapshot=YYYY-MM-DD is required.")
 r_floor <- "4.6.0"
 
@@ -137,15 +233,7 @@ if (any(!coh$satisfied)) {
 }
 if (resolve_only) quit(save = "no", status = 0L)
 
-# Install into the separate library only. Nothing outside `lib` is visible to
-# this process or to the R CMD INSTALL children it starts.
-if (is.null(lib)) stop("--lib=<path> is required to install.")
-dir.create(lib, recursive = TRUE, showWarnings = FALSE)
-lib <- normalizePath(lib, winslash = "/")
-no_lib <- file.path(dirname(lib), "no-such-library")
-Sys.setenv(R_LIBS = lib, R_LIBS_USER = no_lib, R_LIBS_SITE = no_lib)
-.libPaths(c(lib, .Library))
-cat("Library paths:", paste(.libPaths(), collapse = " | "), "\n")
+lib <- setup_library(lib)
 
 bin_type <- if (.Platform$OS.type == "windows") "win.binary" else "source"
 bin <- utils::available.packages(contriburl = utils::contrib.url(repo, bin_type),
@@ -170,15 +258,7 @@ if (any(use_binary)) {
 if (any(!use_binary)) {
   # Source installs need their dependencies first; install in closure order.
   src <- manifest$package[!use_binary]
-  deps <- tools::package_dependencies(src, db = ap, which = c("Depends", "Imports", "LinkingTo"))
-  ordered <- character()
-  while (length(src) > 0L) {
-    ready <- src[vapply(src, function(p) !any(deps[[p]] %in% src), logical(1))]
-    if (length(ready) == 0L) stop("Dependency cycle among source installs.")
-    ordered <- c(ordered, ready)
-    src <- setdiff(src, ready)
-  }
-  for (p in ordered) {
+  for (p in source_order(src, ap)) {
     utils::install.packages(p, lib = lib, type = "source",
                             dependencies = FALSE, quiet = TRUE,
                             contriburl = utils::contrib.url(repo, "source"))

@@ -182,6 +182,51 @@ publication, production setting, credential or external repository.
     requirement are unchanged, as are the economic identity transition
     and LDG-3463.
 
+## Amendments of 2026-12-31: publication structure and rehearsal evidence (maintainer)
+
+Approved by the maintainer on 2026-12-31 on the independently checked
+[reassessment](https://github.com/blechturm/ledgr/blob/4619b01db/dev/release/v0.3.0/cut74_reassessment_2026-12-31.md), whose section 3 maps every
+rehearsal obligation to its evidence. They amend the clauses named. Every other
+clause stands. Acceptance does not claim implementation and authorizes no
+disposable repository, setting, credential or publication.
+
+12. **Job structure (item 10; Cut 74 sections 3 and 4).** One workflow holds a
+    read-only check job, a protected release job and a protected website job,
+    and one check script.
+    - The release job fetches everything afresh and runs the script again after
+      approval, before its first write. It uses no files from the check job.
+    - Before its first write it also builds, checks and uploads the Pages
+      package, with dotfiles and 30 days' retention.
+    - The website job uploads nothing. Before deploying it checks that `main`,
+      the tag, the Release and the package match the certified identities. It
+      runs in the `github-pages` environment. It waits for approval once the
+      release job's first write has happened, even if that job then failed.
+    - Only the release job may write contents. Only the website job may write
+      Pages.
+13. **Refusal evidence (item 9; Cut 74 sections 5 and 6; LDG-3473).** Refusals
+    may be shown by the production check script on genuine saved records with
+    one change each; the unchanged records must pass. Hosted or live proof
+    stays where the reassessment's section 3 says so.
+14. **Ruleset (item 10; synthesis section 5 item 5; Cut 74 section 7 item 1 and
+    closing amendment 2).** The coordinator reads and records the complete
+    ruleset under the maintainer's login just before approval. The publisher
+    compares every part its token can read, including the time of last change,
+    requires that its own token cannot bypass the rules, and stops on a
+    difference or an incomplete read of those parts. The bypass list itself is
+    not compared. No credential is added.
+15. **Interruption and recovery (Cut 74 section 5; synthesis D10 and D11).**
+    The rehearsed interruption is a rejected website approval. Recovery is
+    GitHub's re-run of that job, after the maintainer's disposition and with
+    their approval. A re-run of a publication run joins the commands that
+    always ask in both clients. After the maintainer's decision the coordinator
+    may create a missing Release from the certified files; never the tag.
+16. **Website approval (Cut 74 section 7 items 2 and 3).** The maintainer is
+    also required reviewer of the `github-pages` environment. The policy still
+    admits only the exact dispatch ref.
+17. **Certification evidence (Cut 74 section 5, `scratch-completeness`,
+    `scratch-site`, `scratch-terminal`).** Saved records for the listed
+    omissions and changes, with one green hosted run and one hosted retry.
+
 ---
 
 

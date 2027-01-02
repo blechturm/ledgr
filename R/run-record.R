@@ -139,8 +139,10 @@ ledgr_run_schedule_columns <- function(x) {
 }
 
 ledgr_run_schedule_read <- function(row, i = 1L) {
-  invalid <- function() ledgr_schedule_abort("Stored strategy schedule disagrees with the run configuration.",
-                                             "ledgr_schedule_identity_mismatch")
+  invalid <- function() {
+    ledgr_schedule_abort("Stored strategy schedule disagrees with the run configuration.",
+                         "ledgr_schedule_identity_mismatch")
+  }
   kind <- row$schedule_type[[i]]
   x <- if (!is.na(kind)) {
     args <- switch(kind, month_day = list(day = row$schedule_day[[i]]),

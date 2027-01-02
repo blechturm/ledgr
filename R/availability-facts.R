@@ -86,8 +86,7 @@ ledgr_fact_schema_version <- 2L
 #' POSIXct event at its instant, a Date event at the declared open of its venue
 #' session, while the event itself stays at that session's close. Such a
 #' row's knowledge provenance reads `assumed`, with reason
-#' `knowledge_assume_effective`, and results of an availability-aware run list
-#' `equity_corporate_actions` among their assumption-backed families. A supplied
+#' `knowledge_assume_effective`, and the results disclose the assumption on both clocks. A supplied
 #' `knowledge_time` is never replaced and reads `evidenced`. A row with no event or knowledge clock is
 #' audit-only. A knowable row with neither an entitlement nor effective clock
 #' refuses only once its knowledge cutoff is reached during execution. A
@@ -966,7 +965,9 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     normalized_overrides <- normalized_overrides[order(normalized_overrides$session_date),
       names(ledgr_snapshot_layout$snapshot_session_overrides), drop = FALSE]
     rownames(normalized_overrides) <- NULL
-  } else normalized_overrides <- ledgr_native_empty(ledgr_snapshot_layout$snapshot_session_overrides)
+  } else {
+    normalized_overrides <- ledgr_native_empty(ledgr_snapshot_layout$snapshot_session_overrides)
+  }
   if (nrow(normalized_overrides) > 0L) {
     replace_at <- match(normalized_overrides$session_date, rows$session_date)
     for (field in intersect(names(rows), names(normalized_overrides))) {

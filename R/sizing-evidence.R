@@ -222,21 +222,16 @@ ledgr_sizing_percent <- function(value) {
   if (length(value) != 1L || is.na(value) || !is.finite(value)) "N/A" else sprintf("%.2f%%", 100 * value)
 }
 
-ledgr_print_sizing_summary <- function(x, compact = FALSE) {
-  if (isTRUE(compact)) {
-    cat(sprintf("%-34s %s\n", "Sizing coverage (pooled):", ledgr_sizing_percent(x$pooled_coverage)))
-    cat(sprintf("%-34s %s\n", "Final actual invested exposure:", ledgr_sizing_percent(x$final_actual_invested_exposure)))
-    if (isTRUE(x$raw_intent_unavailable)) {
-      cat(sprintf("%-34s %s\n", "Sizing intent coverage:", "unavailable (raw quantity targets)"))
-    }
-    return(invisible(x))
-  }
+ledgr_print_sizing_summary <- function(x) {
   cat("\nSizing Evidence:\n")
   cat(sprintf("  Decision clock:                    %s\n", x$decision_clock))
   cat(sprintf("  Currency:                          %s\n", x$currency))
   cat(sprintf("  Aggregation:                       %s\n", x$aggregation))
   cat(sprintf("  Evidenced decisions (may overlap): %d\n", x$evidenced_decisions))
   cat(sprintf("  Decisions with unavailable intent: %d\n", x$unavailable_decisions))
+  if (isTRUE(x$raw_intent_unavailable)) {
+    cat(sprintf("  %-35s %s\n", "Sizing intent coverage:", "unavailable (raw quantity targets)"))
+  }
   cat(sprintf("  Decisions with no sizing instruction: %d\n", x$no_instruction_decisions))
   cat(sprintf("  Rounded-to-zero instructions:      %d\n", x$rounded_to_zero_instructions))
   cat(sprintf("  Coverage (pooled):                 %s\n", ledgr_sizing_percent(x$pooled_coverage)))

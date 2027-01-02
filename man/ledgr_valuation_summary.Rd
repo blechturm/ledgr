@@ -41,14 +41,11 @@ in \code{\link[=ledgr_experiment_plan]{ledgr_experiment_plan()}}; \code{equity_c
 sealed corporate-action knowledge time was filled known-when-effective),
 and \code{max_sessions_default}, \code{TRUE} when the
 stale-mark horizon (\code{max_sessions}) is the \code{ledgr_valuation_stale()} default
-of 5 sessions. \code{print()} of a result shows these on one \verb{Point in time:}
-line that names the valuation stale-mark horizon as such, followed by a
-\verb{History policy:} line with the experiment's \code{\link[=ledgr_history_policy]{ledgr_history_policy()}}
-(price carry, output carry and segment limit, each marked \code{default} or
-\code{declared}); the stale-mark horizon is a valuation setting, not the history
-policy's price carry. \code{history_policy} holds those three fields as a tibble
-(\code{setting}, \code{label}, \code{value}, \code{default}). \code{summary()} lists the same fields
-with the valuation evidence and a \verb{History Policy} section.
+of 5 sessions. The focused print shows the stale-mark horizon, universe,
+assumption-backed families and \verb{History Policy}. The stale-mark horizon
+limits valuation marks. The history policy covers price carry, output carry
+and segment limit. \code{history_policy} holds those fields in a tibble with
+\code{setting}, \code{label}, \code{value} and \code{default}.
 
 A run that stopped \code{INCOMPLETE} because a holding had no permissible mark
 (\code{valuation_horizon_exhausted}: a holding never priced or, under
@@ -57,8 +54,9 @@ A run that stopped \code{INCOMPLETE} because a holding had no permissible mark
 needs a mark it lacks) records the stop
 in \code{valuation_stop_reason}, \code{valuation_stop_ts_utc} and
 \code{valuation_stop_instruments} (\code{NA}, \code{NA} and empty otherwise), and the
-valuation headline of \code{print()} and \code{summary()} reads \code{STOPPED} with the
-stop pulse, the holdings and the reason. \code{valuation_state} still describes
+focused valuation print shows \code{STOPPED} with the stop pulse, the holdings
+and the reason. The overview and financial summary show the stop in their
+stop block. \code{valuation_state} still describes
 the marks of the pulses before the stop.
 
 The print method returns \code{x} invisibly.

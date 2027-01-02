@@ -3,8 +3,10 @@
 ledgr_walk_forward_grid_check <- function(session, members) {
   id <- session$session_id
   n <- nrow(members)
-  invalid <- function() rlang::abort("Walk-forward grid does not match the session.",
-                                      class = "ledgr_walk_forward_invalid_session")
+  invalid <- function() {
+    rlang::abort("Walk-forward grid does not match the session.",
+                  class = "ledgr_walk_forward_invalid_session")
+  }
   if (!n || !identical(members$member, seq_len(n)) ||
       anyNA(members) || any(!nzchar(members$candidate_label)) ||
       anyDuplicated(members$candidate_label) ||

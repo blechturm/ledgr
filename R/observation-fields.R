@@ -187,8 +187,10 @@ ledgr_observation_read <- function(con, source, id) {
 # off-session descriptor is optional for identity, but if present must
 # describe a sealed bar outside the declared open-session closes.
 ledgr_observation_partition <- function(con, source, id) {
-  relation <- function(name) paste("(SELECT * FROM", source$relation[[paste0("snapshot_", name)]],
-                                   "WHERE", ledgr_r5_snapshot_filter, ")")
+  relation <- function(name) {
+    paste("(SELECT * FROM", source$relation[[paste0("snapshot_", name)]],
+          "WHERE", ledgr_r5_snapshot_filter, ")")
+  }
   sql <- paste(
     "WITH q AS", relation("observation_quarantine"), ", bars AS", relation("bars"),
     ", sessions AS", relation("sessions"), ", f AS", relation("observation_fields"),

@@ -156,8 +156,10 @@ ledgr_run_registration <- function(con,
     DBI::dbWithTransaction(con, {
       bindings <- tryCatch(
         ledgr_write_strategy_provenance(con, run_id, cfg, metric_context, run_created_at_utc),
-        error = function(e) rlang::abort(conditionMessage(e),
-          class = "ledgr_run_provenance_failed", parent = e)
+        error = function(e) {
+          rlang::abort(conditionMessage(e),
+            class = "ledgr_run_provenance_failed", parent = e)
+        }
       )
       DBI::dbExecute(con, ledgr_sql(con, "
         INSERT INTO {run}runs (

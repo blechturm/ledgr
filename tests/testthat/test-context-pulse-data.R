@@ -70,7 +70,8 @@ test_that("a run's context is a flat view of asset columns, aliases and engine I
     expect_identical(day1$close, c(AAA = 11, BBB = 21))
     expect_identical(day1$position, c(AAA = 0, BBB = 0))
     expect_identical(day1$trend, c(AAA = NA_real_, BBB = NA_real_))
-  }, decision_observed = function(event) { saved[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    saved[[event$key]] <- event$value })
 })
 
 test_that("unknown, retired and private context names refuse with the recorded class and message", {
@@ -160,7 +161,8 @@ test_that("a shrinking decision axis leaks no names from an earlier context", {
     expect_identical(later$member, c(AAA = TRUE))
     expect_error(later$signal[["BBB"]], "subscript out of bounds", fixed = TRUE)
     expect_identical(early$member, c(AAA = TRUE, BBB = TRUE))
-  }, decision_observed = function(event) { saved[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    saved[[event$key]] <- event$value })
 })
 
 test_that("entry and exit facts and bar ages follow the fills; additions and partial exits keep the entry anchor", {
@@ -192,7 +194,8 @@ test_that("entry and exit facts and bar ages follow the fills; additions and par
     expect_identical(field("exit_at"), c(NA, NA, NA, NA, at(5), at(5)))
     expect_identical(field("since_entry")[c(2, 3, 4, 6)], c(0, 1, 2, 0))
     expect_identical(field("since_exit")[5:6], c(0, 1))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("a supplied opening and a non-fill close carry no invented entry or exit", {
@@ -236,7 +239,8 @@ test_that("a supplied opening and a non-fill close carry no invented entry or ex
     expect_identical(as.numeric(ctx$entry_at), NA_real_)
     expect_identical(as.numeric(ctx$exit_at), NA_real_)
     expect_identical(ctx$entry_price, c(A = 9))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("history frames and matrices return the hand values, their carry evidence and selection, and refuse malformed requests", {
@@ -375,7 +379,8 @@ test_that("bar history is restated at the cutoff and an earlier returned frame n
     ctx6 <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[6L]])
     expect_identical(at6, ledgr::ledgr_history_frame(ctx6, bar = "close", lookback = Inf, instruments = "decision_axis",
                                                      layout = "long", min_observations = 0))
-  }, decision_observed = function(event) { frames[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    frames[[event$key]] <- event$value })
 })
 
 test_that("feature history is a vintage view: a late-known inactive interval changes only later cells", {
@@ -571,7 +576,8 @@ test_that("sweep and walk-forward strategy history reads retain the run's hand v
     expect_identical(seen$run, c(22, 22, 25))
     expect_identical(seen$sweep, c(22, 22, 25))
     expect_identical(seen$wf, c(22, 22, 25))
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments", {

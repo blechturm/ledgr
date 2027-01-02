@@ -1,0 +1,11 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Warning: unable to access index for repository https://packagemanager.posit.co/cran/2026-10-24/src/contrib:
+  cannot open URL 'https://packagemanager.posit.co/cran/2026-10-24/src/contrib/PACKAGES'
+Error in closure(c(imports, linking_to)) : 
+  Not in snapshot: collapse, codetools, DBI, digest, duckdb, rlang, tibble, cpp11
+Execution halted
+build_library.R exit=1 elapsed=0.265219 s

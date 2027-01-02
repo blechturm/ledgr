@@ -135,9 +135,11 @@ ledgr_read_sweep_inputs <- function(con, parent) {
       list(id = d$id, fingerprint = d$fingerprint, params_hash = d$params_hash, params = params)
     }, defs, values)
   }
-  aliases <- function(values) Map(function(keys, x) {
-    if (length(keys)) stats::setNames(x, keys)
-  }, map$aliases, values)
+  aliases <- function(values) {
+    Map(function(keys, x) {
+      if (length(keys)) stats::setNames(x, keys)
+    }, map$aliases, values)
+  }
   ids <- vapply(defs, `[[`, "", "id")
   prints <- vapply(defs, `[[`, "", "fingerprint")
   links <- map$definition_links

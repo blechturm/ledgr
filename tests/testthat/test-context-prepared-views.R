@@ -49,7 +49,8 @@ test_that("a frozen holding stays on the axis, valued at its last close, restric
     expect_identical(fifth$holding_value, c(AAA = 0, BBB = 40))
     equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
     expect_identical(equity$equity[[5L]], 140)
-  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen[[event$key]] <- event$value })
 })
 
 test_that("the warmup guard refuses zero-length input and the context form passes with no eligible ID", {

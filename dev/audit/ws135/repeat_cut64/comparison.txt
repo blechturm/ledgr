@@ -1,0 +1,10 @@
+9/9 original files byte-identical; 9 regenerated
+explanation-120.txt: identical (9784 bytes)
+explanation-48.txt: identical (9207 bytes)
+explanation-80.txt: identical (9575 bytes)
+pulse-120.txt: identical (677 bytes)
+pulse-48.txt: identical (673 bytes)
+pulse-80.txt: identical (670 bytes)
+snapshot-120.txt: identical (1836 bytes)
+snapshot-48.txt: identical (1839 bytes)
+snapshot-80.txt: identical (1836 bytes)

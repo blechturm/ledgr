@@ -43,6 +43,8 @@ test_that("one refused member of a terminal group stops the whole group before a
   completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+  expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+    "No supported settlement applied to B (terminal_settlement_unsupported).", fixed = TRUE)
   ledger <- ledgr::ledgr_results(bt, "ledger")
   expect_identical(ledger$event_type, c("CASHFLOW", "CASHFLOW"))
   expect_identical(ledger$position_delta, c(2, 3))
@@ -113,15 +115,26 @@ test_that("an increased long target without a permissible risk mark stops a coun
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     target <- ctx$hold()
-    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["AAA"]] <- 2
+    if (ctx$ts_utc == params$at) target[["AAA"]] <- 2
     target
   }, opening = ledgr::ledgr_opening(cash = 100), risk_chain = ledgr::ledgr_risk_max_weight(0.5),
     cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp)
+  bt <- ledgr::ledgr_run(exp, params = list(at = "2020-01-02T16:00:00Z"))
   on.exit(close(bt), add = TRUE)
   completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "risk_mark_unavailable")
+  final <- ledgr::ledgr_run(exp, params = list(at = "2020-01-04T16:00:00Z"))
+  on.exit(close(final), add = TRUE)
+  at_end <- summary(final, what = "completion")
+  expect_identical(at_end$stop_reason, "risk_mark_unavailable")
+  expect_identical(at_end$achieved_end_utc, at_end$requested_end_utc)
+  for (object in list(final, summary(final))) {
+    expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+      "Annualized metrics withheld because the run is incomplete.", fixed = TRUE)
+  }
+  expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+    "Risk checks found no permitted price for a new or larger position in AAA (risk_mark_unavailable).", fixed = TRUE)
   expect_identical(completion$affected_instrument_ids, "AAA")
   expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(100, 100))
@@ -351,9 +364,19 @@ test_that("a delisting after fractional trading disposes the whole position and 
 })
 
 test_that("unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction", {
-  for (label in c("", NA_character_, "bankruptcy")) local({
-    snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, 12), CLOCK = rep(1, 4)),
-      families = list(availability_terminal(label = label)))
+  for (case in list("", NA_character_, "bankruptcy", c("bankruptcy", "unheld dividend"))) local({
+    label <- case[[1L]]
+    supplied <- length(case) > 1L
+    families <- list(availability_terminal(label = label))
+    if (supplied) {
+      at <- as.POSIXct("2020-01-03 16:00:00", tz = "UTC")
+      families <- c(families, list(ledgr::ledgr_facts_equity_corporate_actions(data.frame(
+        fact_id = "unheld", subtype = "ordinary_cash_dividend", parent_instrument_id = "CLOCK",
+        entitlement_time = at, effective_time = at, knowledge_time = at - 86400,
+        complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1,
+        gross_cash_validated = TRUE, source = "fixture"))))
+    }
+    snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, 12), CLOCK = rep(1, 4)), families = families)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
       opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
@@ -364,6 +387,20 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason,
       if (is.na(label) || label == "") "terminal_settlement_unsupported" else "terminal_mark_unavailable")
+    financial <- summary(bt)
+    expect_identical(financial$actions$corporate_action_fidelity, if (supplied) "none" else "not_supplied")
+    recorded_valuation_stop <- if (identical(label, "bankruptcy")) completion$stop_reason else NA_character_
+    expect_identical(financial$valuation$valuation_stop_reason, recorded_valuation_stop)
+    focused <- capture.output(print(financial$actions))
+    expect_true((if (supplied) "Economic events: NONE - supplied corporate actions did not affect held instruments" else
+      "No corporate-action facts were supplied.") %in% focused)
+    expect_length(grep("Check whether your price data", focused, fixed = TRUE), if (supplied) 0L else 1L)
+    for (object in list(bt, financial)) {
+      shown <- paste(trimws(capture.output(print(object))), collapse = " ")
+      key <- if (supplied) "terminal-unheld-economic-disclosure" else "terminal-no-actions-economic-disclosure"
+      expect_match(shown, ws136_display(key)[[1L]], fixed = TRUE)
+      expect_false(grepl("No economic events were supplied.", shown, fixed = TRUE))
+    }
     ledger <- ledgr::ledgr_results(bt, "ledger")
     expect_false(any(ledger$event_type == "DISPOSITION"))
     expect_equal(nrow(ledgr::ledgr_results(bt, "equity")), 1L)

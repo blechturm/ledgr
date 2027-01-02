@@ -137,8 +137,10 @@ test_that("a caller's catalogue, aliases and temporary tables cannot redirect a 
   close(bt)
   ledgr::ledgr_snapshot_close(s)
   cfg$db_path <- tempfile(fileext = ".duckdb")
-  external <- function(id) ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
-    snapshot_source = path)
+  external <- function(id) {
+    ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
+      snapshot_source = path)
+  }
   external("split")
   # Same ID at a different root. Neither connection state nor a proof
   # retained for the first file can answer for the second.
@@ -224,8 +226,10 @@ test_that("a caller's catalogue, aliases and temporary tables cannot redirect a 
 
 recovery_store_rows <- function(copy) {
   con <- disposable_connection(copy)
-  lapply(sort(DBI::dbListTables(con)), function(table) DBI::dbGetQuery(con,
-    paste("SELECT rowid, * FROM", DBI::dbQuoteIdentifier(con, table), "ORDER BY rowid")))
+  lapply(sort(DBI::dbListTables(con)), function(table) {
+    DBI::dbGetQuery(con,
+      paste("SELECT rowid, * FROM", DBI::dbQuoteIdentifier(con, table), "ORDER BY rowid"))
+  })
 }
 
 # LDG-3371: recovery used to rewrite equal rows and trust a warm seal on writes.
@@ -331,10 +335,14 @@ test_that("a verified original cannot authorise a damaged copy or an ambiguous t
 
 # LDG-3371: external and embedded rows can coexist in the same run file.
 test_that("a substituted split source cannot change any destination or redirect the next recovery", {
-  make <- function(last) ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, last))),
-    snapshot_id = "same", db_path = tempfile(fileext = ".duckdb"))
-  study <- function(s) ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
-    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  make <- function(last) {
+    ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, last))),
+      snapshot_id = "same", db_path = tempfile(fileext = ".duckdb"))
+  }
+  study <- function(s) {
+    ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
   source <- make(12)
   local_store <- make(15)
   wrong <- make(42)
@@ -422,8 +430,10 @@ test_that("a substituted split source cannot change any destination or redirect 
     DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING', error_msg = 'lost' WHERE run_id = 'split'")
   })
   before <- recovery_store_rows(path)
-  retry <- function() ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate,
-    snapshot_source = source$db_path)
+  retry <- function() {
+    ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate,
+      snapshot_source = source$db_path)
+  }
   local({
     con <- disposable_connection(path)
     expect_error(ledgr::ledgr_state_reconstruct("split", con), class = "ledgr_snapshot_source_unavailable")
@@ -564,7 +574,9 @@ test_that("publication rolls back as a unit and a scheduled run can reopen after
       damaged <- recovery_store_rows(path)
       expect_error(recover(), class = if (field == "versions_binding") {
         "ledgr_parameter_evidence_invalid"
-      } else "ledgr_invalid_metric_context")
+      } else {
+        "ledgr_invalid_metric_context"
+      })
       expect_identical(recovery_store_rows(path), damaged)
       DBI::dbExecute(con, update, params = list(prior))
     }
@@ -622,13 +634,15 @@ test_that("publication refuses uncommitted attempts and contradictory proof with
         expect_equal(cfg$backtest$initial_cash, 1000)
         cfg$backtest$initial_cash <- 2000
         stored_record(con, "result", value = cfg)
-      } else DBI::dbExecute(con, switch(fault,
-        missing = "DELETE FROM run_completion",
-        hash = "UPDATE runs SET config_hash = 'other'",
-        calendar = "UPDATE run_completion SET intended_end_utc = intended_start_utc",
-        created = "UPDATE runs SET status = 'CREATED'",
-        source = "UPDATE snapshot_bars SET close = 42",
-        fill = "UPDATE run_completion SET last_executed_ts_utc = NULL"))
+      } else {
+        DBI::dbExecute(con, switch(fault,
+          missing = "DELETE FROM run_completion",
+          hash = "UPDATE runs SET config_hash = 'other'",
+          calendar = "UPDATE run_completion SET intended_end_utc = intended_start_utc",
+          created = "UPDATE runs SET status = 'CREATED'",
+          source = "UPDATE snapshot_bars SET close = 42",
+          fill = "UPDATE run_completion SET last_executed_ts_utc = NULL"))
+      }
     })
     before <- recovery_store_rows(path)
     local({
@@ -650,8 +664,10 @@ test_that("publication preserves array types in custom indicators on both entry 
   ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = 1, B = 2),
     features = ledgr::ledgr_feature_map(levels = ind, ret = ledgr::ledgr_ind_returns(1)),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
-  run <- function() ledgr::ledgr_run(ex, params = list(label = 'quoted "[1,2]"', nested = list(list(3L))),
-                                     run_id = "indicator")
+  run <- function() {
+    ledgr::ledgr_run(ex, params = list(label = 'quoted "[1,2]"', nested = list(list(3L))),
+                     run_id = "indicator")
+  }
   bt <- run()
   on.exit(close(bt), add = TRUE)
   equity <- ledgr::ledgr_results(bt, "equity")

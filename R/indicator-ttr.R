@@ -1218,7 +1218,9 @@ ledgr_feature_adapter_ttr_candidates <- function(def) {
       !identical(def$input_carry, indicator$input_carry) ||
       !identical(def$required_fields, indicator$required_fields) ||
       !identical(def$tolerance, indicator$tolerance)
-  } else identical(def$history_source, "catalogue")
+  } else {
+    identical(def$history_source, "catalogue")
+  }
   if (adapter && conflict) {
     ledgr_indicator_abort_declaration(
       sprintf("Feature %s no longer matches the TTR catalogue. Rebuild the indicator.", def$id),

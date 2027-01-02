@@ -18,19 +18,17 @@ The input object, invisibly.
 Print a backtest result
 }
 \details{
-The ordinary print includes the headline corporate-action fidelity
-and declares when the execution-bar price basis was not supplied.
-The status line and the cash refusal count come from
-\code{summary(bt, what = "completion")}; a positive count adds a
-\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal. A run whose status is
-not \code{DONE} names that \code{summary()} call below its status line. The status line
-carries the stop reason, which the valuation headline then omits; without
-completion evidence it shows the completion value's status, which is
-then the run's persisted status, and says the evidence is unavailable.
-Availability-aware runs add one valuation headline: current, stale or
-frozen. When any holding froze or any terminal outcome rested on an
-assumption rather than settlement evidence, one warning precedes the
-metrics; it has no materiality threshold.
+After any assumption warning and its declaring arguments, the overview
+shows the run ID, status and valued period, then headline metrics, run outcomes
+and a separate Data limitations block when applicable. Initial equity is
+portfolio equity at the first recorded valuation and the denominator of total
+return. It can differ from wealth immediately before execution begins. Opening
+cash is shown separately when it differs. Annualized return and Sharpe use the same
+defaults and admissibility as \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}}.
+A positive cash-refusal count includes an executable
+\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call and a diagnostics route.
+Incomplete runs name the focused completion view. Missing completion
+evidence is stated with the recorded status.
 }
 \examples{
 bars <- data.frame(

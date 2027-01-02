@@ -1,0 +1,3 @@
+verify: manifest <wslhome>/ws137-floor-328df2cdb-a2/src/dev/bench/v0_2_3_install_floor/manifest.csv, library <wslhome>/ws137-floor-328df2cdb-a2/lib
+verify: 107 manifest packages, 107 installed (ledgr absent)
+VERIFY_OK
