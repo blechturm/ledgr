@@ -28,14 +28,15 @@ source(helpers)
 args <- commandArgs(TRUE)
 round3 <- file.path(ws119_repo(), "dev", "audit", "ws11a", "round3")
 
-# Run an R script with --vanilla and the given library environment.
-ws119_vanilla <- function(script, script_args, env, tmp) {
-  dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
-  keys <- c(names(env), "TMPDIR", "TMP", "TEMP", "LEDGR_INTERNAL_DEBUG")
-  old <- Sys.getenv(keys, unset = NA)
-  on.exit(for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, as.list(old[k])), add = TRUE)
-  do.call(Sys.setenv, as.list(c(env, TMPDIR = tmp, TMP = tmp, TEMP = tmp)))
-  Sys.unsetenv("LEDGR_INTERNAL_DEBUG")
+# Run the Cut 72 gate controls with
+# gallery_replay.R controls <work> <out> [<historical capture make.rds>].
+# Run one capture at a time with the caller's debug and temporary settings.
+ws119_vanilla <- function(script, script_args, env = character()) {
+  if (length(env)) {
+    old <- Sys.getenv(names(env), unset = NA)
+    on.exit(for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, as.list(old[k])))
+    do.call(Sys.setenv, as.list(env))
+  }
   system2(ws119_rscript, shQuote(c("--vanilla", script, script_args), type = "cmd"))
 }
 
@@ -83,28 +84,46 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
   run_facts <- function(bt) {
     info <- ledgr_run_info(get("s", envir = frame), bt$run_id)
     diagnostics <- ledgr_results(bt, "diagnostics")
-    list(status = info$status, stop = info$stop_reason, metrics = ledgr_compute_metrics(bt),
-         refusals = sum(diagnostics$reason_code %in% "insufficient_cash"))
+    valuation <- summary(bt, what = "valuation")
+    terminal <- summary(bt, what = "actions")$terminal_outcomes
+    available <- isTRUE(info$completion_evidence_available)
+    prefix <- available && identical(info$complete_performance, FALSE)
+    status <- info$status
+    if (!available) status <- sprintf("%s (completion evidence unavailable)", status)
+    if (available && !is.na(info$stop_reason)) status <- sprintf("%s (%s)", status, info$stop_reason)
+    kinds <- c(if (isTRUE(valuation$frozen_instrument_sessions > 0L)) "frozen marks",
+               if (any(terminal$assumption != "evidence", na.rm = TRUE)) "assumed terminal outcomes")
+    list(id = encodeString(bt$run_id), status = status, prefix = prefix,
+         coverage = ws119_coverage(info),
+         basis = if (!available) "persisted equity; completion evidence unavailable" else if (prefix)
+           "achieved prefix" else "requested window",
+         metrics = ledgr_compute_metrics(bt), kinds = kinds,
+         refusals = sum(diagnostics$stage %in% "execution" & diagnostics$outcome %in% "no_fill" &
+                          diagnostics$reason_code %in% "insufficient_cash"))
   }
-  status_text <- function(f) {
-    if (identical(f$status, "INCOMPLETE") && !is.na(f$stop)) sprintf("Status: INCOMPLETE (%s)", f$stop) else
-      paste("Status:", f$status)
+  run_expectation <- function(bt, summary_view) {
+    f <- run_facts(bt)
+    total <- f$metrics$total_return
+    withheld <- if (summary_view) attr(f$metrics, "withheld", exact = TRUE)
+    list(
+      run_id = f$id, status = f$status, summary_view = summary_view,
+      outcome = if (summary_view) paste("Total Return:", if (is.finite(total)) pct(total) else "N/A") else
+        paste(if (f$prefix) "Total Return (achieved prefix):" else "Total Return:",
+              if (is.na(total)) "unavailable" else pct(total)),
+      basis = f$basis, coverage = f$coverage,
+      refusals = f$refusals,
+      warnings = c(
+        if (length(f$kinds)) {
+          if (summary_view) sprintf("WARNING: assumption-backed: %s; see below.", paste(f$kinds, collapse = ", ")) else
+            "WARNING: this result relies on declared valuation or terminal assumptions."
+        },
+        if (length(withheld)) paste("Withheld:", paste(withheld, collapse = ", "))
+      )
+    )
   }
-  refusal <- function(f) if (f$refusals > 0L) sprintf("Cash refusals (insufficient_cash): %d", f$refusals)
   switch(kind,
-    "print(bt)" = {
-      f <- run_facts(value)
-      prefix <- identical(f$status, "INCOMPLETE")
-      list(status = status_text(f),
-           outcome = paste0(if (prefix) "Total Return (achieved prefix): " else "Total Return: ", pct(f$metrics$total_return)),
-           warnings = c(refusal(f)))
-    },
-    "summary(bt)" = {
-      f <- run_facts(get("bt", envir = frame))
-      withheld <- attr(f$metrics, "withheld", exact = TRUE)
-      list(status = status_text(f), outcome = paste("Total Return:", pct(f$metrics$total_return)),
-           warnings = c(refusal(f), if (length(withheld)) paste("Withheld:", paste(withheld, collapse = ", "))))
-    },
+    "print(bt)" = run_expectation(value, FALSE),
+    "summary(bt)" = run_expectation(get("bt", envir = frame), TRUE),
     explanation = {
       n <- nrow(value)
       list(status = sprintf("%d decision%s", n, if (n == 1L) "" else "s"),
@@ -162,7 +181,10 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
 # 2026-12-29, Cut 72 LDG-3465: bind explanation evidence to the rendered
 # header, outcome cells or tally, with the original base layout retained.
 ws119_explanation_screen <- function(text, expected, role) {
-  if (role == "candidate" && expected$decisions == 1L) {
+  # The WS136 base already contains the WS135 print. The earlier Cut 58
+  # base is still checked against its decision-explanation header and tally.
+  legacy <- role == "base" && startsWith(text[1L], "Decision explanation | ")
+  if (!legacy && expected$decisions == 1L) {
     suffix <- paste("|", expected$outcome)
     header <- paste(expected$instruments, suffix)
     end <- match(TRUE, !nzchar(trimws(text)), nomatch = length(text) + 1L) - 1L
@@ -175,7 +197,7 @@ ws119_explanation_screen <- function(text, expected, role) {
     return(list(status = header, st = NA_integer_, oc = NA_integer_))
   }
   count <- expected$status
-  if (role == "candidate") {
+  if (!legacy) {
     subject <- if (length(expected$instruments) == 1L) expected$instruments else
       paste(length(expected$instruments), "instruments")
     header <- paste(subject, "|", count, "(UTC)")
@@ -196,6 +218,7 @@ ws119_explanation_screen <- function(text, expected, role) {
       column <- regexpr("\\boutcome\\b", text[i])[[1L]]
     }
   }
+  # For truncated histories either role may show an outcome only here.
   tally <- grep("^Outcomes: ", text)
   tally_codes <- character()
   tally_lines <- integer()
@@ -222,10 +245,94 @@ ws119_explanation_screen <- function(text, expected, role) {
   list(status = header, st = st, oc = oc)
 }
 
+# 2026-12-30, Cut 72 LDG-3467/3468. The base keeps its Status and return
+# entries. The candidate binds the status to its run ID and, for every
+# summary, the return to its performance block.
+ws119_coverage <- function(info) {
+  if (!isTRUE(info$completion_evidence_available)) {
+    return(list(lines = c("Completion evidence unavailable.",
+      "Coverage of the requested period cannot be verified."), prefix = FALSE))
+  }
+  period <- function(from, through) {
+    paste(paste(ledgr:::ledgr_display_time(c(from, through)), collapse = " to "), "UTC")
+  }
+  requested <- period(info$requested_start_utc, info$requested_end_utc)
+  valued <- !anyNA(c(info$achieved_start_utc, info$achieved_end_utc))
+  actual <- if (valued) period(info$achieved_start_utc, info$achieved_end_utc)
+  lines <- if (identical(requested, actual)) actual else c(paste("Requested", requested),
+    if (valued) paste("Valued", actual) else "No portfolio valuation was possible.")
+  list(lines = lines, prefix = valued && isFALSE(info$complete_performance))
+}
+
+ws119_run_screen <- function(text, expected, role) {
+  summary_view <- isTRUE(expected$summary_view)
+  status <- expected$status
+  run <- expected$run_id
+  outcome <- expected$outcome
+  if (identical(role, "candidate")) {
+    entries <- trimws(text)
+    recorded <- sub(" \\(.*\\)$", "", status)
+    header <- paste(run, "|", recorded)
+    headers <- grep(paste0(" \\| ", recorded, "$"), entries)
+    st <- headers[entries[headers] == header]
+    reason <- if (recorded != status) sub("^.* \\((.*)\\)$", "\\1", status)
+    stop_row <- if (length(reason) && reason != "completion evidence unavailable") {
+      grep(paste0("(", reason, ")."), entries, fixed = TRUE)
+    }
+    if (length(reason) && reason != "completion evidence unavailable" &&
+        (length(stop_row) != 1L || grepl(reason, paste(entries[st], collapse = ""), fixed = TRUE))) st <- integer()
+    shown <- sub("^Total Return( \\(achieved prefix\\))?: ", "Total Return ", outcome)
+    if (identical(shown, "Total Return N/A")) shown <- "Total Return unavailable"
+    oc <- which(entries == shown)
+    performance <- grep("^Performance($| through last valuation$)", entries)
+    boundary <- grep(if (summary_view) "^Risk$" else "^Closed Trades ", entries)
+    if (summary_view && (length(performance) != 1L || length(boundary) != 1L ||
+        length(oc) != 1L || oc <= performance || oc >= boundary)) oc <- integer()
+    if (!summary_view && (length(boundary) != 1L || length(oc) != 1L || oc >= boundary)) oc <- integer()
+    if (length(st) != 1L || length(oc) != 1L || st >= oc) oc <- integer()
+    if (length(oc)) {
+      before_return <- paste(entries[seq.int(st, oc)], collapse = " ")
+      covered <- all(vapply(expected$coverage$lines, grepl, logical(1), x = before_return, fixed = TRUE))
+      heading <- any(entries[seq.int(st, oc)] == "Performance through last valuation")
+      if (!covered || !identical(heading, expected$coverage$prefix)) oc <- integer()
+    }
+    warnings <- as.character(expected$warnings)
+    warnings[startsWith(warnings, "Withheld:")] <- "Annualized metrics withheld because the run is incomplete."
+    if (expected$refusals > 0L) warnings <- c(warnings, sprintf("%d cash refusal%s (insufficient_cash)",
+      expected$refusals, if (expected$refusals == 1L) "" else "s"))
+    wn <- vapply(warnings, function(line) {
+      at <- which(entries == line)
+      if (length(at) != 1L || length(oc) != 1L) return(NA_integer_)
+      if (startsWith(line, "WARNING:")) return(if (at < oc) at else NA_integer_)
+      if (grepl("cash refusal", line, fixed = TRUE)) {
+        call <- match("First cash refusal:", entries)
+        start <- if (summary_view) match("Warnings", entries) else boundary
+        if (!isTRUE(at > start && at < call)) return(NA_integer_)
+      }
+      if (at > oc) at else NA_integer_
+    }, integer(1))
+    return(list(status = header, outcome = shown, warnings = warnings, st = st, oc = oc, wn = wn))
+  }
+  status <- paste("Status:", status)
+  st <- which(text == status)
+  cash <- if (expected$refusals > 0L) sprintf("Cash refusals (insufficient_cash): %d", expected$refusals)
+  warnings <- c(expected$warnings, cash)
+  lead <- if (summary_view) seq_len(match("", text, nomatch = length(text) + 1L) - 1L) else seq_along(text)
+  oc <- if (summary_view) lead[startsWith(text[lead], paste0(outcome, " "))] else lead[text[lead] == outcome]
+  wn <- vapply(warnings, function(line) {
+    entries <- text[lead]
+    if (startsWith(line, "Cash refusals (")) entries <- trimws(entries)
+    hits <- lead[entries == line | startsWith(entries, paste0(line, " (")) | startsWith(entries, paste0(line, " See "))]
+    if (length(hits)) hits[[1L]] else NA_integer_
+  }, integer(1), USE.NAMES = FALSE)
+  list(status = status, outcome = outcome, warnings = warnings, st = st, oc = oc, wn = wn)
+}
+
 # Where each expected text ends in the printed lines (whitespace-normalised,
 # leading comment marks dropped, so a wrapped sentence is found whole). The
-# gate passes when status, every outcome text and every expected warning end
-# by line 20, and the print states no valuation warning it should not.
+# gate checks status and outcome by line 20. The amended run displays also
+# check warning placement relative to the return. Other displays keep the
+# 20-line warning bound.
 ws119_first_screen <- function(text, expected, limit = 20L, role = "base") {
   norm <- gsub("[[:space:]]+", " ", trimws(sub("^#( i| ℹ)?", "", text)))
   joined <- paste(norm, collapse = " ")
@@ -239,20 +346,28 @@ ws119_first_screen <- function(text, expected, limit = 20L, role = "base") {
       if (at < 0L) NA_integer_ else findInterval(at + attr(at, "match.length") - 1L, starts)
     }, integer(1), USE.NAMES = FALSE)
   }
-  if (is.null(expected$decisions)) {
+  if (!is.null(expected$run_id)) {
+    evidence <- ws119_run_screen(gsub("[[:space:]]+", " ", text), expected, role)
+    expected[c("status", "outcome", "warnings")] <- evidence[c("status", "outcome", "warnings")]
+    st <- evidence$st
+    oc <- evidence$oc
+    wn <- evidence$wn
+  } else if (is.null(expected$decisions)) {
     st <- end_line(expected$status)
     oc <- end_line(expected$outcome)
+    wn <- end_line(expected$warnings)
   } else {
     evidence <- ws119_explanation_screen(text, expected, role)
     expected$status <- evidence$status
     st <- evidence$st
     oc <- evidence$oc
+    wn <- end_line(expected$warnings)
   }
-  wn <- end_line(expected$warnings)
   shown <- lengths(regmatches(joined, gregexpr("Of the done", joined, fixed = TRUE)))
   wanted <- sum(grepl("^Of the done", expected$warnings))
+  amended_run <- identical(role, "candidate") && !is.null(expected$run_id)
   ok <- length(st) && !anyNA(st) && all(st <= limit) && length(oc) && !anyNA(oc) && all(oc <= limit) &&
-    !anyNA(wn) && all(wn <= limit) && shown == wanted
+    !anyNA(wn) && (amended_run || all(wn <= limit)) && shown == wanted
   data.frame(lines = length(text), expected_status = paste(expected$status, collapse = " | "),
              status_line = if (length(st)) max(st) else NA_integer_,
              expected_outcome = paste(expected$outcome, collapse = " | "),
@@ -350,11 +465,11 @@ ws119_supplement <- function(lib, scratch, mode, out_rds, deps = NULL) {
 
 ws119_owner <- function(id) {
   rules <- list(
-    "LDG-3428 print(bt) status line, headline order, one cash count and point hint" =
+    "LDG-3467 backtest overview" =
       "^(flat|held|refused|quick|incomplete|run|original|reopened)$",
     "LDG-3466 snapshot and pulse context" = "^(snapshot|pulse|snapshot-summary|after-summary)$",
-    "LDG-3428 summary(bt) value and lead block" = "-summary$|^quick-summary$",
-    "LDG-3429 focused reads through summary(bt, what = )" = "completion$|-valuation$|^valuation-summary$|^corporate-actions$",
+    "LDG-3468 summary opening and focused completion" = "^(flat|held|refused|quick|incomplete)-summary$|completion$",
+    "LDG-3429 focused reads through summary(bt, what = )" = "-valuation$|^valuation-summary$|^corporate-actions$",
     "LDG-3465 explanation print" = "-why(-all|-mixed)?$|^one-decision$|^copied-explanation$|-focused$",
     "LDG-3436 run_id first on run result tables" = "fills|trades$|equity$|^returns-run$|availability$",
     "LDG-3434/3435 sweep and review prints" = "^(sweep|mixed|truncated|many-candidates|failed-only|successful-only|subset|filtered|review)$",
@@ -540,6 +655,48 @@ ws119_gallery_compare <- function(work, out, previous = NULL) {
 }
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+ws119_gallery_controls <- function(work, out, historical = NULL) {
+  input <- function(role, case) {
+    run <- file.path(work, role)
+    x <- readRDS(file.path(run, "capture", "make.rds"))[[case]]$views[["80"]]$text
+    expected <- readRDS(file.path(run, "expect", "make-expected.rds"))[[case]]
+    list(text = x, expected = expected)
+  }
+  check <- function(role, case, control, expected, clean, planted) {
+    first <- ws119_first_screen(clean, expected, role = role)
+    second <- ws119_first_screen(planted, expected, role = role)
+    stopifnot(first$gate == "PASS", second$gate == "FAIL")
+    data.frame(role = role, case = case, control = control, clean = first$gate, planted = second$gate,
+               clean_outcome_line = first$outcome_line, planted_outcome_line = second$outcome_line)
+  }
+  rows <- list()
+  for (role in c("base", "candidate")) {
+    run <- input(role, "refused")
+    outcome <- ws119_first_screen(run$text, run$expected, role = role)$outcome_line
+    stopifnot(length(run$text) >= 20L, !is.na(outcome))
+    delayed <- append(run$text[-outcome], run$text[outcome], after = 20L)
+    rows[[length(rows) + 1L]] <- check(role, "refused", "move return to line 21", run$expected, run$text, delayed)
+
+    run <- input(role, "incomplete-summary")
+    outcome <- ws119_first_screen(run$text, run$expected, role = role)$outcome_line
+    stopifnot(!is.na(outcome))
+    wrong <- run$text
+    wrong[outcome] <- sub("Total Return", "Max Drawdown", wrong[outcome], fixed = TRUE)
+    wrong <- append(wrong, run$text[outcome], after = match("", wrong))
+    rows[[length(rows) + 1L]] <- check(role, "incomplete-summary", "move correct return out of its block",
+                                       run$expected, run$text, wrong)
+  }
+  if (!is.null(historical)) {
+    case <- "quick-why-all"
+    text <- readRDS(historical)[[case]]$views[["80"]]$text
+    expected <- input("base", case)$expected
+    tally <- grep("^Outcomes:", text)
+    stopifnot(length(tally) == 1L, startsWith(text[[1L]], "Decision explanation | "))
+    rows[[length(rows) + 1L]] <- check("base", case, "remove historical tally", expected, text, text[-tally])
+  }
+  ws119_write_csv(do.call(rbind, rows), file.path(out, "gallery-controls.csv"))
+}
+
 # capture.R:258-262 asserts ledgr_run_fills(bt) and ledgr_results(bt, "fills")
 # hold the same columns. LDG-3436 put run_id first on the second only, so the
 # candidate stops there (see README, Findings). With --shim-ldg3436 the
@@ -575,6 +732,8 @@ if (identical(mode, "capture-shim")) {
   ws119_supplement(args[[2L]], args[[3L]], args[[4L]], args[[5L]], if (length(args) >= 6L) args[[6L]])
 } else if (identical(mode, "compare")) {
   ws119_gallery_compare(args[[2L]], args[[3L]], if (length(args) >= 4L) args[[4L]])
+} else if (identical(mode, "controls")) {
+  ws119_gallery_controls(args[[2L]], args[[3L]], if (length(args) >= 4L) args[[4L]])
 } else {
   if (length(args) < 4L) stop("usage: gallery_replay.R <base lib> <candidate lib> <out dir> <work dir> [--shim-ldg3436] [--previous=<capture dir>]")
   previous <- sub("^--previous=", "", grep("^--previous=", args, value = TRUE))
@@ -594,16 +753,15 @@ if (identical(mode, "capture-shim")) {
     shim <- role == "candidate" && "--shim-ldg3436" %in% args
     st <- if (shim) {
       ws119_vanilla(ws119_self(), c("capture-shim", scratch, "make"),
-                    c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")), file.path(work, role, "tmp-make"))
+                    c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")))
     } else {
       ws119_vanilla(file.path(round3, "capture.R"), c(scratch, "make"),
-                    c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")), file.path(work, role, "tmp-make"))
+                    c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")))
     }
     if (shim) file.copy(file.path(scratch, "capture-shim.txt"), file.path(out, "gallery-capture-shim.txt"), overwrite = TRUE)
     if (st != 0L) stop("capture make failed for ", role)
     st <- ws119_vanilla(file.path(round3, "capture.R"), c(scratch, "read"),
-                        c(R_LIBS = paste(libs[[role]], deps, sep = ";"), R_LIBS_USER = empty, R_LIBS_SITE = empty),
-                        file.path(work, role, "tmp-read"))
+                        c(R_LIBS = paste(libs[[role]], deps, sep = ";"), R_LIBS_USER = empty, R_LIBS_SITE = empty))
     if (st != 0L) stop("capture read failed for ", role)
     # The expect pass: capture.R again in its own folder, recording each
     # first-screen case's expectation from its returned value.
@@ -611,24 +769,24 @@ if (identical(mode, "capture-shim")) {
     unlink(expect, recursive = TRUE)
     dir.create(expect, recursive = TRUE)
     st <- ws119_vanilla(ws119_self(), c("expect", expect, "make"),
-                        c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")), file.path(work, role, "tmp-expect-make"))
+                        c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")))
     if (st != 0L) stop("expect pass make failed for ", role)
     st <- ws119_vanilla(ws119_self(), c("expect", expect, "read"),
-                        c(R_LIBS = paste(libs[[role]], deps, sep = ";"), R_LIBS_USER = empty, R_LIBS_SITE = empty),
-                        file.path(work, role, "tmp-expect-read"))
+                        c(R_LIBS = paste(libs[[role]], deps, sep = ";"), R_LIBS_USER = empty, R_LIBS_SITE = empty))
     if (st != 0L) stop("expect pass read failed for ", role)
     if (role == "candidate") {
       for (m in c("live", "reopened")) {
-        st <- ws119_child(c("supplement", libs[[role]], scratch, m, file.path(scratch, paste0("supplement-", m, ".rds"))),
-                          file.path(work, role, paste0("tmp-", m)))
+        st <- ws119_vanilla(ws119_self(),
+          c("supplement", libs[[role]], scratch, m, file.path(scratch, paste0("supplement-", m, ".rds"))))
         if (st != 0L) stop("supplement failed: ", m)
       }
-      st <- ws119_child(c("supplement", libs[[role]], scratch, "copied", file.path(scratch, "supplement-copied.rds"), deps),
-                        file.path(work, role, "tmp-copied"), extra_env = c(R_LIBS_USER = empty, R_LIBS_SITE = empty))
+      st <- ws119_vanilla(ws119_self(),
+        c("supplement", libs[[role]], scratch, "copied", file.path(scratch, "supplement-copied.rds"), deps),
+        c(R_LIBS_USER = empty, R_LIBS_SITE = empty))
       if (st != 0L) stop("supplement failed: copied")
     }
     ws119_vanilla(file.path(round3, "probes", "first_screen.R"), c(scratch, file.path(out, paste0("round3-first-screen-", role, ".csv"))),
-                  c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")), file.path(work, role, "tmp-fs"))
+                  c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")))
   }
-  quit(status = ws119_child(c("compare", work, out, previous), file.path(work, "tmp-compare")))
+  ws119_gallery_compare(work, out, previous)
 }

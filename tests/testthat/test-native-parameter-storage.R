@@ -37,9 +37,11 @@ test_that("a bulk publication preserves shared, empty and heterogeneous inputs b
   b[[4]] <- list(x = deep)
   roles <- rep(c("strategy", "feature"), each = 1000)
   hashes <- c(storage_hash(a, "strategy"), storage_hash(b, "feature"))
-  write <- function() ledgr:::ledgr_parameter_write(
-    con, "sweep", "bulk", rep(1:1000, 2), roles, hashes, c(a, b)
-  )
+  write <- function() {
+    ledgr:::ledgr_parameter_write(
+      con, "sweep", "bulk", rep(1:1000, 2), roles, hashes, c(a, b)
+    )
+  }
   expect_error(write(), class = "ledgr_internal_error")
   expect_error(DBI::dbWithTransaction(con, {
     write()

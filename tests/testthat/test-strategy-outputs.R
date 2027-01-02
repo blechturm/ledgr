@@ -192,11 +192,11 @@ test_that("sizing coverage pools unequal decisions and promotion discloses nativ
     equity <- ledgr::ledgr_results(run, "equity")
     expect_identical(tail(equity$positions_value, 1), 40)
     output <- capture.output(summary(run))
-    expect_true(any(grepl("Final actual invested exposure", output, fixed = TRUE)))
-    expect_true(any(grepl("Decision-exposure diagnostics", output, fixed = TRUE)))
-    printed <- capture.output(print(run))
-    expect_true(any(grepl("Sizing coverage (pooled)", printed, fixed = TRUE)))
-    expect_true(any(grepl("Final actual invested exposure", printed, fixed = TRUE)))
+    expect_true(any(grepl("Final Invested Exposure +40[.]00%$", output)))
+    printed <- capture.output(summary(run, what = "sizing"))
+    expect_true(any(grepl("Decision-exposure diagnostics", printed, fixed = TRUE)))
+    expect_true(any(grepl("Coverage \\(pooled\\): +92[.]86%$", printed)))
+    expect_true(any(grepl("Final actual invested exposure: +40[.]00%", printed)))
   }
   raw_exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), opening = exp$opening,
     cost_model = ledgr::ledgr_cost_zero())
@@ -1228,7 +1228,8 @@ test_that("an instrument excluded from a history read still receives its target 
     fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
     expect_identical(fills$instrument_id, "AAA")
     expect_identical(fills$qty, 1)
-  }, decision_observed = function(event) { excluded[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    excluded[[event$key]] <- event$value })
 })
 
 # The fold checks each target with its run-constant axis predicate and axis

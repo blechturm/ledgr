@@ -1,0 +1,2 @@
+Error: --restore cannot be combined with --snapshot or --resolve-only.
+Execution halted

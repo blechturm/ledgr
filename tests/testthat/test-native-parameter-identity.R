@@ -40,8 +40,10 @@ test_that("UTF-8 byte order is stable and captures cannot silently change text b
   y <- construct(stats::setNames(as.list(1:7), keys))
   expect_identical(names(y), c("a", "e", "ea", accent, "z", marked, other))
   expect_identical(unlist(y, use.names = FALSE), c(7L, 5L, 6L, 4L, 3L, 2L, 1L))
-  text <- function(s) stats::setNames(list(structure(1L, levels = s, class = "factor"),
-                                            stats::setNames(c(s, NA_character_), c(s, ""))), c(s, "x"))
+  text <- function(s) {
+    stats::setNames(list(structure(1L, levels = s, class = "factor"),
+                          stats::setNames(c(s, NA_character_), c(s, ""))), c(s, "x"))
+  }
   expect_identical(serialize(construct(text(latin)), NULL, version = 2L),
                    serialize(construct(text(marked)), NULL, version = 2L))
   if (l10n_info()[["UTF-8"]]) {

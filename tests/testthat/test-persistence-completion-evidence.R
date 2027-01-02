@@ -104,7 +104,9 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
       missing <- summary(bt, what = "completion")
       expect_false(missing$completion_evidence_available)
       expect_identical(missing$insufficient_cash_count, NA_integer_)
-      expect_output(print(missing), "not available")
+      expect_identical(capture.output(print(missing)),
+        c("prefix | INCOMPLETE", "", "Completion evidence unavailable.",
+          "Coverage of the requested period cannot be verified.", "Cash refusal count unavailable."))
     }
     refusal <- if (grepl("run_diagnostics", sql, fixed = TRUE)) "ledgr_diagnostic_corrupt" else "ledgr_run_terminal_evidence_invalid"
     expect_error(ledgr::ledgr_run(exp, run_id = "prefix"), class = refusal)
@@ -234,6 +236,9 @@ test_that("a stopped intraday rotation reopens on the sealed bar axis without re
   on.exit(close(bt), add = TRUE)
   completion <- summary(bt, what = "completion")
   expect_identical(completion$stop_reason, "affordability_reconciliation_failed")
+  expect_match(grep("^  Time ", capture.output(print(completion)), value = TRUE), "not recorded$")
+  expect_identical(ledgr:::ledgr_result_stop_block(completion, 120L),
+    c("", "Recorded cash differed from the expected balance by more than allowed (affordability_reconciliation_failed).", "Time not recorded."))
   expect_identical(completion$achieved_end_utc, times[2])
   expect_identical(ledgr::ledgr_results(bt, "equity")$ts_utc, times[1:2])
   opened <- ledgr::ledgr_run_open(snapshot, "rotate")
@@ -266,6 +271,44 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   expect_identical(info$status, "INCOMPLETE")
   expect_false(info$complete_performance)
   expect_true(is.na(info$achieved_end_utc))
+  completion <- summary(bt, what = "completion")
+  requested <- c(completion$requested_start_utc, completion$requested_end_utc)
+  expect_false(anyNA(requested))
+  expect_false(ledgr:::ledgr_ts_utc_all_midnight(requested))
+  expect_true(all(is.na(c(completion$achieved_start_utc, completion$achieved_end_utc))))
+  expect_identical(completion$last_fully_valued_ts_utc, completion$achieved_end_utc)
+  expect_identical(completion$last_executed_ts_utc, completion$achieved_end_utc)
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      shown <- capture.output(display <- withVisible(print(bt)))
+      expect_identical(display, list(value = bt, visible = FALSE))
+      expect_identical(shown[[1L]], paste(bt$run_id, "| INCOMPLETE"))
+      expect_length(grep("INCOMPLETE", shown, fixed = TRUE), 1L)
+      expect_identical(grep("^No portfolio valuation was possible[.]$", shown, value = TRUE),
+        "No portfolio valuation was possible.")
+      expect_length(grep("^Valued ", shown), 0L)
+      expect_match(gsub(" +", " ", paste(trimws(shown), collapse = " ")),
+        paste("Requested", paste(format(requested, "%Y-%m-%d %H:%M:%S", tz = "UTC"), collapse = " to "), "UTC"),
+        fixed = TRUE)
+      expect_length(grep('^Use summary[(]bt, what = "completion"[)]', shown), 1L)
+      s <- summary(bt)
+      summary_lines <- capture.output(display <- withVisible(print(s)))
+      expect_identical(display, list(value = s, visible = FALSE))
+      focused <- capture.output(print(completion))
+      expect_identical(focused, ws136_display(paste0("first-pulse-completion-", width)))
+      expect_identical(summary_lines, ws136_display(paste0("first-pulse-summary-", width)))
+      for (lines in list(shown, summary_lines, focused)) {
+        expect_identical(grep("^No portfolio valuation was possible[.]$", lines, value = TRUE),
+          "No portfolio valuation was possible.")
+        expect_length(grep("^Valued ", lines), 0L)
+        expect_false("Performance through last valuation" %in% lines)
+        requested_text <- paste(trimws(lines), collapse = " ")
+        for (endpoint in format(requested, "%Y-%m-%d %H:%M:%S", tz = "UTC")) {
+          expect_match(requested_text, endpoint, fixed = TRUE)
+        }
+      }
+    })
+  }
   metrics <- ledgr::ledgr_compute_metrics(bt)
   expect_setequal(attr(metrics, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
   expect_true(all(is.na(unlist(metrics[c("annualized_return", "volatility", "sharpe_ratio")]))))
@@ -287,4 +330,23 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   expect_identical(state$cash, empty[c("ts_utc", "cash")])
   expect_identical(state$pnl, empty[c("ts_utc", "realized_pnl", "unrealized_pnl")])
   expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
+})
+
+test_that("missing completion retains the valuation stop from existing mark evidence", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, NA_real_, 10), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  DBI::dbExecute(ledgr:::get_connection(snapshot), "DELETE FROM run_completion")
+  expect_length(summary(bt)$withheld, 0L)
+  for (object in list(bt, summary(bt))) {
+    shown <- capture.output(print(object))
+    expect_true("Completion evidence unavailable." %in% shown)
+    expect_true("Valuation stopped on 2020-01-03 16:00:00." %in% shown)
+    expect_true("No permissible price for AAA (valuation_horizon_exhausted)." %in% shown)
+  }
 })

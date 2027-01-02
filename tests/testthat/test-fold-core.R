@@ -259,7 +259,12 @@ test_that("an error inside the fold reaches the caller and leaves no published r
   expect_identical(sweep$status, "FAILED")
   expect_match(sweep$error_msg, "strategy failed on day 4", fixed = TRUE)
   expect_identical(sweep$final_equity, NA_real_)
-  expect_identical(c(nrow(ledgr::ledgr_sweep_returns(sweep)), nrow(ledgr::ledgr_sweep_trades(sweep))), c(0L, 0L))
+  warning <- expect_warning(trades <- ledgr::ledgr_sweep_trades(sweep), class = "ledgr_sweep_trades_excluded")
+  expect_identical(warning$excluded_candidate_ids, "one")
+  expect_identical(c(nrow(ledgr::ledgr_sweep_returns(sweep)), nrow(trades)), c(0L, 0L))
+  expect_identical(trades$status, character())
+  expect_identical(trades$trade_seq, integer())
+  expect_error(ledgr::ledgr_sweep_trades(sweep, "one"), class = "ledgr_sweep_trades_candidate_not_completed")
 })
 
 test_that("the strategy sees decision-time values only, and the fill takes the next open it could not see", {
@@ -288,7 +293,8 @@ test_that("the strategy sees decision-time values only, and the fill takes the n
     expect_true(all(c(10, 11, 1000) %in% first))
     fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
     expect_identical(fills$price[[1L]], 777)
-  }, decision_observed = function(event) { seen$values[[event$key]] <- event$value })
+  }, decision_observed = function(event) {
+    seen$values[[event$key]] <- event$value })
 })
 
 test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
@@ -669,7 +675,8 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
     expect_identical(sweep$valuation_state, "stale")
     expect_identical(sweep$frozen_instrument_sessions, 0L)
     expect_identical(sweep$assumed_terminal_outcomes, 0L)
-  }, decision_observed = function(event) { calls$ts <- c(calls$ts, event$value) })
+  }, decision_observed = function(event) {
+    calls$ts <- c(calls$ts, event$value) })
 })
 
 test_that("scheduled skips bind and settle dividends and a failed scheduled attempt restarts to clean economics", {

@@ -64,14 +64,27 @@ must have no partial results. The historical resumed label means a whole-run
 retry from pulse one under the same ID. T05 becomes current again at 161.
 The independent checks cover sizing, next-open execution, three dispositions,
 a stale gap and the holding still frozen at the end. Completed runs must
-agree before rounding, then match evidence/terminal_release/expected.json.
+agree before rounding, then match the terminal comparison target.
 Other profiles still use the shared historical helpers. This check gives
 no evidence for ordinary, scale, walk-forward or memory benchmarks.
+
+Both checkers build the target in memory from the verified original
+`evidence/terminal_release/expected.json` Git pin and the 25 identity
+replacements in `evidence/terminal_release/identity_transition.json`
+(LDG-3463). The transition binds the comparison evidence under
+`dev/audit/ws134/transition/`. A normal comparison requires explicit
+maintainer acceptance in the transition record.
+
+For review, add `--review-pending` to either command. The standalone
+checker can reuse the saved record and original candidate checkout
+(`--repo`) from the definitive run with the checker from this checkout.
+A matching pending comparison prints `LDG-3463 PENDING` and exits with
+status 2. A release gate requires the success markers and status 0 above.
 
 The child also writes terminal_diagnostic.json in the output directory
 (LDG-3462), rewritten at each stage. A stopped run leaves its stage marked
 `entered` and later stages `unreached`. Before any final refusal, the oracle
-comparison adds a field-level diff against expected.json (also
+comparison adds a field-level diff against the target (also
 terminal_diff.csv), the strategy and config hashes of the four arms, the
 snapshot roots, assertion and parity results, raw column schemas and a
 recursive schema of the whole compared payload.

@@ -212,7 +212,8 @@ test_that("an empty decision axis gives zero-length named results and the wrappe
     }, long_qty = 1)
     expect_identical(wrapper(ctx, list()), empty)
     expect_identical(calls$n, 1L)
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })
 
 test_that("the context warmup form checks eligible values only and passes with none eligible", {

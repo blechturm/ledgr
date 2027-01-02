@@ -78,7 +78,8 @@ test_that("an off-session bar is sealed and recorded outside the hash, and is ne
                                                          cost_model = ledgr::ledgr_cost_zero()), run_id = "on-session")
     on.exit(close(clean_bt), add = TRUE)
     expect_false(any(startsWith(utils::capture.output(summary(clean_bt)), "Off-session bars")))
-  }, decision_observed = function(event) { seen$ts <- c(seen$ts, event$value) })
+  }, decision_observed = function(event) {
+    seen$ts <- c(seen$ts, event$value) })
 })
 
 test_that("under quarantine an off-session record sits beside a quarantined row and keeps the supplied text", {

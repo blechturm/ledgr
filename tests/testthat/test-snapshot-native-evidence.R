@@ -210,8 +210,10 @@ test_that("a relocated envelope resolves only its own nodes alongside decoys and
     for (table in c("parameter_nodes", "parameter_owners", "snapshots")) {
       DBI::dbExecute(con, paste("CREATE TEMP TABLE", table, "AS SELECT * FROM", table))
     }
-    bind <- function(file) ledgr:::ledgr_bind_source(con, list(kind = "external", id = id, locator = file,
-                                                              root = original$root))
+    bind <- function(file) {
+      ledgr:::ledgr_bind_source(con, list(kind = "external", id = id, locator = file,
+                                         root = original$root))
+    }
     first <- bind(path)
     on.exit(first$release(), add = TRUE)
     second <- bind(other)
@@ -240,8 +242,10 @@ test_that("retained submissions keep actual typed slots and exclude only extras 
                      vendor = factor(c("a", "b", "c"), levels = c("b", "c", "a")),
                      when = as.Date(time), rank = 1:3, code = c(NA_real_, Inf, NaN),
                      note = c("", "\u00e9", NA_character_), flag = c(TRUE, FALSE, NA))
-  make <- function(x) ledgr::ledgr_snapshot_from_df(x, db_path = tempfile(fileext = ".duckdb"),
-    facts = ledgr::ledgr_facts(session), invalid_observations = "quarantine")
+  make <- function(x) {
+    ledgr::ledgr_snapshot_from_df(x, db_path = tempfile(fileext = ".duckdb"),
+      facts = ledgr::ledgr_facts(session), invalid_observations = "quarantine")
+  }
   snap <- make(bars)
   on.exit(ledgr::ledgr_snapshot_close(snap), add = TRUE)
   q <- ledgr::ledgr_snapshot_quarantine(snap)

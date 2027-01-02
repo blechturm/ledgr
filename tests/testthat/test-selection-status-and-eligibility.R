@@ -423,7 +423,9 @@ test_that("preview preference follows rendered settings, preview row limits and 
       quiet$params[[2L]]$n_gap <- NULL
       quiet_view <- if (inherits(x, "ledgr_sweep_review")) {
         ledgr::ledgr_sweep_review(quiet, rank_by = n_trades, n = 3L)
-      } else quiet
+      } else {
+        quiet
+      }
       shown <- capture.output(returned <- print(quiet_view))
       label <- trimws(shown[[grep("^# A tibble:", shown)[[1L]] + 1L]])
       expect_match(label, paste0("^(rank +)?", one, " +"))

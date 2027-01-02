@@ -735,6 +735,11 @@ its replacement covers the required evidence and historical results remain
 reproducible. Use actual preparation time, reruns and maintenance effort
 to decide which recurring steps merit automation.
 
+**Maintainer decision, 2027-01-01.** Make measurement windows configurable
+in this consolidation, each explicitly authorized. The v0.3.0 campaign
+runner starts only between 22:00 and 07:00 and begins no step after 07:00,
+whatever was authorized. That restriction stays unchanged for v0.3.0.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
@@ -871,6 +876,15 @@ Keep ordinary promotion separate. These are investigations alongside
 [PIT](#pit-inputs), which remains primary. No new reader or execution
 operation is committed. See the [inspection](horizon.md#h141) and
 [reproduction](horizon.md#h125) questions.
+
+<a id="execution-summary"></a>
+**Execution conventions view (maintainer, 2026-12-31).** Add
+`summary(bt, what = "execution")`, a focused view of the execution clock,
+fill timing, quantity steps, decision schedule and metric calendar. The
+values already sit in `summary(bt)`; the selector is new public interface.
+Until then the financial summary keeps a two-line execution block. Deferred
+from the [Cut 72 amendment](https://github.com/blechturm/ledgr/blob/b9f6786f8/dev/release/v0.3.0/ws136_assessment_2026-12-31.md)
+as package C2.
 
 <a id="complexity-checks"></a>
 ##### Automated complexity and dependency checks in v0.3.1

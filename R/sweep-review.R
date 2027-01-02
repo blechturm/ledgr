@@ -76,10 +76,12 @@ ledgr_sweep_review_impl <- function(sweep, n, rank_expr, rank_env, rank_missing)
   }
   n <- as.integer(n)
 
-  invalid <- function() rlang::abort(
-    "Keep candidate_id, status, complete terminal evidence and both error fields for each reviewed row.",
-    class = "ledgr_invalid_sweep_review_input"
-  )
+  invalid <- function() {
+    rlang::abort(
+      "Keep candidate_id, status, complete terminal evidence and both error fields for each reviewed row.",
+      class = "ledgr_invalid_sweep_review_input"
+    )
+  }
   if (!"candidate_id" %in% names(sweep)) invalid()
   admitted <- ledgr_evaluation_eligible(sweep, invalid)
   view <- tibble::as_tibble(sweep)
@@ -128,10 +130,12 @@ ledgr_sweep_review_issue_settings <- function(view, mask) {
 # The ranking supplies all selection evidence. Check the two projections
 # against it without evaluating rank_by or materializing another ranking.
 ledgr_check_review_selection <- function(review, eligible) {
-  invalid <- function() rlang::abort(
-    "Rebuild the sweep review from the intended population before choosing a candidate.",
-    class = c("ledgr_invalid_sweep_candidate_input", "ledgr_invalid_args")
-  )
+  invalid <- function() {
+    rlang::abort(
+      "Rebuild the sweep review from the intended population before choosing a candidate.",
+      class = c("ledgr_invalid_sweep_candidate_input", "ledgr_invalid_args")
+    )
+  }
   if (!all(eligible)) invalid()
   ranked <- review$ranked
   top <- review$top

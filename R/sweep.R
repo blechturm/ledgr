@@ -1176,8 +1176,10 @@ ledgr_promote_experiment_with_candidate_cost <- function(exp, candidate) {
 ledgr_candidate_cost_identity <- function(candidate) {
   hash <- candidate$provenance$cost_model_hash %||% candidate$sweep_meta$cost_model_hash %||%
     candidate$row$cost_model_hash[[1L]]
-  invalid <- function(e = NULL) rlang::abort("Candidate cost plan disagrees with its identity.",
-    class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  invalid <- function(e = NULL) {
+    rlang::abort("Candidate cost plan disagrees with its identity.",
+      class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  }
   tryCatch({
     plan <- candidate$provenance$cost_plan
     model <- ledgr_cost_model_from_payload(plan)
@@ -1191,8 +1193,10 @@ ledgr_candidate_cost_identity <- function(candidate) {
 ledgr_candidate_risk_identity <- function(candidate) {
   hash <- candidate$provenance$risk_chain_hash %||% candidate$sweep_meta$risk_chain_hash %||%
     candidate$row$risk_chain_hash[[1L]]
-  invalid <- function(e = NULL) rlang::abort("Candidate risk plan disagrees with its identity.",
-    class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  invalid <- function(e = NULL) {
+    rlang::abort("Candidate risk plan disagrees with its identity.",
+      class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  }
   tryCatch({
     plan <- candidate$provenance$risk_plan
     chain <- ledgr_risk_model_from_payload(plan)

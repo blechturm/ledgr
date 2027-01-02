@@ -54,8 +54,10 @@ test_that("Tier 3 strategies refuse before run or sweep artifacts exist", {
       ctx$flat()
     })
   for (strategy in forbidden) {
-    exp <- function() ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(1000),
-      cost_model = ledgr::ledgr_cost_zero())
+    exp <- function() {
+      ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(1000),
+        cost_model = ledgr::ledgr_cost_zero())
+    }
     expect_error(ledgr::ledgr_run(exp()), class = "ledgr_strategy_preflight_error")
     expect_error(ledgr::ledgr_sweep(exp(), data.frame(row.names = 1)), class = "ledgr_strategy_preflight_error")
   }

@@ -353,8 +353,10 @@ test_that("a detached view proves every pair and selects by position without inv
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   exp <- selection_experiment(s)
-  spec <- function(i) list(feature = list(n = 2L, unused_json = list(i, NULL, NA_real_, c(0, -0))),
-                           strategy = list(tag = as.Date("2001-01-01")))
+  spec <- function(i) {
+    list(feature = list(n = 2L, unused_json = list(i, NULL, NA_real_, c(0, -0))),
+         strategy = list(tag = as.Date("2001-01-01")))
+  }
   g <- ledgr::ledgr_grid_named(first = spec(1L), second = spec(2L), third = spec(3L))
   x <- ledgr::ledgr_sweep(exp, g)
   expect_length(unique(vapply(x$provenance, `[[`, "", "feature_set_hash")), 1L)
@@ -366,8 +368,10 @@ test_that("a detached view proves every pair and selects by position without inv
   exp <- selection_experiment(copy)
   y <- ledgr::ledgr_sweep_open(copy, "unused")
   expect_true(identical(x$feature_params, y$feature_params, num.eq = FALSE))
-  detached <- function(x) tibble::as_tibble(x)[c("candidate_id", "params", "execution_seed",
-    "provenance", "status", evaluation_fields, "error_class", "error_msg")]
+  detached <- function(x) {
+    tibble::as_tibble(x)[c("candidate_id", "params", "execution_seed",
+      "provenance", "status", evaluation_fields, "error_class", "error_msg")]
+  }
   view <- detached(y)[3:1, ]
   choose <- function(tbl) suppressMessages(ledgr::ledgr_candidate(tbl, 2L))
   expect_error(choose(view), class = "ledgr_seed_rule_mismatch")
@@ -390,7 +394,9 @@ test_that("a detached view proves every pair and selects by position without inv
       if (damage == "drop") bad$selection_view$feature_params <- NULL
       expected <- if (damage %in% c("object", "seed", "alternative", "hash")) {
         "ledgr_seed_rule_mismatch"
-      } else "ledgr_invalid_sweep_candidate_input"
+      } else {
+        "ledgr_invalid_sweep_candidate_input"
+      }
       expect_error(ledgr::ledgr_promote(exp, bad, damage), class = expected)
     }
   })
@@ -433,11 +439,13 @@ test_that("a detached view proves every pair and selects by position without inv
 test_that("on equal calendars a seeded copied sweep promotes the executed settings and draws", {
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
-  make <- function(s) ledgr::ledgr_experiment(s, function(ctx, params) {
-    draw <- withr::with_seed(ctx$pulse_seed, sample.int(3L, 1L))
-    c(AAA = if (isTRUE(ctx$average[["AAA"]] > 0)) draw + params$qty else 0)
-  }, features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
-  opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  make <- function(s) {
+    ledgr::ledgr_experiment(s, function(ctx, params) {
+      draw <- withr::with_seed(ctx$pulse_seed, sample.int(3L, 1L))
+      c(AAA = if (isTRUE(ctx$average[["AAA"]] > 0)) draw + params$qty else 0)
+    }, features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
   exp <- make(s)
   grid <- ledgr::ledgr_grid_named(a = list(strategy = list(qty = 2L), feature = list(n = 2L)))
   sw <- ledgr::ledgr_sweep(exp, grid, seed = 42L, retain = ledgr::ledgr_sweep_retention("completed"))
@@ -712,8 +720,10 @@ test_that("a different complete superset cannot stand in for the requested sessi
   large <- ledgr::ledgr_walk_forward_grid(s, larger$session_id)
   original <- ledgr::ledgr_walk_forward_grid(s, id)
   expect_identical(large$feature_params[1:2], original$feature_params)
-  hash <- function(x) digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
-    algo = "sha256", serialize = FALSE)
+  hash <- function(x) {
+    digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
+      algo = "sha256", serialize = FALSE)
+  }
   replacement <- function() {
     ledgr::ledgr_snapshot_close(s)
     copy <- selection_copy(s)

@@ -2,7 +2,18 @@
 % Please edit documentation in R/corporate-action-results.R
 \name{ledgr_corporate_action_summary}
 \alias{ledgr_corporate_action_summary}
+\alias{print.ledgr_corporate_action_summary}
 \title{A run's complete corporate-action policy record}
+\usage{
+\method{print}{ledgr_corporate_action_summary}(x, ...)
+}
+\arguments{
+\item{x}{A focused corporate-action summary.}
+\item{...}{Unused.}
+}
+\value{
+The print method returns \code{x} invisibly.
+}
 \description{
 The \code{ledgr_corporate_action_summary} value that
 \code{summary(bt, what = "actions")} returns and \code{summary(bt)$actions} holds:
@@ -12,8 +23,15 @@ totals, and effective-date omitted-value estimates recorded for one run.
 \code{price_basis} is the declared basis, or \code{"split_adjusted"} with
 \code{price_basis_default = TRUE} for an availability-aware run whose snapshot
 declares none, or \code{"undeclared"} for such a dense run.
+\code{knowledge_assumed} is true when the sealed corporate-action family records
+knowledge times assumed from event dates.
 }
 \details{
+The print method shows the full policy record, including each terminal
+outcome, proceeds and label. It identifies absent economic-event facts or
+unknown price adjustments. When the basis is undeclared and cash was credited,
+it discloses possible double counting.
+
 A refused fact (\code{complete = FALSE}) settles nothing. \code{sealed_refusal_counts}
 counts every sealed refused fact by \code{refusal_reason}. \code{refusal_counts}
 counts, under the same reasons, the refused facts whose parent the run held

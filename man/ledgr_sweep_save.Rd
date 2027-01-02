@@ -51,8 +51,10 @@ supply. It never recovers the saved strategy.
 }
 \details{
 A saved subset keeps the full candidate-to-feature mapping, including
-settings used only by omitted candidates. Reopening returns the saved
-results in original \code{candidate_row} order. Review the entire grid before
+settings used only by omitted candidates. Only the selected owners'
+observations are saved. Reopening checks membership, achieved endpoints
+and recorded sequences before returning results in original \code{candidate_row}
+order. Review the entire grid before
 sharing a file, even if you saved only a subset.
 
 Cost and risk plans are R records. Inspect them with \code{ledgr_sweep_info()}.

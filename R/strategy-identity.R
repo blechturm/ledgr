@@ -172,10 +172,12 @@ ledgr_strategy_verify_record <- function(source, data, key) {
       ledgr_strategy_mismatch()
     }
     record[names(qty)] <- lapply(qty, as.double)
-  } else if (!((identical(data$capture_method, "deparse_function") && identical(record$kind, "function")) ||
-               (identical(data$capture_method, "composed_helpers") && identical(record$kind, "composed_helpers"))) ||
-             !is.null(record$mapping_rule) ||
-             !all(vapply(qty, is.null, logical(1)))) ledgr_strategy_mismatch()
+  } else {
+    if (!((identical(data$capture_method, "deparse_function") && identical(record$kind, "function")) ||
+          (identical(data$capture_method, "composed_helpers") && identical(record$kind, "composed_helpers"))) ||
+        !is.null(record$mapping_rule) ||
+        !all(vapply(qty, is.null, logical(1)))) ledgr_strategy_mismatch()
+  }
   if (!identical(data$identity$digest, key) ||
       !identical(data$identity, ledgr_strategy_identity(record))) ledgr_strategy_mismatch()
   list(identity = data$identity, record = record, source = source, tier = data$tier,

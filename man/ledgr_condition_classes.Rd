@@ -80,6 +80,7 @@
 \alias{ledgr_sweep_trades_candidate_not_found}
 \alias{ledgr_sweep_trades_candidate_not_completed}
 \alias{ledgr_sweep_trades_candidate_not_retained}
+\alias{ledgr_sweep_trades_excluded}
 \alias{ledgr_incomplete_sweep_candidate}
 \alias{ledgr_promote_incomplete_candidate}
 \alias{ledgr_seed_rule_mismatch}
@@ -698,8 +699,10 @@ return rows from a scalar-only sweep.
 requested for an unknown \code{candidate_id}.
 
 \code{ledgr_sweep_returns_candidate_not_completed} is raised when retained
-returns are requested for a failed candidate or for a completed candidate
-whose retained rows are missing.
+histories are requested for failed candidates, a completed-only request
+contains ineligible candidates or wide output has no population.
+Wide refusals list \code{excluded_candidate_ids}. Missing promised history
+carries \code{reason = "missing_promised_evidence"}.
 
 \code{ledgr_sweep_returns_first_row_invalid} is raised when retained return rows
 do not carry the required structural first-row \code{NA_real_} period return.
@@ -720,7 +723,12 @@ requested for an unknown \code{candidate_id}.
 are requested for a failed candidate.
 
 \code{ledgr_sweep_trades_candidate_not_retained} is raised when retained trades
-are missing for a completed candidate that reports closed trades.
+are missing for an owner that reports closed trades, with
+\code{reason = "missing_promised_evidence"}.
+
+\code{ledgr_sweep_trades_excluded} warns once when the default trade pool
+excludes candidates. Its \code{excluded_candidate_ids} follow view order.
+Name an incomplete candidate explicitly to inspect its closed trades.
 
 \code{ledgr_incomplete_sweep_candidate} is raised when candidate extraction is
 requested for an \code{INCOMPLETE} sweep row. \code{ledgr_promote_incomplete_candidate}

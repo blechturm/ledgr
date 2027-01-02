@@ -66,5 +66,6 @@ test_that("without a verified entry in the process, a run, a sweep and a walk-fo
     for (table in c("runs", "walk_forward_sessions", "walk_forward_folds")) {
       expect_equal(store_rows(snapshot$db_path, paste("SELECT COUNT(*) AS n FROM", table))$n, 0, tolerance = 0)
     }
-  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
+  }, strategy_called = function(event) {
+    calls$n <- calls$n + 1L })
 })

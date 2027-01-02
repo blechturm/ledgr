@@ -8,7 +8,7 @@
 # match each other, independent oracles from the fixture bars and ledger, and
 # the checked-in record. Only run_release.R --release reaches this script.
 #
-# Usage: run_release.R --release terminal <repo> <out_dir> [--accept]
+# Usage: run_release.R --release terminal <repo> <out_dir> [--accept | --review-pending]
 
 args <- commandArgs(TRUE)
 if (!length(args) || !identical(args[[1L]], "--release")) {
@@ -16,9 +16,10 @@ if (!length(args) || !identical(args[[1L]], "--release")) {
 }
 args <- args[-1L]
 accept <- "--accept" %in% args
-args <- args[args != "--accept"]
-if (length(args) != 2L) {
-  stop("Usage: terminal_release.R --release <repo> <out_dir> [--accept]")
+review_pending <- "--review-pending" %in% args
+args <- args[!args %in% c("--accept", "--review-pending")]
+if (length(args) != 2L || (accept && review_pending)) {
+  stop("Usage: terminal_release.R --release <repo> <out_dir> [--accept | --review-pending]")
 }
 repo <- normalizePath(args[[1L]], winslash = "/")
 out_dir <- normalizePath(args[[2L]], winslash = "/", mustWork = TRUE)
@@ -524,7 +525,7 @@ if (accept) {
   cat("LEDGR_TERMINAL_PIN_UPDATED (rerun on the committed candidate)\n")
 } else {
   report_stage("oracle_comparison")
-  pin <- jsonlite::read_json(expected_path)
+  pin <- terminal_transition_target(repo, script, review_pending)
   differences <- report_diff(terminal_payload(pin), terminal_payload(saved))
   if (is.null(differences)) differences <- data.frame(path = character(), pin = character(), observed = character())
   utils::write.csv(differences, file.path(out_dir, "terminal_diff.csv"), row.names = FALSE)
@@ -532,6 +533,7 @@ if (accept) {
   saved_shape <- report_shape(terminal_payload(saved))
   report_set("comparison", list(
     pin = expected_path, pin_commit_blob = terminal_git(repo, "rev-parse", paste0("HEAD:", terminal_dir, "/", terminal_pin)),
+    transition_acceptance = if (review_pending) "pending" else "accepted",
     identity_fields = report_identity(pin$native_identities, saved$native_identities),
     snapshot = list(pin = pin$snapshot, observed = saved$snapshot,
                     arm_roots = lapply(saved$native_identities, `[[`, "snapshot_hash")),
@@ -545,6 +547,10 @@ if (accept) {
   report$completed <- TRUE
   report_stage(NULL)
   if (length(failures)) stop(paste(failures, collapse = "\n"))
+  if (review_pending) {
+    cat("LDG-3463 PENDING: child comparison matches (review only)\n")
+    quit(status = 2L)
+  }
   cat("LEDGR_TERMINAL_RELEASE_OK events=", length(straight$events),
       " dispositions=", nrow(dispositions), "\n", sep = "")
 }

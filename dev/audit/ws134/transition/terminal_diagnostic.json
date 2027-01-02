@@ -1,0 +1,5599 @@
+{
+  "completed": true,
+  "accept": false,
+  "command": ["C:\\PROGRA~1\\R\\R-46~1.1\\bin\\x64\\Rterm.exe", "--no-echo", "--no-restore", "--vanilla", "--file=E:/ledgr-tmp/ldg3463/clone-ebc9cb24a/dev/bench/v0_2_2_long_window_regression/terminal_release.R", "--args", "--release", "E:/ledgr-tmp/ldg3463/clone-ebc9cb24a", "E:/ledgr-tmp/ldg3463/definitive-ebc9cb24a"],
+  "stages": {
+    "build_provenance": "completed",
+    "product_tree": "completed",
+    "loaded_build": "completed",
+    "snapshot": "completed",
+    "straight_run": "completed",
+    "reopen_parity": "completed",
+    "interrupted_attempt": "completed",
+    "rollback": "completed",
+    "retry_run": "completed",
+    "retry_identity": "completed",
+    "equity_run_ids": "completed",
+    "straight_retry_parity": "completed",
+    "assertions": "completed",
+    "record_written": "completed",
+    "provenance_recheck": "completed",
+    "oracle_comparison": "completed"
+  },
+  "pin_blob_start": "f2563a8c7822d37390eaf62149a9eda002f3ed49",
+  "environment": {
+    "commit": "ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
+    "r_version": "R version 4.6.1 (2026-06-24 ucrt)",
+    "platform": "x86_64-w64-mingw32",
+    "packages": {
+      "base": "4.6.1",
+      "brio": "1.1.5",
+      "cli": "3.6.6",
+      "codetools": "0.2-20",
+      "collapse": "2.1.9",
+      "compiler": "4.6.1",
+      "datasets": "4.6.1",
+      "DBI": "1.3.0",
+      "desc": "1.4.3",
+      "digest": "0.6.39",
+      "duckdb": "2.0.1",
+      "glue": "1.8.1",
+      "graphics": "4.6.1",
+      "grDevices": "4.6.1",
+      "jsonlite": "2.0.0",
+      "ledgr": "0.3.0",
+      "lifecycle": "1.0.5",
+      "magrittr": "2.0.5",
+      "methods": "4.6.1",
+      "otel": "0.3.0",
+      "parallel": "4.6.1",
+      "pillar": "1.11.1",
+      "pkgconfig": "2.0.3",
+      "pkgload": "1.5.3",
+      "R6": "2.6.1",
+      "Rcpp": "1.1.2",
+      "rlang": "1.3.0",
+      "rprojroot": "2.1.1",
+      "stats": "4.6.1",
+      "testthat": "3.3.2",
+      "tibble": "3.3.1",
+      "tools": "4.6.1",
+      "utils": "4.6.1",
+      "vctrs": "0.7.3",
+      "withr": "3.0.3"
+    }
+  },
+  "snapshot": {
+    "snapshot_id": "terminal-release-v1",
+    "snapshot_hash": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+    "status": "SEALED"
+  },
+  "straight_identity": {
+    "kind": "run",
+    "run_id": "terminal-straight",
+    "snapshot_id": "terminal-release-v1",
+    "snapshot_hash": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+    "config_hash": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd",
+    "feature_set_hash": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+    "strategy_source_hash": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+    "strategy_params_hash": "8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38",
+    "risk_chain_hash": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+  },
+  "raw_schema": {
+    "source": "observed at commit ebc9cb24af6697e3e1bf00c7e744aa56fefc07c6",
+    "pin": "unavailable: expected.json records only normalized outputs, and no historical raw schema is recorded",
+    "ledger": {
+      "event_id": "character",
+      "run_id": "character",
+      "ts_utc": "POSIXct/POSIXt",
+      "event_type": "character",
+      "instrument_id": "character",
+      "side": "character",
+      "qty": "numeric",
+      "price": "numeric",
+      "fee": "numeric",
+      "event_seq": "integer",
+      "cash_delta": "numeric",
+      "position_delta": "numeric",
+      "source": "character",
+      "source_fact_id": "character",
+      "entitled_quantity": "numeric",
+      "gross_cash_per_parent_unit": "numeric",
+      "amount_policy_id": "character",
+      "posting_policy_id": "character",
+      "late_arrival": "logical",
+      "affected_marked_exposure": "numeric",
+      "terminal_event": "character",
+      "matched_label": "character",
+      "disposition_policy_id": "character",
+      "disposition_choice": "character",
+      "disposition_basis": "character",
+      "mark_source": "character",
+      "mark_source_ts_utc": "POSIXct/POSIXt",
+      "mark_age": "integer",
+      "haircut_fraction": "numeric",
+      "position_before": "numeric",
+      "realized_model_pnl": "numeric"
+    },
+    "equity": {
+      "run_id": "character",
+      "ts_utc": "POSIXct/POSIXt",
+      "equity": "numeric",
+      "cash": "numeric",
+      "positions_value": "numeric",
+      "running_max": "numeric",
+      "drawdown": "numeric"
+    },
+    "diagnostics": {
+      "run_id": "character",
+      "diagnostic_seq": "integer",
+      "ts_utc": "POSIXct/POSIXt",
+      "instrument_id": "character",
+      "stage": "character",
+      "outcome": "character",
+      "reason_code": "character",
+      "reasons": "character",
+      "target": "numeric",
+      "quantity": "numeric",
+      "price": "numeric",
+      "mark_source": "character",
+      "mark_age": "integer",
+      "decision_ts_utc": "POSIXct/POSIXt",
+      "execution_ts_utc": "POSIXct/POSIXt",
+      "event_seq": "integer",
+      "target_before_risk": "numeric",
+      "target_after_risk": "numeric",
+      "position_before": "numeric",
+      "position_after": "numeric",
+      "feature_identity": "list",
+      "detail": "list"
+    },
+    "outcomes": {
+      "ts_utc": "POSIXct/POSIXt",
+      "instrument_id": "character",
+      "source": "character",
+      "source_fact_id": "character",
+      "terminal_event": "character",
+      "matched_label": "character",
+      "choice": "character",
+      "basis": "character",
+      "assumption": "character",
+      "assumption_label": "character",
+      "disposition_policy_id": "character",
+      "quantity": "numeric",
+      "price": "numeric",
+      "proceeds": "numeric",
+      "realized_model_pnl": "numeric",
+      "haircut_fraction": "numeric"
+    },
+    "valuation": {
+      "valuation_state": "character[1]",
+      "max_sessions": "integer[1]",
+      "max_sessions_default": "logical[1]",
+      "exhausted": "character[1]",
+      "stale_instrument_sessions": "integer[1]",
+      "stale_instruments": "integer[1]",
+      "longest_stale_age": "integer[1]",
+      "frozen_instrument_sessions": "integer[1]",
+      "frozen_instruments": "integer[1]",
+      "longest_freeze_sessions": "integer[1]",
+      "max_frozen_gross_value": "double[1]",
+      "max_frozen_equity_weight": "double[1]",
+      "frozen_at_end_count": "integer[1]",
+      "frozen_at_end_value": "double[1]",
+      "frozen_at_end_weight": "double[1]",
+      "total_return": "double[1]",
+      "total_return_if_frozen_worthless": "double[1]",
+      "valuation_stop_reason": "character[1]",
+      "valuation_stop_ts_utc": "double[1]",
+      "valuation_stop_instruments": "character[0]",
+      "universe_kind": "character[1]",
+      "universe_id": "character[1]",
+      "membership_declared": "logical[1]",
+      "assumption_backed_families": "character[0]",
+      "assumption_reasons": "character[0]",
+      "history_policy": "list[4]"
+    }
+  },
+  "reopen_parity": {
+    "identical": true,
+    "differing": []
+  },
+  "interrupted_attempt": {
+    "status": "FAILED",
+    "error_msg": "Run interrupted before completion.",
+    "completion_evidence_available": false
+  },
+  "interrupted_identity": {
+    "kind": "run",
+    "run_id": "terminal-resumed",
+    "snapshot_id": "terminal-release-v1",
+    "snapshot_hash": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+    "config_hash": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+    "feature_set_hash": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+    "strategy_source_hash": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+    "strategy_params_hash": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5",
+    "risk_chain_hash": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+  },
+  "rollback_rows": {
+    "diagnostics": 0,
+    "ledger_events": 0,
+    "equity_curve": 0,
+    "run_completion": 0
+  },
+  "resumed_identity": {
+    "kind": "run",
+    "run_id": "terminal-resumed",
+    "snapshot_id": "terminal-release-v1",
+    "snapshot_hash": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+    "config_hash": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+    "feature_set_hash": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745",
+    "strategy_source_hash": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+    "strategy_params_hash": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5",
+    "risk_chain_hash": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+  },
+  "equity_run_ids": {
+    "straight": "terminal-straight",
+    "reopened": "terminal-straight",
+    "resumed": "terminal-resumed"
+  },
+  "straight_retry_parity": {
+    "identical": true,
+    "differing": []
+  },
+  "assertions": {
+    "reopened outputs differ from the straight run": true,
+    "resumed outputs differ from the straight run": true,
+    "reopened native identity differs from the straight run": true,
+    "resumed native identity differs from the interrupted run": true,
+    "dispositions are not T10, T15, T20 in order": true,
+    "dispositions are not at the terminal pulses": true,
+    "disposition prices 0,60.8431,45.6066 differ from write-off, last close and permissible close 0,60.8431,45.6066": true,
+    "the run did not finish DONE": true,
+    "valuation state is not frozen": true,
+    "frozen-at-end count is not 1": true,
+    "frozen-at-end value differs from the T25 position times its last close": true,
+    "longest freeze is not the 38-session T05 freeze": true,
+    "frozen instrument-sessions are not T05 38 + T10 26 + T25 21": true,
+    "the T10 write-off is not labeled as an assumed default": true,
+    "the result warning is missing": true,
+    "terminal quantities or proceeds differ": true,
+    "missing or repeated postings": true,
+    "equity clock differs": true,
+    "wrong frozen value": true,
+    "missing T10 warning": true,
+    "T05 freeze or recovery differs": true,
+    "T30 gap differs": true,
+    "wrong frozen sessions at write-off or end": true,
+    "wrong execution refusals": true,
+    "wrong sizing at session 1": true,
+    "wrong sizing at session 127": true,
+    "fill outside next open": true
+  },
+  "comparison": {
+    "pin": "E:/ledgr-tmp/ldg3463/clone-ebc9cb24a/dev/bench/v0_2_2_long_window_regression/evidence/terminal_release/expected.json",
+    "pin_commit_blob": "f2563a8c7822d37390eaf62149a9eda002f3ed49",
+    "identity_fields": [
+      {
+        "arm": "straight",
+        "field": "strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+        "equal": false
+      },
+      {
+        "arm": "straight",
+        "field": "config_hash",
+        "pin": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+        "observed": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd",
+        "equal": false
+      },
+      {
+        "arm": "reopened",
+        "field": "strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+        "equal": false
+      },
+      {
+        "arm": "reopened",
+        "field": "config_hash",
+        "pin": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+        "observed": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd",
+        "equal": false
+      },
+      {
+        "arm": "interrupted",
+        "field": "strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+        "equal": false
+      },
+      {
+        "arm": "interrupted",
+        "field": "config_hash",
+        "pin": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+        "observed": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+        "equal": false
+      },
+      {
+        "arm": "resumed",
+        "field": "strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb",
+        "equal": false
+      },
+      {
+        "arm": "resumed",
+        "field": "config_hash",
+        "pin": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+        "observed": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708",
+        "equal": false
+      }
+    ],
+    "snapshot": {
+      "pin": {
+        "snapshot_id": "terminal-release-v1",
+        "snapshot_hash": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "status": "SEALED"
+      },
+      "observed": {
+        "snapshot_id": "terminal-release-v1",
+        "snapshot_hash": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+        "status": "SEALED"
+      },
+      "arm_roots": {
+        "straight": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+        "reopened": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+        "interrupted": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc",
+        "resumed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      }
+    },
+    "payload_schema": {
+      "identical": true,
+      "differences": null,
+      "observed": {
+        "kind": "object",
+        "keys": {
+          "snapshot": {
+            "kind": "object",
+            "keys": {
+              "snapshot_id": {
+                "kind": "character",
+                "length": 1
+              },
+              "snapshot_hash": {
+                "kind": "character",
+                "length": 1
+              },
+              "status": {
+                "kind": "character",
+                "length": 1
+              }
+            }
+          },
+          "native_identities": {
+            "kind": "object",
+            "keys": {
+              "straight": {
+                "kind": "object",
+                "keys": {
+                  "kind": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "run_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "config_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "feature_set_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_source_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_params_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "risk_chain_hash": {
+                    "kind": "character",
+                    "length": 1
+                  }
+                }
+              },
+              "reopened": {
+                "kind": "object",
+                "keys": {
+                  "kind": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "run_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "config_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "feature_set_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_source_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_params_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "risk_chain_hash": {
+                    "kind": "character",
+                    "length": 1
+                  }
+                }
+              },
+              "interrupted": {
+                "kind": "object",
+                "keys": {
+                  "kind": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "run_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "config_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "feature_set_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_source_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_params_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "risk_chain_hash": {
+                    "kind": "character",
+                    "length": 1
+                  }
+                }
+              },
+              "resumed": {
+                "kind": "object",
+                "keys": {
+                  "kind": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "run_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_id": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "snapshot_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "config_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "feature_set_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_source_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "strategy_params_hash": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "risk_chain_hash": {
+                    "kind": "character",
+                    "length": 1
+                  }
+                }
+              }
+            }
+          },
+          "outputs": {
+            "kind": "object",
+            "keys": {
+              "status": {
+                "kind": "character",
+                "length": 1
+              },
+              "stop_reason": {
+                "kind": "null",
+                "length": 0
+              },
+              "events": {
+                "kind": "array",
+                "items": [
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  }
+                ]
+              },
+              "equity_rows": {
+                "kind": "integer",
+                "length": 1
+              },
+              "equity": {
+                "kind": "array",
+                "items": [
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  }
+                ]
+              },
+              "diagnostics": {
+                "kind": "object",
+                "keys": {
+                  "decision/recorded/decision_recorded": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "decision/recorded/lifetime_inactive": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "decision/recorded/valuation_frozen": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "execution/filled/": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "execution/no_fill/execution_bar_missing": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "execution/no_fill/insufficient_cash": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "reconciliation/reconciled/affordability_reconciled": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "risk/passed/stale_mark_pass_through": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "sizing/recorded/sizing_liquidation": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "sizing/recorded/sizing_rounded": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "sizing/unavailable/sizing_intent_unavailable": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "valuation/disposed/terminal_disposition": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "valuation/exited/valuation_freeze_exited": {
+                    "kind": "integer",
+                    "length": 1
+                  },
+                  "valuation/frozen/valuation_frozen": {
+                    "kind": "integer",
+                    "length": 1
+                  }
+                }
+              },
+              "valuation": {
+                "kind": "object",
+                "keys": {
+                  "valuation_state": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "stale_instrument_sessions": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "frozen_instrument_sessions": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "frozen_instruments": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "longest_freeze_sessions": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "max_frozen_gross_value": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "max_frozen_equity_weight": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "frozen_at_end_count": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "frozen_at_end_value": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "frozen_at_end_weight": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "total_return": {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  "total_return_if_frozen_worthless": {
+                    "kind": "character",
+                    "length": 1
+                  }
+                }
+              },
+              "terminal_outcomes": {
+                "kind": "array",
+                "items": [
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  }
+                ]
+              },
+              "warning": {
+                "kind": "array",
+                "items": [
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  },
+                  {
+                    "kind": "character",
+                    "length": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "difference_count": 25,
+    "differences": [
+      {
+        "path": "/snapshot/snapshot_hash",
+        "pin": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "observed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      },
+      {
+        "path": "/native_identities/straight/snapshot_hash",
+        "pin": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "observed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      },
+      {
+        "path": "/native_identities/straight/config_hash",
+        "pin": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+        "observed": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd"
+      },
+      {
+        "path": "/native_identities/straight/feature_set_hash",
+        "pin": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+        "observed": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745"
+      },
+      {
+        "path": "/native_identities/straight/strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb"
+      },
+      {
+        "path": "/native_identities/straight/strategy_params_hash",
+        "pin": "e38c4b72ccb64db384abf65d10a5d7f979366c031478f369c7911470793e0d83",
+        "observed": "8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38"
+      },
+      {
+        "path": "/native_identities/straight/risk_chain_hash",
+        "pin": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+        "observed": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+      },
+      {
+        "path": "/native_identities/reopened/snapshot_hash",
+        "pin": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "observed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      },
+      {
+        "path": "/native_identities/reopened/config_hash",
+        "pin": "9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431",
+        "observed": "91e2cec2297deedb1c0e7153722ab58a261c017f1b075d4de5a72affb481d8cd"
+      },
+      {
+        "path": "/native_identities/reopened/feature_set_hash",
+        "pin": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+        "observed": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745"
+      },
+      {
+        "path": "/native_identities/reopened/strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb"
+      },
+      {
+        "path": "/native_identities/reopened/strategy_params_hash",
+        "pin": "e38c4b72ccb64db384abf65d10a5d7f979366c031478f369c7911470793e0d83",
+        "observed": "8a45561fda0732634081485c5a76804647794e34ce0c50ebdf3de39d610cea38"
+      },
+      {
+        "path": "/native_identities/reopened/risk_chain_hash",
+        "pin": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+        "observed": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+      },
+      {
+        "path": "/native_identities/interrupted/snapshot_hash",
+        "pin": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "observed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      },
+      {
+        "path": "/native_identities/interrupted/config_hash",
+        "pin": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+        "observed": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708"
+      },
+      {
+        "path": "/native_identities/interrupted/feature_set_hash",
+        "pin": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+        "observed": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745"
+      },
+      {
+        "path": "/native_identities/interrupted/strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb"
+      },
+      {
+        "path": "/native_identities/interrupted/strategy_params_hash",
+        "pin": "41f505cddad7d5a02043875956c39b29c3283badf2d86ac8caedc673357c1ab0",
+        "observed": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5"
+      },
+      {
+        "path": "/native_identities/interrupted/risk_chain_hash",
+        "pin": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+        "observed": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+      },
+      {
+        "path": "/native_identities/resumed/snapshot_hash",
+        "pin": "871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed",
+        "observed": "f336f523b6fcbe4ab1130ffc8de929135c428098f204efbe5b92bea224ef94cc"
+      },
+      {
+        "path": "/native_identities/resumed/config_hash",
+        "pin": "b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd",
+        "observed": "9b136f51ef5ec034741f6ec6689d6653e10c7bccb5910b93a55595c437944708"
+      },
+      {
+        "path": "/native_identities/resumed/feature_set_hash",
+        "pin": "0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4",
+        "observed": "ce8aa03ebd263289b1a701a00711bbea4f00b27a1ba393e8f0878b83828e3745"
+      },
+      {
+        "path": "/native_identities/resumed/strategy_source_hash",
+        "pin": "42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658",
+        "observed": "233c69d5b8c5a9f529ad031af8f67e7a7a4b9eb94a7d8e36c0c96743acef8ecb"
+      },
+      {
+        "path": "/native_identities/resumed/strategy_params_hash",
+        "pin": "41f505cddad7d5a02043875956c39b29c3283badf2d86ac8caedc673357c1ab0",
+        "observed": "4e55c2cdce5a27fd16435e9562cfa7821c221f9b6ace061b7171af7b27b2c2b5"
+      },
+      {
+        "path": "/native_identities/resumed/risk_chain_hash",
+        "pin": "71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11",
+        "observed": "ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675"
+      }
+    ]
+  },
+  "final_failures": [
+    "Terminal record differs from its oracle"
+  ],
+  "pin_blob_end": "f2563a8c7822d37390eaf62149a9eda002f3ed49"
+}

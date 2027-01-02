@@ -135,8 +135,10 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   source <- s$db_path
   cfg$data$snapshot_db_path <- source
   cfg$db_path <- tempfile(fileext = ".duckdb")
-  invoke <- function(path = source) ledgr:::ledgr_run_config(cfg, run_id = "separate",
-    history_substrate = substrate, snapshot_source = path)
+  invoke <- function(path = source) {
+    ledgr:::ledgr_run_config(cfg, run_id = "separate",
+      history_substrate = substrate, snapshot_source = path)
+  }
   expect_error(invoke(NULL), class = "ledgr_invalid_config")
   expect_error(invoke(cfg$db_path), class = "ledgr_invalid_config")
   expect_error(invoke(""), class = "ledgr_invalid_config")

@@ -100,7 +100,9 @@ ledgr_strategy_compose <- function(root, helpers) {
       }
       if (key %in% path[-1L]) {
         problems <<- c(problems, paste("Helper cycle:", paste(c(path, key), collapse = " -> ")))
-      } else walk(match(key, keys) + 1L, c(path, key))
+      } else {
+        walk(match(key, keys) + 1L, c(path, key))
+      }
     }
     done[i] <<- length(problems) == before
   }
@@ -108,8 +110,10 @@ ledgr_strategy_compose <- function(root, helpers) {
   reached <- sort(keys[!vapply(reports[-1L], is.null, logical(1))], method = "radix")
   parts <- Filter(Negate(is.null), reports)
   preflights <- lapply(parts, `[[`, "preflight")
-  collect <- function(field) sort(unique(c(character(), unlist(lapply(preflights, `[[`, field),
-                                                               use.names = FALSE))), method = "radix")
+  collect <- function(field) {
+    sort(unique(c(character(), unlist(lapply(preflights, `[[`, field),
+                                      use.names = FALSE))), method = "radix")
+  }
   providers <- do.call(c, unname(lapply(parts, `[[`, "providers")))
   providers <- providers[!duplicated(names(providers))]
   providers <- providers[order(names(providers) %||% character(), method = "radix")]
