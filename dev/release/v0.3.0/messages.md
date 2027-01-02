@@ -4193,3 +4193,18 @@ changes an accepted obligation.
    now. Only text work: no R and no render on this machine today, because a second attempt may
    still be approved.
 5. **Plan:** [critical_path.md](critical_path.md) shows the way from the freeze to publication.
+
+## Update 146 (2027-01-02, 13:08) · second and last worker memory window OPEN, at most 90 minutes from now
+
+1. **Authority:** the maintainer approved one second attempt (seventy-second message).
+2. **Cause of the refusal, proven:** two R consoles of the Positron editor. The runner counts them as
+   foreign R processes and was right to refuse. WS3/WS9's start check and mine did not look for
+   that name; both now use the runner's own list.
+3. **Dry run with the real host check:** passed at every check (`launcher-2-130730`). Launcher
+   `memory-window-launch-2.ps1`, `481fc0ac…`; against the first one only the report folder and the
+   dry-run behaviour differ. Campaign branch unchanged at `216452c34`.
+4. **Host at 13:08:** no process of the runner's list, no build or working Codex session, Balanced
+   plan, 27 GB memory free, `run-2` and its log absent.
+5. **WS3/WS9:** start now. One attempt, no retry. Report the start, then the end and the restoration.
+6. **All others:** no Codex session, R or build on this machine until the update that closes it.
+   **WS12:** the slot of update 145 is suspended until then.

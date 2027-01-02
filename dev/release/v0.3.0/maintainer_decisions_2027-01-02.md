@@ -142,3 +142,23 @@ and the `ledgr_dsr()` message.
 
 **What this does not cover.** The H1 worker change (`run_id` left out of two digests), any H1
 window, deletion of leftover store copies, and every approval Cut 74 needs.
+
+# Seventy-second message to the release lead: second attempt at the worker memory measurement (2027-01-02, about 13:06)
+
+After the first attempt was refused at 13:00, the maintainer wrote: "I stopped the positron R
+process". One of two such processes was still running. Asked:
+
+> Do you approve one second attempt at the worker memory measurement today, up to 90 minutes and
+> finished before midnight, and may I stop the remaining Positron R process (28720), or will you
+> close it yourself?
+
+The maintainer answered: "yes".
+
+**As put to the maintainer.** The same measurement. It starts only after a dry run has passed the
+real host check and the release lead has checked it. The maintainer is notified first. No further
+retry. Positron's R stays closed until the end is reported.
+
+**Effect.** The release lead stopped process 28720. Positron started a replacement, which ended
+within half a minute.
+
+**What this does not cover.** A third attempt, H1, and any change to the measurement or its checks.
