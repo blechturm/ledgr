@@ -51,6 +51,15 @@ observed worker active. Intervals merge adjacent positive (previous, current]
 poll windows. Concurrent CPU increments cannot establish instant simultaneity,
 phase coverage or activity between polls. Driver timing is not evidence.
 
+## Under the night runner
+
+The runner starts only the fixed Rscript with an existing script, so the
+sheet calls `observe.R`, which creates a round's folders (`mkdir`) or starts
+`observe.py` with the same arguments and passes its exit status through.
+`make_round_sheet.R` builds the three-round sheet from the two one-launch
+rows. `guard_kill_test.R` shows with the runner's own guard that a cell
+stopped at the time limit leaves no process behind.
+
 ## Limits (independent review, 2027-01-02)
 
 - Worker identity is by count, ancestry and presence, not by the pool's own
