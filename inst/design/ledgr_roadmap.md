@@ -37,6 +37,11 @@ On 2026-12-28 the maintainer scheduled a [private robustness study](#sparse-robu
 from v0.3.1. [Revision 66](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-66)
 keeps the v0.3.0 correction within the existing grid contract.
 
+On 2027-01-02 the maintainer scheduled a bounded [savings plan feasibility
+study](#capital-flow-feasibility) for v0.3.1 and [external capital flows](#external-capital-flows)
+for v0.3.2, starting with deposits. The v0.3.0 scope and qualification
+requirements remain unchanged.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -93,7 +98,7 @@ name commit `7539be45`; its packet is the durable release record.
 | v0.3.0 | In development | Reopen a daily equity backtest and explain a trade or a missed purchase from the record. Keep sealed data, experiments and declared R helpers together in one portable file. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
 
 For the planned sequence after v0.3.0, see [fundamentals](#pit-inputs),
-[corporate actions](#equity-continuity), [factor research](#factor-research),
+[corporate actions and deposits](#equity-continuity), [factor research](#factor-research),
 [external predictions](#external-predictions) and [managed ML](#ml-research).
 
 <a id="next-release"></a>
@@ -692,7 +697,7 @@ measured end-to-end benefits and sustainable verification costs.
 | --- | --- |
 | v0.3.0 | Consolidated single fold and explicit execution ownership. |
 | v0.3.1 | Causal observation and data-extension boundaries, including PIT fundamentals and external regressors. |
-| v0.3.2 | Daily equity settlement and economic continuity extension, then assess fold stability. |
+| v0.3.2 | Extend daily equity settlement and support external deposits, then assess fold stability. |
 | v0.3.3–v0.4.x | Substantial stability of daily equity execution as quantitative research and ML develop. |
 | v0.5.x | Controlled evolution of order lifecycle, execution planning, liquidity and outstanding-order scheduling. |
 | v0.6.x–v0.7.x | Controlled evolution of financing, leverage, account state and instrument-specific economic settlement. |
@@ -1375,6 +1380,20 @@ passes these checks without slowing ordinary runs or sweeps. Defer the API
 if it needs a second decision path, a new execution mode in the loop or a
 redesign of state ownership. Record the findings either way.
 
+<a id="capital-flow-feasibility"></a>
+##### Can a monthly deposit fund a rebalance?
+
+Limit v0.3.1 to one worked example and a short design note. Trace a monthly
+deposit due on a market holiday through the existing calendar, economic
+fold, cash ledger, sizing and return calculations. Identify when the cash
+becomes spendable and how the first eligible decision sees it. Check what
+replay and a walk-forward boundary would need to post it exactly once.
+
+Use the [flat-price example](#external-capital-flows) to distinguish growth
+in wealth from investment performance. Record what can be reused, the
+smallest changes needed and any unresolved accounting choices for v0.3.2.
+Stop there. No implementation, public API or new release gate in v0.3.1.
+
 <a id="indicator-coverage"></a>
 ##### Expand and consolidate technical indicator coverage
 
@@ -1437,7 +1456,7 @@ v0.3.3, then on random and Bayesian hyperparameter searches for
 [private incubation of ledgr.ml](#ml-companion) still starts in v0.3.4.
 
 <a id="equity-continuity"></a>
-#### v0.3.2 · Corporate actions and economic continuity
+#### v0.3.2 · Corporate actions, external capital flows and economic continuity
 
 Extend existing dividend and terminal policies to actual recipient holdings
 for supported stock acquisitions, mixed acquisitions and spin-offs. The
@@ -1465,7 +1484,7 @@ Include behavioural tests for permitted mutations and generated
 Use the exercise, ownership review and extension guide as the first
 substantive test of [fold stability](#fold-stability). Assess whether
 supported acquisitions, mixed consideration, spin-offs, recipient holdings,
-fractional entitlements, basis allocation and the associated valuation and
+fractional entitlements, basis allocation, external deposits and the associated valuation and
 settlement requirements fit the consolidated fold without fundamental
 restructuring while preserving:
 
@@ -1483,6 +1502,37 @@ restructuring while preserving:
 Use the actual extension experience to identify structural deficiencies
 and decide which boundaries are mature enough for the stability period.
 Avoid speculative preparation or abstractions ahead of demonstrated needs.
+
+<a id="external-capital-flows"></a>
+##### External capital flows starting with deposits
+
+Implement dated contributions in the account currency, including a monthly
+savings schedule that resolves to the same dated amounts as an explicit
+table. Keep funding independent of the strategy's decision schedule. Define
+how non-trading days move the posting and order it against settlement,
+valuation and decisions at the same instant. Future deposits cannot fund
+earlier orders. A deposit adds available cash. The strategy decides whether
+to invest it, and ordinary sizing, fees and execution rules apply.
+
+Record deposits separately from opening capital, dividends and trading
+profit in the existing ledger. Include the funding inputs and timing rules
+in run identity. Use the same fold for runs, sweeps and walk-forward studies.
+Verify that recovery, replay and fold transitions preserve each posting
+exactly once and that runs without flows retain their existing behaviour.
+
+Show contributed capital, ending wealth and investment gain separately.
+Use time-weighted returns adjusted for external flows for strategy comparisons
+and derive drawdown, volatility and Sharpe from the adjusted performance
+series. Report the investor's money-weighted return from dated investments
+and ending wealth when a unique annualised rate exists. Explain unavailable
+results when the rate is undefined or ambiguous.
+
+For example, two holdings worth 6,400 and 3,600 become a portfolio worth
+11,000 after a 1,000 deposit. With flat prices and no costs, investment gain
+and portfolio return are both zero. Leaving the cash idle is valid. Buying
+200 of the first holding and 800 of the second restores a 60/40 target
+without selling. Keep further [savings and withdrawal questions](horizon.md#h150)
+open.
 
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research

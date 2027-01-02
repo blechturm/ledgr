@@ -43,10 +43,26 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143 and H146–H149 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143 and H146–H150 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h150"></a>
+### 2027-01-02 [research] How much drift can regular deposits correct?
+
+With [dated deposits](ledgr_roadmap.md#external-capital-flows), how often
+can an investor restore target weights without selling? Compare investing
+each deposit at target weights, directing it to underweight holdings and
+allowing a full rebalance. Hold the deposits, prices, targets and execution
+assumptions fixed. Vary the deposit relative to portfolio value and compare
+drift, turnover, fees and ending wealth. Keep personal policy experiments
+in `ledgr-research`. See the [earlier portfolio design questions](horizon_archive.md#open-093).
+
+What additional rules would withdrawals require when cash is insufficient?
+Keep forced sales, retirement spending, inflation-linked savings, tax-aware
+policies and broader financial planning open until a concrete use case
+justifies extending the deposit model.
 
 <a id="h149"></a>
 ### 2026-12-31 [research] Which economic events matter for an instrument?
