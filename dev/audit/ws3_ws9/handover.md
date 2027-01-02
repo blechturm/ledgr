@@ -5,7 +5,60 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 07:58, 2027-01-02 (newest of all): three comparisons and the memory observer in progress
+## State at 08:40, 2027-01-02 (newest of all): two comparisons finished, private gate and observer in review rounds
+
+Read updates 139 and 140 on the plan branch. No window is open (the
+maintainer's approval covered the morning; the coordinator asks about the
+afternoon).
+
+- **Pin parity on `ebc9cb24a`: finished and confirmed by the coordinator**
+  (update 140). Branch `prep/parity-candidate` `9f68df376`, pushed:
+  0 unowned, 1,041 differences owned by Cuts 65, 72 and 75; the 16 worker
+  cases rerun with workers and equal; `fe_declared` recovered by name, 104
+  keys and 728 values equal.
+- **Dense oracle on `ebc9cb24`: finished** (audit branch `56aae8b32`): all
+  five records equal those on `4bbd890d` apart from the build label; the two
+  unproven owners stay unproven.
+- **Private v0.2.2 comparison.** All six workloads ran. First look (not the
+  record): fills identical in all four single runs, folds identical, row
+  counts equal everywhere; ledger differs only in the order of
+  corporate-action cash postings inside a pulse; equity, cash and metrics
+  differ in last digits; seeds differ. Attribution tests 1 to 4 pass with no
+  exception (operator scripts and their printed counts are committed in the
+  private adapter worktree, `experiments/ledgr-v0.3.0-parity/`): order owned
+  by `e8287b3bd` (WS111), cash rule by `b9fa01adf` (Cut 50), seeds by
+  `b41c7aeea`; no strategy draws random numbers. Sweep rows 1 and 2 and 37
+  walk-forward values: consistent, not proven.
+  Gate: first review NOT SOUND, round 1 (`5ef1dbd`) re-checked NOT SOUND on
+  candidate identity, round 2 (`f8829e4`: candidates keyed by each build's
+  own grid labels, `grid_labels.R`; label files
+  `E:/ledgr-tmp/private-worker-port/grid-labels-{reference,candidate}.csv`)
+  is with the reviewer now (Codex `01a2d52f-3700-72e3-88ab-9244f0d0eccc`,
+  task `E:/ledgr-tmp/gate-review-1/REVIEW_TASK_3.md`, result `review_3.md`).
+  If that is again not sound it goes to the maintainer through the
+  coordinator; no third round by me. If sound: run the gate (nine
+  arguments; detail folder must be new, for example
+  `E:/ledgr-data/reference/v0.3.0-candidate-ebc9cb24/gate-detail-2`), report
+  it with the attribution table beside it; it will print DIFFERS for the
+  ledger order, last digits and seeds.
+- **Observer (M3).** Built; independent review: job peak and ending sound,
+  worker identity NOT SOUND; correction 1 done (exact count, presence);
+  correction 2 running (Codex `01a2d529-305c-7690-bb2a-63fe9b6e86be`, brief
+  `night/codex_task_worker_memory_3.md` in worktree `prep-observer`): free
+  memory and thread counts per poll, presence over the workers' own span,
+  one job per worker count for the private row. I added the wiring mode
+  `private-grid-book-cell` to `night_wiring_inputs.R` there (uncommitted).
+  The change to `measure_private/common.R` (pid and creation time in the
+  grid launch record) is known to the coordinator and named to the
+  maintainer. Trials, shared mode, `E:/ledgr-tmp/worker-memory/trial-2`: the
+  synthetic row passed (2.7 min); the private row in the old three-cell form
+  was running at 08:36. Owed: replay `check` on the trial records, the
+  reviewer's re-check including `capture.py`, one real private cell in the
+  final form, sheet line (one launch per cell; about 25 estimated, 50
+  limit), commit and merge into the campaign branch, launcher and dry run.
+- **H1:** after the gate run that counts.
+
+## State at 07:58, 2027-01-02 (superseded where the section above differs): three comparisons and the memory observer in progress
 
 Authority: plan branch, updates 136 to 139; maintainer's sixty-ninth message
 (one exclusive worker-memory window, approved for the morning only, NOT
