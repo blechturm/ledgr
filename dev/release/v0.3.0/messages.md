@@ -4087,3 +4087,21 @@ changes an accepted obligation.
    sessions at most, WS12 included.
 5. **H1:** start its preparation right after the private comparison. A window needs its own
    authorization.
+
+## Update 140 (2027-01-02, 08:06) · Integrated comparison on the candidate confirmed; private gate in correction round 1
+
+1. **`5bec69a3e` to `ebc9cb24a`, public synthetic fixtures: finished** (`9f68df376`,
+   `candidate_comparison.md`). 747,752 agreements, 1,041 differences, none without an owner.
+   I checked every difference row against its class: 79 rows are new since update 139, none
+   disappeared, and all fit Cuts 65, 72 and 75. The 16 worker cases ran. In `fe_declared`
+   all 104 trades of incomplete candidates are returned when asked for by name, and their
+   728 values equal the recorded ones.
+2. **Not covered, and not to be reported as agreement:** 161,014 cells missing on both sides,
+   14,746 without a comparable endpoint, 1,239 untested raw-table scopes, and the groups in
+   the report's first paragraph, including the 139 open walk-forward differences against
+   the pin.
+3. **Private v0.2.2 comparison: not finished.** The gate review returned NOT SOUND. The
+   corrections are agreed and go back to the same reviewer. This morning's first look is not
+   the record. Ledger order and last digits have likely owners in Cut 57 (`e8287b3bd`) and
+   Cut 50 (`b9fa01adf`), the candidate seeds in `b41c7aeea`. Exact tests are running.
+4. **Codex slots:** the slot of the parity session is free and held for WS12.
