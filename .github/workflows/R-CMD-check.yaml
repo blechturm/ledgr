@@ -123,7 +123,7 @@ jobs:
                .[0] + {leg:"ubuntu-debug-off",debug:"0",coverage:false},
                .[1] + {leg:"windows-as-cran"}, .[2] + {leg:"ubuntu-r-floor"},
                .[0] + {leg:"coverage"}, $floor]' <<< "$matrix")
-          elif [ "$EVENT" = schedule ]; then
+          elif [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ]; then
             matrix=$(jq -c --argjson floor "$floor_leg" '. + [$floor]' <<< "$matrix")
           fi
 
@@ -132,7 +132,7 @@ jobs:
 
   cert-build:
     name: G0 build
-    if: inputs.tier == 'certify'
+    if: inputs.tier == 'certify' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env: {JOB_RECORD: 'g0/*.sha*'}
@@ -141,6 +141,7 @@ jobs:
         uses: actions/checkout@v4
         with: {ref: "${{ env.CANDIDATE }}", persist-credentials: false}
       - name: Pin candidate and evidence
+        if: inputs.tier == 'certify'
         env: {GH_TOKEN: "${{ github.token }}", EVIDENCE: "${{ inputs.evidence }}"}
         run: |
           printf 'Event SHA %s\nWorkflow SHA %s\nWorkflow ref %s\n' "$GITHUB_SHA" "$GITHUB_WORKFLOW_SHA" "$GITHUB_WORKFLOW_REF"
@@ -150,6 +151,12 @@ jobs:
             EVIDENCE=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/evidence/${GITHUB_REF#refs/heads/cert/}" --jq .object.sha)
           fi
           [[ "$EVIDENCE" =~ ^[0-9a-f]{40}$ ]]
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=2 origin "$EVIDENCE"
+          [[ "$(git rev-list --parents -1 "$EVIDENCE")" == "$EVIDENCE $CANDIDATE" ]] || {
+            echo 'Evidence must have the candidate as its sole parent.' >&2
+            exit 1
+          }
           printf 'EVIDENCE_SHA=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
       - &setup-r
         uses: r-lib/actions/setup-r@v2
@@ -163,7 +170,7 @@ jobs:
           R CMD build .
           mkdir g0 && mv ledgr_*.tar.gz g0/
           (pushd g0 >/dev/null; sha256sum ledgr_*.tar.gz > tarball.sha256)
-          printf '%s\n' "$EVIDENCE_SHA" > g0/evidence.sha
+          if [ -n "${EVIDENCE_SHA:-}" ]; then printf '%s\n' "$EVIDENCE_SHA" > g0/evidence.sha; fi
       - name: Upload G0 archive
         uses: actions/upload-artifact@v4
         with: {name: cert-g0, path: g0, if-no-files-found: error}
@@ -194,12 +201,12 @@ jobs:
       - *checkout
       - &download
         name: Download G0 archive
-        if: inputs.tier == 'certify'
+        if: inputs.tier == 'certify' || matrix.config.leg == 'measured-floor'
         uses: actions/download-artifact@v4
         with: {name: cert-g0, path: g0}
       - &verify
         name: Verify G0 archive
-        if: inputs.tier == 'certify'
+        if: inputs.tier == 'certify' || matrix.config.leg == 'measured-floor'
         shell: bash
         working-directory: g0
         run: |
@@ -262,7 +269,7 @@ jobs:
     needs: [plan, cert-build]
     if: "!cancelled() && needs.plan.outputs.run == 'true' && (inputs.tier != 'certify' || needs.cert-build.result == 'success')"
     runs-on: ${{ matrix.config.os }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ matrix.config.leg == 'measured-floor' && 180 || 90 }}
 
     strategy:
       fail-fast: false
@@ -362,16 +369,12 @@ jobs:
         run: |
           floor=dev/bench/v0_2_3_install_floor
           lib="$RUNNER_TEMP/floor-lib"
-          grep -q -- '--restore' "$floor/build_library.R" || { echo "G3 waits for Cut 73 exact restore"; exit 1; }
-          grep -q -- '--archive=' "$floor/run_floor_checks.R" || { echo "G3 waits for archive-only install and README"; exit 1; }
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev libssl-dev libjpeg-dev libpng-dev libicu-dev zlib1g-dev libuv1-dev
           mkdir "$lib"
-          Rscript --vanilla "$floor/build_library.R" --restore "--manifest=$floor/manifest.csv" "--lib=$lib"
+          MAKEFLAGS=-j2 Rscript --vanilla "$floor/build_library.R" --restore "--manifest=$floor/manifest.csv" "--lib=$lib"
           Rscript --vanilla "$floor/verify.R" "--manifest=$floor/manifest.csv" "--lib=$lib"
-          if [ -z "${ARCHIVE:-}" ]; then
-            R CMD build --no-build-vignettes --no-manual .
-            ARCHIVE=$(printf '%s' ledgr_*.tar.gz)
-          fi
-          Rscript --vanilla "$floor/run_floor_checks.R" "--tarball=$ARCHIVE" "--lib=$lib" --out=floor-checks
+          Rscript --vanilla "$floor/run_floor_checks.R" "--root=$PWD" "--tarball=${ARCHIVE:?}" "--lib=$lib" --out=floor-checks
       - *session
       - *evidence
 
@@ -439,7 +442,8 @@ jobs:
     timeout-minutes: 60
     env: {JOB_RECORD: terminal.json}
     steps:
-      - *checkout
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.CANDIDATE }}", fetch-depth: 0, persist-credentials: false}
       - *download
       - *verify
       - *setup-r
@@ -453,9 +457,7 @@ jobs:
           git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --no-tags origin "$evidence"
           Rscript --vanilla tools/check-terminal-evidence.R "$CANDIDATE" "$evidence" terminal.json
       - name: Verify registered records
-        run: |
-          echo "G9 waits for owning reviews to name the applicable records and existing checker invocations."
-          exit 1
+        run: Rscript --vanilla dev/release_tooling/check-records.R
       - *session
       - *evidence
 

@@ -10,7 +10,8 @@ and hash each staged blob. Keep the paired evidence ref pinned.
 | --- | --- |
 | First push | Evidence starts no run. The cert push starts one certification, even for a design-only change. The event, workflow and checkout SHAs agree. G0 pins evidence and uploads one hashed tarball. |
 | Gates and census | There are separate Ubuntu debug on/off, Windows, current-dependency R floor, measured floor and coverage legs, plus minimal, lint, site and terminal jobs. The final job runs on failure and labels the bundle development evidence. No Pages deployment runs. |
-| Pending inputs | G3 names Cut 73 or the archive-install/README interface. Valid synthetic G9 transport reaches the LDG-3463 refusal. Applicable registered records wait for owning reviews and exact checker arguments. |
+| Inputs | Manual mispairing stops before build. Scheduled and manual G3 consume the verified build archive through both installs and check. G9 refuses pending, absent or failed registered records by name. |
+| test-certification.R | Development fixtures pass intact. Refuse missing, failed, cancelled or skipped job, missing step, archive or site hash, terminal binding, wrong candidate or evidence, wrong parent, outside file, changed blob and short manifest separately. |
 | Saved certification records | Omit a leg, skip a step, fail or cancel a leg, or remove or alter G0 separately. The applicable check or G10 refuses. For the hosted native retry, record eligibility first and verify the original G0 ID and hash and both attempts. |
 | Site and terminal | Transfer a site with a dotfile, then edit, add, remove and rename paths separately. G9 refuses wrong parent, boundary or digest. Once LDG-3463 lands, repeat its constructor refusals, command markers, clone equality and record mutation witnesses. |
 

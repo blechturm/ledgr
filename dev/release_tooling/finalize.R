@@ -65,13 +65,23 @@ main <- function() {
   cat(sprintf("Evidence %s\n\nArchive %s\n\nSite SHA-256 %s\n\n", evidence, archive, site_hash))
   valid <- function(value, width) is.character(value) && length(value) == 1L &&
     nchar(value) == width && grepl("^[0-9a-f]+$", value)
-  if (!valid(evidence, 40L) || !valid(substr(archive, 1L, 64L), 64L) || !valid(site_hash, 64L) ||
-      !identical(proof$candidate, sha) || !identical(proof$evidence, evidence) ||
-      !identical(proof$transport$parent, sha) || !length(proof$transport$files) ||
+  if (!valid(substr(archive, 1L, 64L), 64L)) errors <- c(errors, "Missing or invalid archive hash")
+  if (!valid(site_hash, 64L)) errors <- c(errors, "Missing or invalid site hash")
+  if (!valid(sha, 40L) || !identical(proof$candidate, sha) || !identical(proof$transport$parent, sha))
+    errors <- c(errors, "Wrong terminal candidate or parent")
+  if (!valid(evidence, 40L) || !identical(proof$evidence, evidence)) errors <- c(errors, "Wrong terminal evidence")
+  hashes <- function(x) length(x) > 0L && all(nzchar(names(x))) && !is.null(names(x)) &&
+    !anyDuplicated(names(x)) && all(vapply(x, valid, logical(1L), 64L))
+  files <- proof$transport$files
+  required_files <- c("terminal_release.json", "build.json", "build.log", "commands.json",
+                      "fixture.stdout", "fixture.stderr", "checker.stdout", "checker.stderr")
+  if (!hashes(files) || !"manifest.csv" %in% names(files) ||
+      !all(file.path(rep(c("clone-1", "clone-2"), each = 8L), required_files) %in% names(files)) ||
       !valid(proof$pin_blob, 40L) || !valid(proof$transition_blob, 40L) ||
       !identical(unlist(proof$checks), rep("success", 7L)) || length(proof$clones) != 2L ||
-      !all(vapply(proof$clones, function(clone) length(clone$outputs) > 0L && nzchar(clone$compiler), logical(1L)))) {
-    errors <- c(errors, "Missing certification hashes or terminal bindings")
+      !all(vapply(proof$clones, function(clone) hashes(clone$outputs) &&
+        is.character(clone$compiler) && length(clone$compiler) == 1L && nzchar(clone$compiler), logical(1L)))) {
+    errors <- c(errors, "Missing or invalid terminal binding")
   }
   writeLines(errors, "bundle/refusals.txt")
   writeLines(errors)

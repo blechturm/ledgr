@@ -7,6 +7,8 @@ git_output <- function(...) {
   out
 }
 
+extract_blob <- function(blob, path) system2("git", c("cat-file", "blob", blob), stdout = path)
+
 verify_transport <- function(candidate, evidence, out) {
   stopifnot(all(grepl("^[0-9a-f]{40}$", c(candidate, evidence))))
   stopifnot(identical(git_output("rev-parse", "HEAD"), candidate))
@@ -34,7 +36,7 @@ verify_transport <- function(candidate, evidence, out) {
   for (i in seq_along(paths)) {
     path <- file.path(out, paths[i])
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-    if (system2("git", c("cat-file", "blob", blobs[i]), stdout = path) != 0L) stop("Cannot extract evidence blob.")
+    if (extract_blob(blobs[i], path) != 0L) stop("Cannot extract evidence blob.")
   }
   manifest <- read.csv(file.path(out, "manifest.csv"), colClasses = "character", na.strings = NULL,
                        row.names = NULL, check.names = FALSE, fill = FALSE)
@@ -51,8 +53,12 @@ verify_transport <- function(candidate, evidence, out) {
 }
 
 verify_pin_and_transition <- function(candidate, suite) {
-  # LDG-3463 supplies the accepted blob bindings, shared constructor and its refusals.
-  stop("Pin and accepted transition record check waits for LDG-3463.")
+  pin <- file.path(suite$terminal_dir, suite$terminal_pin)
+  record <- file.path(dirname(pin), "identity_transition.json")
+  blob <- function(path) git_output("rev-parse", paste0(candidate, ":", path))
+  stopifnot(identical(blob(record), git_output("hash-object", record)))
+  list(target = suite$terminal_transition_target(".", suite$terminal_dir),
+       pin_blob = blob(pin), transition_blob = blob(record))
 }
 
 verify_clone <- function(out, candidate, version, suite, target) {

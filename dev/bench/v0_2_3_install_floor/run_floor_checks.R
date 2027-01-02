@@ -2,7 +2,7 @@
 #
 # Usage:
 #   Rscript --vanilla dev/bench/v0_2_3_install_floor/run_floor_checks.R \
-#     --lib=C:/Users/maxth/ledgr-wt/m4-libs/lib-min \
+#     --lib=<restored library> \
 #     --tarball=<ledgr_<version>.tar.gz built from the recorded checkout> \
 #     --out=<fresh directory for this run's logs> [--root=<ledgr checkout>]
 #
@@ -52,14 +52,14 @@ steps <- list(
   list(step = "0_library_paths", cmd = rscript, args = c("--vanilla", shQuote(probe)),
        shown = "Rscript --vanilla <probe: cat(.libPaths())>"),
   list(step = "1_r_cmd_install", cmd = r_bin,
-       args = c("CMD", "INSTALL", "--preclean", "-l", shQuote(lib), "."),
-       shown = sprintf("R CMD INSTALL --preclean -l %s .", lib)),
+       args = c("CMD", "INSTALL", "--preclean", "-l", shQuote(lib), shQuote(tarball)),
+       shown = sprintf("R CMD INSTALL --preclean -l %s %s", lib, tarball)),
   list(step = "2_r_cmd_check", cmd = r_bin, dir = out,
        args = c("CMD", "check", "--no-manual", "--no-build-vignettes", shQuote(tarball)),
        shown = sprintf("R CMD check --no-manual --no-build-vignettes %s", tarball)),
   list(step = "3_readme_cold_start", cmd = rscript,
-       args = c("--vanilla", "tools/check-readme-example.R"),
-       shown = "Rscript --vanilla tools/check-readme-example.R")
+       args = c("--vanilla", "tools/check-readme-example.R", shQuote(paste0("--archive=", tarball))),
+       shown = paste0("Rscript --vanilla tools/check-readme-example.R --archive=", tarball))
 )
 
 log <- file(log_path, open = "w", encoding = "UTF-8")
