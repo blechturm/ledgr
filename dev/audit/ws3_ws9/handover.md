@@ -5,7 +5,43 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 14:04, 2027-01-02 (newest of all): worker memory window done, product frozen
+## State at 14:28, 2027-01-02 (newest of all): frozen store rebuilt, recorded H1 set found and assessed
+
+Nothing of mine is running. No window is open. H1: **run nothing before the coordinator
+answers the assessment.**
+
+1. **Rebuild on the frozen commit: DONE, passed.** Record:
+   [frozen_store_rebuild/README.md](frozen_store_rebuild/README.md). Libraries
+   `<home>/ledgr-wt/ws3-ws9-env/lib-e913cfc8` and `lib-research-e913cfc8`; driver and results in
+   `E:/ledgr-tmp/lake-rebuild-e913cfc8`; the store is a new folder named for the frozen commit
+   under the private adapter folder. "Production lake" in the plan means this sealed store,
+   not the canonical vendor file (coordinator, from macro plan lines 342 to 346).
+2. **H1: the recorded set exists.** One folder per H1 record (Cuts 52, 54, 55, 56, 57) in the
+   private data root's scratch folder, named `h1-rev3-<cut>-<base commit>`; each holds
+   `driver.py`, `parity.R`, `reads.R`, `registration.json`, `supplement/h1/h1_worker.R`,
+   `frozen/`. Cut 52's and Cut 56's registration digests equal the public records; every
+   registration pins the five files beside it (`pins_check.R` in my scratchpad, booleans
+   only). Cut 57's arms were base `be7c1d87` and candidate `e9b46a70`, so today's base is
+   Cut 57's candidate. Script copies for reading: `E:/ledgr-tmp/h1-recorded-57` (originals
+   untouched; registration and records never opened).
+3. **Assessment sent (14:27).** The set is reusable. Still needed: the two worker lines that
+   drop `run_id` before the fills and equity digests (maintainer's decision, open): booleans
+   against the Cut 57 record show the base reproduces the recorded economics with the
+   recorded worker, the candidate differs only in those two digests, and with the two lines
+   both arms equal the record. Parameters to replace are literals inside `driver.py` and
+   `parity.R`. Arms must be built in the record folder by the private build script (lib, ext,
+   w1, verified); whether that script runs on the frozen build is not known. The recorded
+   register and measure steps refuse unless High performance and mask `0xFFFF`, so a
+   full-chain rehearsal needs its own slot; I recommended one (about 30 minutes, labels
+   only) and a 45-minute window for the attempt. My drafts in worktree `prep-h1`
+   (`h1_entry.R`, `h1_controls.R`, `h1_window_draft.csv`) are superseded unless the
+   coordinator says otherwise; the controls trial of the draft is dropped.
+4. **Search lesson.** Two of three name searches were void (a typed PowerShell parameter
+   joined the name list into one string; "matches 0" everywhere). A search script is
+   checked against a folder with a known match before its "nothing found" is reported.
+5. Leftover list sent; nothing deleted; deletion is the maintainer's.
+
+## State at 14:04, 2027-01-02 (superseded where the section above differs): worker memory window done, product frozen
 
 1. **Worker memory window: DONE, passed.** Record:
    [worker_memory_window/README.md](worker_memory_window/README.md). Second attempt 13:09:42 to
