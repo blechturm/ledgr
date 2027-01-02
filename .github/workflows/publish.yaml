@@ -2,130 +2,74 @@ name: Publish certified release
 on:
   workflow_dispatch:
     inputs:
-      candidate: {description: Certified candidate SHA, type: string, required: true}
-      certification_run: {description: Certification run ID in this repository, type: string, required: true}
-      attempt: {description: Successful certification attempt, type: string, required: true}
-      evidence: {description: Evidence SHA from the qualification record, type: string, required: true}
-      tarball_sha256: {description: Tarball SHA-256 from the qualification record, type: string, required: true}
-      site_sha256: {description: Site SHA-256 from the qualification record, type: string, required: true}
-      ruleset_sha256: {description: Effective rules SHA-256 from the setup record, type: string, required: true}
-      qualification: {description: Reviewed Markdown qualification record and release notes, type: string, required: true}
-      dry_run: {description: Preview publication commands, type: boolean, default: true}
+      candidate: {description: Certified SHA, required: true, type: string}
+      bootstrap: {description: Reviewed main bootstrap SHA, required: true, type: string}
+      certification_run: {description: Certification run ID, required: true, type: string}
+      attempt: {description: Successful attempt, required: true, type: string}
+      evidence: {description: Evidence commit SHA, required: true, type: string}
+      tarball_sha256: {description: Reviewed archive SHA-256, required: true, type: string}
+      site_sha256: {description: Reviewed site SHA-256, required: true, type: string}
+      bundle_sha256: {description: Reviewed G10 ZIP SHA-256, required: true, type: string}
+      ruleset_sha256: {description: Recorded visible rules SHA-256, required: true, type: string}
+      qualification: {description: Screened Markdown qualification and notes, required: true, type: string}
 permissions: {contents: read, actions: read, pages: read}
+concurrency: publish
 defaults: {run: {shell: bash}}
+env: {GH_TOKEN: "${{ github.token }}", API: "repos/${{ github.repository }}"}
 jobs:
-  publish:
-    if: startsWith(github.ref, 'refs/heads/cert/v')
+  check:
     runs-on: ubuntu-latest
-    environment: release-publication
-    env:
-      GH_TOKEN: ${{ github.token }}
-      CANDIDATE: ${{ inputs.candidate }}
-      RUN: ${{ inputs.certification_run }}
-      ATTEMPT: ${{ inputs.attempt }}
-      EVIDENCE: ${{ inputs.evidence }}
-      TARBALL_SHA: ${{ inputs.tarball_sha256 }}
-      SITE_SHA: ${{ inputs.site_sha256 }}
-      RULESET_SHA: ${{ inputs.ruleset_sha256 }}
-      QUALIFICATION: ${{ inputs.qualification }}
-      DRY_RUN: ${{ inputs.dry_run }}
-      API: repos/${{ github.repository }}
     steps:
-      - name: Verify publisher and certification attempt
+      - &checkout {uses: actions/checkout@v4, with: {fetch-depth: 0, persist-credentials: false}}
+      - &verify
+        name: Verify publisher checkout and saved inputs
+        env: {INPUTS: "${{ toJSON(inputs) }}", SHA: "${{ inputs.candidate }}"}
         run: |
-          [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ && "$EVIDENCE" =~ ^[0-9a-f]{40}$ && "$RUN" =~ ^[1-9][0-9]*$ && "$ATTEMPT" =~ ^[12]$ ]]
-          for digest in "$TARBALL_SHA" "$SITE_SHA" "$RULESET_SHA"; do [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || exit 1; done
-          [[ "$GITHUB_REF" =~ ^refs/heads/cert/v[0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*$ ]]
-          [[ "$GITHUB_WORKFLOW_SHA" = "$CANDIDATE" && "$GITHUB_SHA" = "$CANDIDATE" && -n "${QUALIFICATION//[[:space:]]/}" ]]
-          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/publish.yaml@$GITHUB_REF"
-          endpoint="$API/actions/runs/$RUN/attempts/$ATTEMPT"
-          gh api "$endpoint" | jq -e --arg repo "$GITHUB_REPOSITORY" --arg branch "${GITHUB_REF#refs/heads/}" --arg sha "$CANDIDATE" '
-            .repository.full_name == $repo and .head_repository.full_name == $repo and .head_branch == $branch and .head_sha == $sha and
-            .path == ".github/workflows/certify.yaml" and (.event == "push" or .event == "workflow_dispatch") and
-            .status == "completed" and .conclusion == "success" and .run_attempt == (env.ATTEMPT | tonumber)' >/dev/null
-          gh api "$endpoint/jobs?per_page=100" | jq -e '(.jobs | length) == .total_count and
-            ([.jobs[] | select(.name == "Certify / G10 final")] | length == 1 and
-             all(.[]; .status == "completed" and .conclusion == "success"))' >/dev/null
-      - uses: actions/checkout@v4
-        with: {ref: "${{ inputs.candidate }}", fetch-depth: 0, persist-credentials: false}
-      - name: Verify checkout and retrieve certified artifacts
+          [[ "$GITHUB_REF" == refs/heads/cert/* && "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/publish.yaml@$GITHUB_REF" ]] || { echo "Publisher workflow ref differs"; exit 1; }
+          [[ "$GITHUB_WORKFLOW_SHA" == "$SHA" && "$GITHUB_SHA" == "$SHA" && "$(git rev-parse HEAD)" == "$SHA" ]] || { echo "Publisher workflow or checkout SHA differs"; exit 1; }
+          changes=$(git status --porcelain --ignored) && [[ -z "$changes" ]] || { echo "Publisher checkout changed"; exit 1; }
+          python3 -I dev/release_tooling/publish.py fetch publication "$GITHUB_JOB"
+  release:
+    needs: check
+    environment: release-publication
+    permissions: {contents: write, actions: read, pages: read}
+    runs-on: ubuntu-latest
+    outputs:
+      written: ${{ steps.main.outputs.written || steps.tag.outputs.written }}
+      package: ${{ steps.package.outputs.artifact-id }}
+    steps:
+      - *checkout
+      - *verify
+      - id: package
+        uses: actions/upload-artifact@v4
+        with: {name: github-pages, path: publication/artifact.tar, retention-days: 30, if-no-files-found: error}
+      - id: main
         run: |
-          test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          version=$(sed -n 's/^Version: //p' DESCRIPTION)
-          [[ "$GITHUB_REF" == "refs/heads/cert/v$version-"* ]]
-          gh run download "$RUN" -n cert-g0 -n cert-site -n "cert-evidence-$ATTEMPT" -D publication
-          archive="publication/cert-g0/ledgr_$version.tar.gz"
-          printf '%s  %s\n' "$TARBALL_SHA" "$archive" | sha256sum -c
-          bundle="publication/cert-evidence-$ATTEMPT"
-          g0="$bundle/jobs/cert-job-1-cert-build-job/g0"
-          printf '%s\n' "$EVIDENCE" | cmp - "$g0/evidence.sha"
-          cmp publication/cert-g0/tarball.sha256 "$g0/tarball.sha256"
-          grep -Fx "Site SHA-256 $SITE_SHA" "$bundle/summary.md"
-          mkdir publication/site
-          tar -xf publication/cert-site/site.tar -C publication/site
-          printf '%s\n' "$QUALIFICATION" > publication/qualification.md
-          printf 'ARCHIVE=%s\nTAG=v%s\n' "$archive" "$version" >> "$GITHUB_ENV"
-      - name: Verify site identity
-        working-directory: publication/site
-        run: |
-          test -f index.html
-          test -z "$(find . ! -type d ! -type f -print -quit)"
-          LC_ALL=C find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1 | grep -Fx "$SITE_SHA"
-      - name: Verify evidence parent and effective rules
-        run: |
-          gh api "$API/git/commits/$EVIDENCE" | jq -e '.sha == env.EVIDENCE and [.parents[].sha] == [env.CANDIDATE]' >/dev/null
-          trap 'echo "::error::Incomplete ruleset read with the automatic GitHub token. Publication stopped." >&2' ERR
-          gh api --paginate --slurp "$API/rulesets?includes_parents=true" | jq -er '
-            [.[][]] | if length > 0 and all(.[]; (.id | type) == "number") then .[].id else error("Incomplete ruleset list") end' > publication/rulesets
-          while read -r id; do
-            gh api "$API/rulesets/$id?includes_parents=true" | jq -ce '
-              select((.conditions | type) == "object" and (.rules | type) == "array" and (.bypass_actors | type) == "array") |
-              {id,name,target,source_type,source,enforcement,bypass_actors,conditions,rules}'
-          done < publication/rulesets > publication/rules.jsonl
-          gh api --paginate --slurp "$API/rules/branches/main" | jq '[.[][]] | sort_by(.ruleset_id,.type)' > publication/main-rules.json
-          protection=$(gh api "$API/branches/main" | jq -r '.protection.enabled')
-          case "$protection" in
-            true) gh api "$API/branches/main/protection" | jq -e 'select(has("url")) | walk(if type == "object" then del(.url) else . end)' ;;
-            false) echo null ;;
-            *) false ;;
-          esac > publication/main-protection.json
-          jq -sS '{main_rules:.[0],main_protection:.[1],rulesets:(.[2:] | sort_by(.id))}' publication/{main-rules.json,main-protection.json,rules.jsonl} > publication/effective-rules.json
-          trap - ERR
-          printf '%s  %s\n' "$RULESET_SHA" publication/effective-rules.json | sha256sum -c
-      - name: Verify destination refs and Pages admission
-        run: |
-          main=$(gh api "$API/git/ref/heads/main" --jq .object.sha)
-          git merge-base --is-ancestor "$main" "$CANDIDATE"
-          gh api --paginate --slurp "$API/git/matching-refs/tags/$TAG" |
-            jq -e 'all(.[][]; .ref != ("refs/tags/" + env.TAG))' >/dev/null
-          branch="${GITHUB_REF#refs/heads/}"
-          policy=$(gh api "$API/environments/github-pages" | jq -r 'if has("deployment_branch_policy") then
-            .deployment_branch_policy | if . == null then "all" elif .protected_branches and (.custom_branch_policies == false) then "protected"
-            elif .custom_branch_policies and (.protected_branches == false) then "custom" else error("Incomplete Pages policy") end
-            else error("Missing Pages policy") end')
-          if [ "$policy" = protected ]; then
-            gh api "$API/branches/$branch" --jq .protected | grep -Fx true
-          elif [ "$policy" = custom ]; then
-            gh api --paginate --slurp "$API/environments/github-pages/deployment-branch-policies" | jq -er '
-              [.[] | .branch_policies[]] as $p | if ($p | length) == .[0].total_count then $p[] | select(.type == "branch") | .name
-              else error("Incomplete Pages policies") end' > publication/pages-patterns
-            admitted=false
-            while IFS=/ read -r prefix suffix; do
-              [[ -n "$suffix" && cert == $prefix && "${branch#cert/}" == $suffix ]] && admitted=true
-            done < publication/pages-patterns
-            "$admitted"
+          if ! grep -Fxq "$GITHUB_SHA" publication/main.sha; then
+            gh api -X PATCH "$API/git/refs/heads/main" -f sha="$GITHUB_SHA"
+            echo written=true >> "$GITHUB_OUTPUT"
           fi
-          pages=$(gh api "$API/pages" | jq -er 'select(.build_type == "workflow") | .html_url | select(startswith("https://"))')
-          printf 'PAGES_URL=%s\n' "$pages" >> "$GITHUB_ENV"
-      - name: Preview promotion, release, site deployment and read-back
+      - id: tag
         run: |
-          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
-          printf 'git push origin %q\ngit push origin %q\n' "$CANDIDATE:refs/heads/main" "$CANDIDATE:refs/tags/$TAG"
-          printf 'gh release create %q --verify-tag --target %q --notes-file publication/qualification.md %q publication/qualification.md publication/evidence.zip\n' "$TAG" "$CANDIDATE" "$ARCHIVE"
-          printf 'Upload publication/cert-site/site.tar as github-pages, then deploy with actions/deploy-pages.\n'
-          printf 'git ls-remote origin refs/heads/main %q\ngh release view %q\ncurl --fail --location %q\n' "refs/tags/$TAG" "$TAG" "$PAGES_URL"
-          printf 'gh release download %q --pattern %q --dir read-back\nCheck SHA-256 %s and smoke-test the archive with tools/check-readme-example.R.\n' "$TAG" "${ARCHIVE##*/}" "$TARBALL_SHA"
-      - name: Record publication state
-        if: always()
+          gh api -X POST "$API/git/refs" -f ref=refs/tags/v0.3.0 -f sha="$GITHUB_SHA"
+          echo written=true >> "$GITHUB_OUTPUT"
+      - id: release
+        run: gh release create v0.3.0 --verify-tag --target "$GITHUB_SHA" --notes-file publication/assets/qualification.md publication/assets/*
+      - {id: readback, run: python3 -I dev/release_tooling/publish.py fetch publication readback}
+      - if: always()
         run: |
-          printf 'Run state: %s\n\nOutstanding: fast-forward main, tag, Release, Pages, read-back and smoke.\n' "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Only success confirms completion. All other writes remain outstanding or require inspection." >> "$GITHUB_STEP_SUMMARY"
+          echo "main ${{ steps.main.outcome }}, tag ${{ steps.tag.outcome }}, Release ${{ steps.release.outcome }}, read-back ${{ steps.readback.outcome }}, website outstanding" >> "$GITHUB_STEP_SUMMARY"
+  website:
+    needs: release
+    if: always() && needs.release.outputs.written == 'true'
+    environment: github-pages
+    permissions: {contents: read, actions: read, pages: write, id-token: write}
+    runs-on: ubuntu-latest
+    env: {PACKAGE: "${{ needs.release.outputs.package }}"}
+    steps:
+      - *checkout
+      - *verify
+      - {id: deploy, uses: actions/deploy-pages@v4}
+      - if: always()
+        run: echo "Website deployment ${{ steps.deploy.outcome }}. Unconfirmed deployment stays outstanding." >> "$GITHUB_STEP_SUMMARY"

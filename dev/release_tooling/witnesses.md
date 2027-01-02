@@ -11,7 +11,7 @@ and hash each staged blob. Keep the paired evidence ref pinned.
 | First push | Evidence starts no run. The cert push starts one certification, even for a design-only change. The event, workflow and checkout SHAs agree. G0 pins evidence and uploads one hashed tarball. |
 | Gates and census | There are separate Ubuntu debug on/off, Windows, current-dependency R floor, measured floor and coverage legs, plus minimal, lint, site and terminal jobs. The final job runs on failure and labels the bundle development evidence. No Pages deployment runs. |
 | Pending inputs | G3 names Cut 73 or the archive-install/README interface. Valid synthetic G9 transport reaches the LDG-3463 refusal. Applicable registered records wait for owning reviews and exact checker arguments. |
-| Isolated negative runs | Plant one omitted leg, skipped step, failed or cancelled leg, or missing/altered G0 upload. The applicable check or G10 refuses. For an eligible native retry, record the disposition first and verify the original G0 ID and hash and both attempts. |
+| Saved certification records | Omit a leg, skip a step, fail or cancel a leg, or remove or alter G0 separately. The applicable check or G10 refuses. For the hosted native retry, record eligibility first and verify the original G0 ID and hash and both attempts. |
 | Site and terminal | Transfer a site with a dotfile, then edit, add, remove and rename paths separately. G9 refuses wrong parent, boundary or digest. Once LDG-3463 lands, repeat its constructor refusals, command markers, clone equality and record mutation witnesses. |
 
 At cut review, reconcile the independently enumerated obligations, job names,
@@ -22,9 +22,20 @@ The qualification record retains owning reviews for H1, rule-4, rule-5,
 Sharadar and triggered WSL. Wire only the applicable existing hosted checkers
 once their owning reviews identify the records and commands. The separate
 disposable-repository rehearsal covers protected approval, the agent-client
-boundary, publisher and artifact refusals, all six ruleset outcomes, actual
-promotion through site deployment, interruption and recovery, timings and
-unchanged production state. The current publisher only previews.
+boundary, all six ruleset outcomes, ordered writes, timings and unchanged
+production state. Refuse an edited publisher and an existing tag before
+approval. Deny Pages during approval and verify zero writes. Reject website
+approval after release, inspect the summary and re-run only that job after
+disposition. Verify deployed files including a dotfile, durable attachments,
+clean installation and the README example.
+
+Run test_publish.py for development fixtures. Repeat on saved green rehearsal
+records with the candidate checkout and full Git history. Check an edited
+helper against the workflow guard. Separately change scratch eligibility,
+run success, repository, archive byte, site contents or membership (including
+rename), packaged dotfile, evidence parent, terminal binding, visible rules,
+timestamp, completeness, actor bypass and main ancestry. Each must refuse
+for its own reason. Check main, tag, Release and package again before deploy.
 
 ## Second scratch run (cert/scratch-2, run 52757298424)
 
