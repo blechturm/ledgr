@@ -42,7 +42,22 @@ g9$git_output <- function(cmd, ...) switch(cmd,
   "ls-tree" = character(), "diff-tree" = diff, terminal_git(".", cmd, ...))
 g9$extract_blob <- function(blob, path) as.integer(!file.copy(file.path(tmp, paths[as.integer(blob)]), path))
 proof <- file.path(tmp, "terminal.json")
+refusals <- character()
+verify_transition <- g9$verify_pin_and_transition
+g9$verify_pin_and_transition <- function(candidate, suite) {
+  constructor <- suite$terminal_transition_target
+  suite$terminal_transition_target <- function(repo, script) {
+    withCallingHandlers(constructor(repo, script), error = function(e) {
+      record <- file.path(script, dirname(suite$terminal_pin), "identity_transition.json")
+      edits <- length(jsonlite::read_json(record)$edits)
+      refusals <<- c(refusals, paste(edits, conditionMessage(e)))
+    })
+  }
+  verify_transition(candidate, suite)
+}
 g9$main(c(candidate, evidence, proof))
+stopifnot(length(refusals) == 4L, startsWith(sort(refusals), c("24 LDG-3463 requires exactly 25",
+  "25 LDG-3463 base pin", "25 LDG-3463 old value mismatch", "26 LDG-3463 requires exactly 25")))
 cat("G9 accepted README commands and complete clones, refused wrong base, missing/extra edit and altered old value\n")
 real_git <- g9$git_output
 g9$git_output <- function(cmd, ...) if (cmd %in% c("rev-parse", "hash-object")) evidence else real_git(cmd, ...)

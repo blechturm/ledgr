@@ -61,10 +61,12 @@ jobs:
           if [[ "${{ steps.main.outcome }}" != skipped && -s publication/main.sha ]]; then
             current=$(gh api "$API/git/ref/heads/main" --jq .object.sha) || current=
             tagged=$(gh api "$API/git/ref/tags/v0.3.0" --jq .object.sha) || tagged=
-            if [[ "$current" == "$GITHUB_SHA" ]]; then
+            if [[ "${{ steps.main.outcome }}" == success || "$current" == "$GITHUB_SHA" ]]; then
               if grep -Fxq "$GITHUB_SHA" publication/main.sha; then main=unchanged; else main=promoted written=true; fi
             fi
-            if [[ "${{ steps.tag.outcome }}" != skipped && "$tagged" == "$GITHUB_SHA" ]]; then tag=created written=true; fi
+          fi
+          if [[ "${{ steps.tag.outcome }}" == success || ( "${{ steps.tag.outcome }}" != skipped && "$tagged" == "$GITHUB_SHA" ) ]]; then
+            tag=created written=true
           fi
           echo "written=$written" >> "$GITHUB_OUTPUT"
           echo "main $main, tag $tag, Release ${{ steps.release.outcome }}, read-back ${{ steps.readback.outcome }}, website outstanding" >> "$GITHUB_STEP_SUMMARY"
