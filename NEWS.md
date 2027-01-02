@@ -490,6 +490,24 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   gone: the pulse diagnostic staging-capacity refusal and the equity-record
   capacity refusal.
 
+## Measured costs
+
+- Saving many short runs one after another is slower than in v0.2.2. In a
+  series of 100, each run took 0.64 s compared with 0.38 s. Each saved run
+  pays this fixed cost once, outside the fold. The cause is not yet known.
+  Use `ledgr_sweep()` to compare many candidates.
+- One saved run of a Schur study took about 90 ms longer than on an earlier
+  0.3.0 development build (`19c05266`). The fold itself showed no confirmed
+  slowdown.
+- The first `ledgr_snapshot_open(verify = TRUE)` in a fresh session takes
+  longer than on another 0.3.0 development build (`be7c1d87`). The median
+  paired differences were +15.3 ms for tiny synthetic bars, +16.0 ms for tiny
+  synthetic facts, +476.0 ms for 800,000 synthetic facts, +7.1 ms for
+  Sharadar with default threads and +10.9 ms for Sharadar with one thread.
+- The two comparisons with development builds do not describe a change since
+  v0.2.2. All timings come from one Windows machine. Results and economics
+  did not change because of these costs.
+
 ## Other changes
 
 - Workaround for a DuckDB 2.0.1 storage fault. DuckDB 2.0.1 can write a
