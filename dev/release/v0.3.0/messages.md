@@ -4177,3 +4177,19 @@ changes an accepted obligation.
    author-day figures. Add the `ledgr_dsr()` message: the refusal is right, its wording misleads,
    correction in v0.3.1.
 7. **Reconstruction memory:** closed on the existing evidence, without any claim of a bounded workspace.
+
+## Update 145 (2027-01-02, 13:03) · memory window closed: the attempt was refused at 13:00 and measured nothing
+
+1. **What happened:** the runner's own host check refused the start at 13:00:31 with "foreign R
+   process". All three rounds were skipped. No store copy, no measurement, no change to the host.
+   `run-1` stays as the record. I read its check, step and action files.
+2. **A missed warning:** the dry run had already recorded the same observation. Its host check was
+   simulated as passing, and the reading was put down to another job. Neither WS3/WS9 nor I
+   treated it as open. From now on a dry run counts only if the real observation reads "pass".
+3. **WS3/WS9:** find which process was counted, draft the smallest fix without weakening the rule,
+   and repeat the dry run with the real host check. **No second start** without the maintainer's
+   decision. The H1 script search may start, reading only.
+4. **WS12:** the exclusive period is over. Your revision slot (updates 143 and 144, item 6) is open
+   now. Only text work: no R and no render on this machine today, because a second attempt may
+   still be approved.
+5. **Plan:** [critical_path.md](critical_path.md) shows the way from the freeze to publication.
