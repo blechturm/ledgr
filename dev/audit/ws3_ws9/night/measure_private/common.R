@@ -145,7 +145,10 @@ measure_schedule <- function(a, script) {
       launched <- measure_worker(script, args, a[2], a[4], "2.0.0", scratch, result, max_minutes = limits[1], max_gib = limits[2])
       x <- launched$result
       utils::write.csv(data.frame(row, status = launched$status, wall_seconds = launched$wall_seconds,
-        selection_reference = if (!phase && basename(script) == "walk-forward.R") measure_selection_reference() else "not_applicable", pid = if (phase && !is.null(x)) x$pid else 0L, created = if (phase && !is.null(x)) sprintf("%.17g", as.numeric(x$created)) else "0"), paste0(result, ".launch.csv"), row.names = FALSE)
+        selection_reference = if (!phase && basename(script) == "walk-forward.R") measure_selection_reference() else "not_applicable",
+        pid = if ((phase || grid_mode) && !is.null(x)) x$pid else 0L,
+        created = if ((phase || grid_mode) && !is.null(x)) sprintf("%.17g", as.numeric(x$created)) else "0"),
+        paste0(result, ".launch.csv"), row.names = FALSE)
     }
     launch <- read.csv(paste0(result, ".launch.csv"), stringsAsFactors = FALSE)
     if (nrow(launch) == 1L && launch$status != 0L) {
