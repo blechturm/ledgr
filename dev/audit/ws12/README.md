@@ -2,9 +2,21 @@
 
 ## January 2 · NEWS and documentation cut proposal
 
-Floating slot in use from 10:59 CET under updates 131, 135 and 140.
-One session on `c5c2da2b9` for the measured costs and stage E proposal.
-No R, measurements or rendering.
+**Hand-back to the lead.** Floating slot 10:59–11:05 CET on January 2,
+released on push. Updates 131, 135 and 140. One session on `c5c2da2b9`.
+No measurements, R, render, product edits or shared-file changes.
+
+- [NEWS text for figure check and insertion](shared-copy.md#saving-runs-and-opening-verified-snapshots)
+  uses only update 131. The short runs compare with v0.2.2, Schur with
+  `19c05266`, first verified opening with `be7c1d87`. The current
+  [sweep guide](../../../vignettes/sweeps.qmd) confirms that evaluating
+  a grid does not commit a run per candidate. No causal attribution.
+- [Stage E proposal](docs_cut_proposal.md) covers 28 current sources,
+  the conditional Strategy Patterns split, help and release checks.
+  Checked the source list, 15 direct help mappings and local link paths.
+  Reconcile M1’s outstanding README lines 66–72 and the manual’s earlier
+  hash rules before publication. Independent cut review and maintainer
+  acceptance remain outstanding. The final render waits for freeze.
 
 ## January 1 · documentation refresh
 

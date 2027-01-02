@@ -161,7 +161,7 @@ remains with the lead.
 These operations took longer in v0.3.0. Results and economics were
 unchanged in the measured comparisons.
 
-- In a series of 100 short saved runs, each run took 0.64 s in v0.3.0
+- In a series of 100 short saved runs, time per run was 0.64 s in v0.3.0
   versus 0.38 s in v0.2.2. Each saved run pays a fixed cost outside
   the simulation loop. To explore many candidates, use `ledgr_sweep()`
   and promote the ones you want to record as individual runs.
