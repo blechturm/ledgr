@@ -4000,3 +4000,34 @@ Source: [sixty-eighth message](maintainer_decisions_2027-01-02.md).
    `c5c2da2b9`; the product text and code equal `f06569dab`.
 5. **WS3/WS9:** a one-page plan for the four memory items, as asked by message. They are
    the last measurements owed before the release. No implementation before my answer.
+
+## Update 136 (2027-01-02, 01:06) · WS3/WS9: parity on the candidate first, memory preparation, no new timing
+
+Answer to the memory plan. Nothing here opens an exclusive window, and nothing here
+changes an accepted obligation.
+
+1. **Parity on the release candidate comes first.** The last complete comparison ran on
+   `5bec69a3e`. Since then 38 files under `R/`, `DESCRIPTION` and `NAMESPACE` changed up to
+   `ebc9cb24a`. Repeat the integrated comparison for `ebc9cb24a` against `5bec69a3e` with
+   the existing launcher, recipes and comparator, and reuse the recorded pin and
+   `40343f75` results. Authority: the maintainer's message of 2026-12-30 ("Proceed with
+   the required integrated parity comparison"). Shared machine, public workloads. Return
+   every difference with its owner; an unowned one comes back to me at once. State first
+   how long it takes and which of the 2026-12-30 groups it repeats or leaves out.
+2. **H1 memory record: prepare.** The baseline is `e9b46a70`, decided by the maintainer in
+   campaign revision 4 (Q1). Do the installs, input builds, state files, controls and the
+   draft registration. Binding attempts need the maintainer's authorization.
+3. **Worker memory (M3): prepare the observer for a memory-only window** on G1 and G3 at
+   100 candidates with 1, 2 and 4 workers, with the overlap evidence of Q8. Both outcomes
+   need this part. Do not build the neutrality check or the 16-slot compatibility record
+   yet: they served sampling beside timed grids, and those grids have run unsampled. I ask
+   the maintainer whether the accepted fallback window replaces them.
+4. **Reconstruction (Q11): build nothing.** The thirty-third message and revision 69 of the
+   macro plan withdrew the separate workspace proof. `reconstruction_peak` passed on
+   2027-01-01 with both sizes, both workflows and two repetitions, and records process
+   peaks and output sizes. My list behind the fifty-fifth message still named it; I ask
+   the maintainer to confirm that nothing is owed.
+5. **Codex:** one session at a time for you today. Parity on Sol medium, attribution of an
+   unexplained difference on Astra high, the observer on Astra medium. Usual boundary
+   sentence in every brief.
+6. A separate results file for windows A to C is not needed; your handover table is enough.
