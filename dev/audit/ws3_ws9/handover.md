@@ -5,7 +5,51 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 11:06, 2027-01-02 (newest of all): waiting for the maintainer on four points; H1 arms ready
+## State at 11:23, 2027-01-02 (newest of all): gate change in review, memory window prepared and closed
+
+Maintainer's seventieth message (plan branch, update 141, `9f81be934`):
+gate change, observer limit, the `common.R` change and one memory window
+approved. Not approved: the H1 worker change and any H1 window.
+
+1. **Gate.** Change committed locally in the private adapter worktree
+   (`638bb49`): in `grid_rows()` key and grid row are one-to-one within a
+   fold; the selected key is looked up among that fold's train keys. Demo 25
+   of 25 (two new cases). Focused review running: Codex `01a2d52f-...`, task
+   `E:/ledgr-tmp/gate-review-1/REVIEW_TASK_4.md`, files in `round-3`,
+   deliverable `review_4.md`. On `SOUND`: ONE comparison run with the nine
+   arguments of the gate's header into a new detail folder
+   (`.../v0.3.0-candidate-ebc9cb24/gate-detail-3`), console to
+   `E:/ledgr-tmp/private-worker-port/gate-run-3.out.txt`; the earlier record
+   (`gate-run-2.out.txt`, `gate-detail-1`, `-2`) stays untouched. Any other
+   verdict: no further change, send it to the coordinator (the maintainer
+   decides). Report: exit status, record path, the two walk-forward lines,
+   and per difference the count, largest size and proven or unproven owner.
+2. **Memory window, NOT OPEN.** Merge `216452c34` on
+   `audit/ws3-ws9-campaign` (pushed). Launcher
+   `E:/ledgr-tmp/night-prep/campaign-launch/memory-window-launch.ps1`,
+   SHA-256 `6a16005944d16850c16c18a9e66bc492acda7727f201dba513c0c7bf9d6b2326`.
+   Scheduler dry run done and checked by the coordinator (report
+   `E:/ledgr-tmp/night-prep/memory-window-dry/launcher-112129`). **No edit
+   to the launcher and no commit on the campaign branch before the window**,
+   or the dry run is repeated. The window opens only by the coordinator's
+   numbered update; earliest start 13:00, latest end midnight, one attempt,
+   no retry. Before it: reviewer ended, nothing of mine running, R count 0,
+   and a message to the coordinator saying so. Start:
+   `window-start.ps1 -Name <ledgr-...> -Launcher <launcher> -Sha256 <digest>
+   -Log E:/ledgr-tmp/night-prep/campaign-launch/memory-window-task.log
+   -Head 216452c34d39c9ca821114ec5fb70d42cc3d6859
+   -Report E:/ledgr-tmp/night-prep/memory-window/run-1` (as for window C).
+   During the window both sessions idle. Hand-back: exit code, row verdicts,
+   start and end, surviving processes, power plan, affinity; every launch
+   and the largest peak per cell, no averages; no deletion (list only).
+3. **H1.** Twelve-job smoke in shared mode ended as expected
+   (`INVALID_ATTEMPT reason=origin_or_host`, 12 jobs, 12 handshakes, 5.3
+   min; labels only, never read the per-arm figures of a smoke). Drafts,
+   uncommitted, in worktree `prep-h1` (`prep/h1-row`): `night/h1_entry.R`,
+   `night/h1_window_draft.csv`. Still owed: the controls row ahead of the
+   attempt row in the same campaign, the real registration after the freeze.
+
+## State at 11:06, 2027-01-02 (superseded where the section above differs): waiting for the maintainer on four points; H1 arms ready
 
 Nothing of mine is running. No window is open. **Do not issue `rm` from the
 shell: it waits for a permission prompt and stalls the session (this cost
