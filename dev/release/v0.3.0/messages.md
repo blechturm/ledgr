@@ -4208,3 +4208,28 @@ changes an accepted obligation.
 5. **WS3/WS9:** start now. One attempt, no retry. Report the start, then the end and the restoration.
 6. **All others:** no Codex session, R or build on this machine until the update that closes it.
    **WS12:** the slot of update 145 is suspended until then.
+
+## Update 147 (2027-01-02, 14:03) · worker memory measured; window closed; waiting work released
+
+1. **Worker memory: done.** 13:09:42 to 14:01:23. All three rounds of six cells passed, every host
+   check read "pass", the Balanced plan is restored and no R process is left. I read the 18 aggregate
+   files myself; the figures equal WS3/WS9's report.
+
+   | 100 candidates | 1 worker | 2 workers | 4 workers |
+   | --- | ---: | ---: | ---: |
+   | Synthetic grid, whole run, largest of three rounds (GiB) | 0.52 | 0.99 | 1.52 |
+   | Sharadar grid, whole run, largest of three rounds (GiB) | 2.05 | 4.19 | 5.25 |
+   | Sharadar grid, parent process (GiB) | 1.71 | 2.62 | 2.77 |
+   | Sharadar grid, largest single worker (GiB) | 1.71 | 1.08 | 1.08 |
+
+   Peak committed memory. With one worker the parent does the work itself. The parent and worker
+   peaks need not fall at the same moment, so they do not add up to the whole run.
+2. **What it covers:** build `ebc9cb24a`, whose package code is the frozen product's. The plan has no
+   limit for these cells, so this is a disclosure, not a passed gate. The accepted limitation on
+   worker identification stands. It says nothing about H1.
+3. **WS3/WS9:** commit the aggregates-only record with both attempts, then resume the H1 script search.
+   Also send me for the lake rebuild: the command, the expected duration, and whether the present
+   lake is kept, replaced or overwritten. Do not start it.
+4. **WS12:** the exclusive period is over. Your revision slot is open again: one Codex session, text
+   work (updates 143 and 144, item 6).
+5. **Machine:** shared work may run again under the usual rules. No exclusive window is open.

@@ -32,7 +32,7 @@ has listed its tasks; no measured basis for the documentation work exists today.
 | --- | --- | --- |
 | **A. Cut 74 tooling** | Finish the certification checks; build the publisher and its check script; independent review; playbook; census | Codex only. Can start as soon as the window closes and does not wait for documentation |
 | **A2. Rehearsal target** | Disposable repository, its settings, its public markings | **Maintainer's** separate approval. Useful once A is reviewed |
-| **B1. Worker memory** | Window today, 13:00 to 14:30 | Running order set |
+| **B1. Worker memory** | Done on 2027-01-02 at the second attempt (update 147) | Nothing |
 | **B2. H1** | Search for the three scripts; then the `run_id` change in the H1 worker; then one window of about 40 minutes | Search result first; the change and the window need the **maintainer** |
 | **B3. Production lake** | One rebuild on the frozen build, then store checks | WS3/WS9 names the command, the duration and what happens to the present lake. Anything that replaces it goes to the **maintainer** first |
 | **B4. PMwR comparison** | Four rows timed on the frozen build and one control run of about 25 minutes | A short quiet slot on the machine; ledgr-bench. Acceptance of the amendment follows its prerequisites |
