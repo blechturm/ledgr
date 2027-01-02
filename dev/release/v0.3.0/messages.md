@@ -4031,3 +4031,23 @@ changes an accepted obligation.
    unexplained difference on Astra high, the observer on Astra medium. Usual boundary
    sentence in every brief.
 6. A separate results file for windows A to C is not needed; your handover table is enough.
+
+## Update 137 (2027-01-02, 01:11) · WS3/WS9: the private v0.2.2 comparison is decided, port it before H1
+
+1. **The six method choices are decided.** The maintainer accepted all six proposed
+   defaults of `parity/private_worker_port_map.md` on 2026-12-29
+   (`maintainer_decisions_2026-12-29.md`, "Parity scope for the pin outcomes and the
+   private v0.2.2 worker"). Nothing in the port waits for a decision.
+2. **Order of your private-data work:** this port first, then H1. It compares results;
+   H1 compares memory. The release definition of done names both.
+3. **Scope:** the three reader calls, the comparison gate with its committed column list
+   per table, and one disposable long-window store in the candidate's format on the
+   designated private storage. Six workloads, exact numbers, every difference listed with
+   its owner. No production store is rebuilt. Shared machine.
+4. **Checks:** the gate must fail on a changed value and on a missing row before it is
+   trusted. Column lists and the gate get one review by a fresh session on an
+   allow-listed copy with synthetic fixtures. Only screened aggregates leave.
+5. **Dense oracle:** one run on `ebc9cb24a` after the parity session, as agreed.
+6. **State of the four references on the candidate:** v0.2.2 public, eight cells with equal
+   fills and final equity, done on 2027-01-01; pin, running; dense oracle, next; private
+   v0.2.2, port owed.
