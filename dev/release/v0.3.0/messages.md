@@ -4065,3 +4065,25 @@ changes an accepted obligation.
    inside 90 minutes with the host restored. If five launches per cell do not fit, say so
    before the window; the count is fixed before the start.
 5. Trial results stay trial results.
+
+## Update 139 (2027-01-02, 07:49) · WS3/WS9: parity differences confirmed, skipped cases still owed; no afternoon window yet
+
+1. **Differences on the candidate against `5bec69a3e`: confirmed independently.** I checked all
+   962 rows by pattern and read the code changes of the three cuts. Every row shows only its class's own change, and no value
+   of a completed candidate moved. The engine version moves from `feeb7db5` to `26290fb9`,
+   as the Cut 75 review records and the forty-sixth message allows. You need not repeat
+   this owner check.
+2. **The comparison is not finished.** Owed: the 16 skipped worker cases, rerun with workers
+   allowed in the same session, and the `fe_declared` cases listed as unavailable. The 104
+   missing trade keys look like trades of incomplete candidates, which the default reader
+   now leaves out. Name those candidates explicitly and compare the values; do not count
+   them by assumption.
+3. **Worker memory window: the approval covered this morning only.** No exclusive window is
+   open for the afternoon until the maintainer answers me. Prepare as planned. The
+   launches per cell are fixed in the sheet before the start, with a sentence on what one
+   launch per cell can and cannot show.
+4. **Order:** the observer brief and session now, next to the private workloads and the
+   worker rerun. These are untimed, so they may overlap if memory allows. Three Codex
+   sessions at most, WS12 included.
+5. **H1:** start its preparation right after the private comparison. A window needs its own
+   authorization.
