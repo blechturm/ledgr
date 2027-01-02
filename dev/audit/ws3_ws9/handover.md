@@ -5,7 +5,25 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 00:31, 2027-01-02 (newest of all): assessment pushed, private walk-forward trial passed
+## State at 07:58, 2027-01-02 (newest of all): three comparisons and the memory observer in progress
+
+Authority: plan branch, updates 136 to 139; maintainer's sixty-ninth message
+(one exclusive worker-memory window, approved for the morning only, NOT
+open; the coordinator asks about the afternoon). This session was suspended
+from about 01:19 to 07:45. Order: the three comparisons, observer, then H1.
+
+| Work | Where | State |
+| --- | --- | --- |
+| Pin parity on `ebc9cb24a` against `5bec69a3e` | Worktree `<home>/ledgr-wt/prep-parity-candidate`, branch `prep/parity-candidate` (uncommitted: `parity/candidate_comparison.md`, `pin_candidate_run.R`, `pin_candidate_compare.py`, two briefs); scratch `E:/ledgr-tmp/pin-port-all/prep41` | Codex reports 0 unowned, 962 differences owned by Cuts 65, 72, 75; the coordinator confirmed the owners. Owed and running (Codex session `01a2d3ba-66c1-7cf3-81ca-b4692703a3e5` resumed, log `E:/ledgr-tmp/pin-port-all/prep41-codex-2.log`): the 16 worker cases my first brief made it skip, and `fe_declared` (104 trade keys, direct events) |
+| Dense oracle port on the candidate | `parity/dense_port.R <lib-ebc9cb24> <repo root> <out dir>`, under a minute | Not run yet. After the private workloads; compare kinds with the `4bbd890d` list; two owners stay unproven unless the run settles them |
+| Private v0.2.2 comparison | Private adapter worktree `<home>/ledgr-wt/research-adapter-v030`, `experiments/ledgr-v0.3.0-parity/` (`worker.R`, `gate.R`, `column_lists.txt`, `definitions.R`, `gate_demo.R`), local commit `448cc90`, not pushed. Operator scripts `E:/ledgr-tmp/private-worker-port/` (`run-worker.ps1`, `headers.R`, `make_state.R`, `roundtrip_check.R`) | Six defaults accepted 2026-12-29. Round-trip: four strategies admitted. Disposable long-window store built by the candidate, content equal to the v0.2.2 reference (25 keys). Four of six workloads done, row counts equal; `w2_minvar` and `w4_sweep` running. Gate demonstration 7 of 7. No value compared yet. Next: add the sweep's candidate-side columns from the header, commit, run the gate (a first look), fresh-session review of the gate (`E:/ledgr-tmp/gate-review-1`, Astra high, needs a slot), attribute differences; an unowned outcome difference goes to the coordinator at once |
+| Worker-memory observer (M3) | Worktree `<home>/ledgr-wt/prep-observer`, branch `prep/worker-memory-observer`; brief `night/codex_task_worker_memory.md`; Codex Astra medium `01a2d529-305c-7690-bb2a-63fe9b6e86be`, log `E:/ledgr-tmp/worker-memory-codex.log` | Building. Then: my review, one real smoke with workers, an independent review, sheet line with launches per cell, estimate and hard limit inside 90 minutes. Neutrality check and the 16-slot record are dropped for v0.3.0 |
+| H1 | `E:/ledgr-tmp/h1-prep/h1_report.md` | After the private comparison. Baseline `e9b46a70`. Window needs its own authorization |
+
+The coordinator wants a message at: worker rerun result, private first
+look, gate review verdict, observer review verdict, real trial.
+
+## State at 00:31, 2027-01-02 (superseded where the section above differs): assessment pushed, private walk-forward trial passed
 
 Authority: plan branch, update 130 and the coordinator's message of
 2027-01-02, 00:12. Campaign branch `audit/ws3-ws9-campaign` at `38b06c3e1`
