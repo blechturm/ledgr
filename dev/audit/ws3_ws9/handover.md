@@ -5,7 +5,31 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 11:23, 2027-01-02 (newest of all): gate change in review, memory window prepared and closed
+## State at 14:10, 2027-01-02 (newest of all): worker memory window done, product frozen
+
+1. **Worker memory window: DONE, passed.** Record:
+   [worker_memory_window/README.md](worker_memory_window/README.md). Second attempt 13:09:42 to
+   14:01:23, three rounds pass, host restored; closed by release update 147. The first attempt
+   (13:00:30) was refused at preflight: two R consoles of the editor (`ark.exe`), which the
+   runner counts and my start check did not. Rule since then: the start check uses the
+   runner's own name list, the last dry run uses the real host check, and the observed value
+   must read "pass". Nothing is open on this window except the store copies (item 5).
+2. **Product frozen** at `e913cfc86ab01cc5eb8657063c5357e93229a2c4` (release update 144,
+   `product_freeze.md` on the plan branch). Same package code as the measured candidate
+   `ebc9cb24a`. The v0.2.2 comparison is accepted with its limits, verdict `GATE_DIFFERS`, no
+   new v0.2.2 runs.
+3. **H1, still mandatory before publication, against the frozen product.** Open with the
+   maintainer: the worker change (`run_id` left out of two digests) and the window. Asked of
+   me by update 144: find `h1_worker.R`, `parity.R` and `reads.R` of the Cut 52/54/56
+   supplement (found or not, date, digest, match with the record). Then one shared-mode trial
+   of the `h1_controls` row through the runner's path, announced to the coordinator first.
+4. **Asked by the coordinator, not started:** command, duration, disk need and fate of the
+   present lake for a production lake rebuild on the frozen product. Report only.
+5. **Leftover stores, nothing deleted:** three copies of 7.22 GiB under
+   `memory-window/run-2`, the observer trial copies, the parity long-window store and the H1
+   smoke outputs. One list with sizes goes to the coordinator; deletion is the maintainer's.
+
+## State at 11:23, 2027-01-02 (superseded where the section above differs): gate change in review, memory window prepared and closed
 
 Maintainer's seventieth message (plan branch, update 141, `9f81be934`):
 gate change, observer limit, the `common.R` change and one memory window

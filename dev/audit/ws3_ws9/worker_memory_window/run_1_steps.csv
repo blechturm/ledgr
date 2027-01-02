@@ -1,0 +1,4 @@
+"step","campaign","start","end","exit_status","guard_line","verdict","reason"
+"worker_memory_round1","M3","","",,"","skipped","preflight host check failed"
+"worker_memory_round2","M3","","",,"","skipped","preflight host check failed"
+"worker_memory_round3","M3","","",,"","skipped","preflight host check failed"

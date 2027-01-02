@@ -1,0 +1,51 @@
+Task logs of the worker-memory window, 2027-01-02. The user name and the home
+folder are replaced by <user> and <home>; nothing else is changed.
+
+--- first attempt: memory-window-task.log
+    SHA-256 of the original b9bae2e5f3ea0114dd20b1dc95d826dac60ac1699804f9081e367709d0c29d11
+TASK_START 2027-01-02 13:00:30
+TASK_PRIORITY Normal session 1 user <user>
+UNTIL 2027-01-02T14:28:30
+PYTHON_POWERSHELL <home>/miniconda3/python.exe
+PYTHON_R <home>/miniconda3/python.exe
+PYTHON_VERSION Python 3.13.2
+RUNNER_EXIT 2
+LAUNCHER_EXIT 2
+TASK_END 2027-01-02 13:00:33
+
+--- dry run of the second launcher: memory-window-dry-2-task.log
+TASK_START 2027-01-02 13:07:30
+TASK_PRIORITY Normal session 1 user <user>
+UNTIL 2027-01-02T14:35:30
+PYTHON_POWERSHELL <home>/miniconda3/python.exe
+PYTHON_R <home>/miniconda3/python.exe
+PYTHON_VERSION Python 3.13.2
+RUNNER_EXIT 0
+LAUNCHER_EXIT 0
+TASK_END 2027-01-02 13:07:39
+
+--- second attempt: memory-window-task-2.log
+    SHA-256 of the original 9ec48f92efcfa57e6ad61c6916ee253d1fac2318a3212713a5fe88bc03254afe
+TASK_START 2027-01-02 13:09:42
+TASK_PRIORITY Normal session 1 user <user>
+UNTIL 2027-01-02T14:37:42
+PYTHON_POWERSHELL <home>/miniconda3/python.exe
+PYTHON_R <home>/miniconda3/python.exe
+PYTHON_VERSION Python 3.13.2
+RUNNER_EXIT 0
+LAUNCHER_EXIT 0
+TASK_END 2027-01-02 14:01:23
+
+--- foreign-R listings (the runner's probe and ownership walk, night.R lines 225 to 248,
+    run read-only after the launcher's python check; names from timing_r_names)
+13:03:52  ark.exe pid 28720 parent kcserver.exe created 09:39:57  FOREIGN
+          ark.exe pid 85776 parent kcserver.exe created 10:22:01  FOREIGN
+          Rscript.exe (the listing itself)                          owned by the driver
+          FOREIGN_COUNT 2
+13:04:54  ark.exe pid 28720 parent kcserver.exe created 09:39:57  FOREIGN
+          Rscript.exe (the listing itself)                          owned by the driver
+          FOREIGN_COUNT 1
+13:07:18  Rscript.exe (the listing itself)                          owned by the driver
+          FOREIGN_COUNT 0      (directly before the dry run)
+13:07:47  Rscript.exe (the listing itself)                          owned by the driver
+          FOREIGN_COUNT 0      (directly after the dry run)

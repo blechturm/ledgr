@@ -1,0 +1,8 @@
+"order","action","at","detail"
+1,"preflight","2027-01-02T13:09:43+0100","read-only probes"
+2,"until","2027-01-02T13:09:43+0100","2027-01-02T14:37:42+0100"
+3,"window","2027-01-02T13:09:45+0100","High performance; affinity 0xFFFF"
+4,"step:worker_memory_round1","2027-01-02T13:09:47+0100","started"
+5,"step:worker_memory_round2","2027-01-02T13:26:57+0100","started"
+6,"step:worker_memory_round3","2027-01-02T13:44:12+0100","started"
+7,"restore","2027-01-02T14:01:23+0100","Balanced restored"

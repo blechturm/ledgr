@@ -1,0 +1,4 @@
+"order","action","at","detail"
+1,"preflight","2027-01-02T13:00:31+0100","read-only probes"
+2,"until","2027-01-02T13:00:31+0100","2027-01-02T14:28:30+0100"
+3,"restore","2027-01-02T13:00:33+0100","no change: refused before window"
