@@ -4105,3 +4105,22 @@ changes an accepted obligation.
    the record. Ledger order and last digits have likely owners in Cut 57 (`e8287b3bd`) and
    Cut 50 (`b9fa01adf`), the candidate seeds in `b41c7aeea`. Exact tests are running.
 4. **Codex slots:** the slot of the parity session is free and held for WS12.
+
+## Update 141 (2027-01-02, 11:18) · Maintainer approved the gate change, the memory window and the freeze order
+
+1. **WS3/WS9, private v0.2.2 gate:** one narrow change (candidate keys per fold) and its
+   demonstration case, one focused review limited to it, one new comparison run. The first
+   record stays as it is. 13 of 15 tables already have a reviewed result. An unexplained
+   difference returns to the maintainer.
+2. **WS3/WS9, memory window:** merge `8c543892a` into the campaign branch, then the dry run
+   through the scheduler. One window of up to 90 minutes, between 13:00 and midnight, one
+   attempt. **Not open yet:** it opens by a numbered update after my check, and the
+   maintainer is told before it begins.
+3. **Dense comparison on the candidate:** finished (`56aae8b32`). All five records equal
+   those on `4bbd890d` apart from the build label, checked by me. Two owners stay unproven.
+4. **NEWS text on measured costs:** a short Codex session drafts it under the rules of
+   update 131; I check the figures and put it into `NEWS.md`. **WS12:** item 1 of update 131
+   is taken over. Review the text when you start; item 2 stays yours.
+5. **Freeze order:** the freeze is asked for once the comparison and the NEWS text are done.
+   Worker memory and H1 stay mandatory before publication, against the frozen product.
+6. **H1:** preparation goes on. The worker change and the window are not approved yet.
