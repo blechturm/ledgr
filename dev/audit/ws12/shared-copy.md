@@ -155,3 +155,21 @@ Leave the format notice to Cut 64 and the export copy to Cut 65.
 Reconcile the summary wording after WS136. The [standing release
 wording proposal](https://github.com/blechturm/ledgr/blob/5649348a/dev/audit/ws12/README.md#p4-wording-for-the-lead)
 remains with the lead.
+
+## Saving runs and opening verified snapshots
+
+These operations took longer in v0.3.0. Results and economics were
+unchanged in the measured comparisons.
+
+- In a series of 100 short saved runs, each run took 0.64 s in v0.3.0
+  versus 0.38 s in v0.2.2. Each saved run pays a fixed cost outside
+  the simulation loop. To explore many candidates, use `ledgr_sweep()`
+  and promote the ones you want to record as individual runs.
+- A saved run in the handwritten Schur study took about 90 ms longer
+  than in development build `19c05266`. The simulation loop itself
+  showed no confirmed slowdown.
+- For the first `ledgr_snapshot_open(verify = TRUE)` in a fresh session,
+  median paired increases over development build `be7c1d87` were
+  15.3 ms for tiny synthetic bars, 16.0 ms for tiny synthetic facts,
+  476.0 ms for 800,000 synthetic facts, 7.1 ms for Sharadar with default
+  threads and 10.9 ms for Sharadar with one thread.
