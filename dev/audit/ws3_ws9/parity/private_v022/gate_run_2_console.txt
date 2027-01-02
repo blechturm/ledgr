@@ -1,0 +1,79 @@
+w2_article   summary:status     IDENTICAL
+w2_article   summary:pulse_count IDENTICAL
+w2_article   summary:fill_rows  IDENTICAL
+w2_article   summary:equity_rows IDENTICAL
+w2_article   equity             DIFFERS rows 7213; rows with a difference 6734; first at ordered row 277
+    equity                           cells 5140 | not_numeric 0, le_1e-15 5140, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash                             cells 6638 | not_numeric 0, le_1e-15 1227, le_1e-12 5411, le_1e-8 0, gt_1e-8 0
+    running_max                      cells 5365 | not_numeric 0, le_1e-15 5365, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    drawdown                         cells 2290 | not_numeric 0, le_1e-15 226, le_1e-12 2058, le_1e-8 6, gt_1e-8 0
+w2_article   fills              IDENTICAL rows 28540, 10 columns compared
+w2_article   ledger             DIFFERS rows 35208; rows with a difference 3261; first at ordered row 98
+    instrument_id                    cells 3261 | not_numeric 3261, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash_delta                       cells 3259 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3259
+    entitled_quantity                cells 3259 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3259
+    gross_cash_per_parent_unit       cells 3233 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3233
+    affected_marked_exposure         cells 3261 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3261
+w2_minvar    summary:status     IDENTICAL
+w2_minvar    summary:pulse_count IDENTICAL
+w2_minvar    summary:fill_rows  IDENTICAL
+w2_minvar    summary:equity_rows IDENTICAL
+w2_minvar    equity             DIFFERS rows 7213; rows with a difference 6240; first at ordered row 277
+    equity                           cells 3217 | not_numeric 0, le_1e-15 3217, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash                             cells 6201 | not_numeric 0, le_1e-15 2015, le_1e-12 4186, le_1e-8 0, gt_1e-8 0
+    running_max                      cells 3384 | not_numeric 0, le_1e-15 3384, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    drawdown                         cells 2255 | not_numeric 0, le_1e-15 266, le_1e-12 1978, le_1e-8 11, gt_1e-8 0
+w2_minvar    fills              IDENTICAL rows 28609, 10 columns compared
+w2_minvar    ledger             DIFFERS rows 35264; rows with a difference 3241; first at ordered row 98
+    instrument_id                    cells 3241 | not_numeric 3241, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash_delta                       cells 3241 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3241
+    entitled_quantity                cells 3236 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3236
+    gross_cash_per_parent_unit       cells 3213 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3213
+    affected_marked_exposure         cells 3241 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 3241
+w3_changing  summary:status     IDENTICAL
+w3_changing  summary:pulse_count IDENTICAL
+w3_changing  summary:fill_rows  IDENTICAL
+w3_changing  summary:equity_rows IDENTICAL
+w3_changing  equity             DIFFERS rows 7213; rows with a difference 3470; first at ordered row 185
+    equity                           cells 2247 | not_numeric 0, le_1e-15 2247, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash                             cells 3470 | not_numeric 0, le_1e-15 358, le_1e-12 3112, le_1e-8 0, gt_1e-8 0
+    running_max                      cells 210 | not_numeric 0, le_1e-15 210, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    drawdown                         cells 2039 | not_numeric 0, le_1e-15 1133, le_1e-12 904, le_1e-8 2, gt_1e-8 0
+w3_changing  fills              IDENTICAL rows 10703, 10 columns compared
+w3_changing  ledger             DIFFERS rows 11957; rows with a difference 173; first at ordered row 58
+    instrument_id                    cells 173 | not_numeric 173, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash_delta                       cells 173 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 173
+    entitled_quantity                cells 173 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 173
+    gross_cash_per_parent_unit       cells 164 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 164
+    affected_marked_exposure         cells 173 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 173
+w3_full      summary:status     IDENTICAL
+w3_full      summary:pulse_count IDENTICAL
+w3_full      summary:fill_rows  IDENTICAL
+w3_full      summary:equity_rows IDENTICAL
+w3_full      equity             DIFFERS rows 7213; rows with a difference 1869; first at ordered row 777
+    equity                           cells 1179 | not_numeric 0, le_1e-15 1179, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash                             cells 1869 | not_numeric 0, le_1e-15 193, le_1e-12 1676, le_1e-8 0, gt_1e-8 0
+    running_max                      cells 931 | not_numeric 0, le_1e-15 931, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    drawdown                         cells 681 | not_numeric 0, le_1e-15 176, le_1e-12 505, le_1e-8 0, gt_1e-8 0
+w3_full      fills              IDENTICAL rows 10550, 10 columns compared
+w3_full      ledger             DIFFERS rows 11205; rows with a difference 38; first at ordered row 56
+    instrument_id                    cells 38 | not_numeric 38, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    cash_delta                       cells 38 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 38
+    entitled_quantity                cells 38 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 38
+    gross_cash_per_parent_unit       cells 36 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 36
+    affected_marked_exposure         cells 38 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 38
+w4_sweep     summary:candidates IDENTICAL
+w4_sweep     summary:candidates_done IDENTICAL
+w4_sweep     sweep_candidates   DIFFERS rows 4; rows with a difference 4; first at ordered row 1
+    final_equity                     cells 2 | not_numeric 0, le_1e-15 2, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    total_return                     cells 2 | not_numeric 0, le_1e-15 2, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    volatility                       cells 4 | not_numeric 0, le_1e-15 4, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    sharpe_ratio                     cells 4 | not_numeric 0, le_1e-15 2, le_1e-12 2, le_1e-8 0, gt_1e-8 0
+    max_drawdown                     cells 2 | not_numeric 0, le_1e-15 2, le_1e-12 0, le_1e-8 0, gt_1e-8 0
+    execution_seed                   cells 4 | not_numeric 0, le_1e-15 0, le_1e-12 0, le_1e-8 0, gt_1e-8 4
+w4_wf        summary:folds      IDENTICAL
+w4_wf        summary:folds_done IDENTICAL
+w4_wf        wf_folds           REFUSE candidate_key_not_stable
+w4_wf        wf_scores          REFUSE candidate_key_not_stable
+tables compared 13 of 15
+GATE_DIFFERS

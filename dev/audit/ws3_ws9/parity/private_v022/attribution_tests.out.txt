@@ -1,0 +1,57 @@
+KEY facts ranked <count withheld> | fact ids unique TRUE
+WORKLOAD w2_article 
+  test 1: postings without a twin 0 | without a key rank 0 | blocks equal on both sides TRUE 
+  test 1: rows differing after the reference is re-sequenced by the candidate's key: 0 of 35208 | before: 3261 
+  test 1: candidate blocks in strictly ascending key order: 3322 of 3322 
+  test 2: moved rows 3261 | not a corporate-action cash posting 0 | moved blocks 1081 | with fewer than two postings 0 | moved rows outside any block 0 
+  test 3: cash_delta missing on fills: reference 0 candidate 0 
+  test 3: stored cash differing from the row-by-row replay: reference 6638 | candidate 0 of 7213 
+  test 3: variant, one sum per block: reference 0 | candidate 6638 
+  test 3: the candidate's rows in the reference's order, one sum per block, against the reference's stored cash: 0 differing | the reference's rows in the candidate's order, row by row, against the candidate's stored cash: 0 differing
+  test 3: order alone (candidate's order, one sum per block) against the reference's stored cash: 0 differing | rule alone (reference's order, row by row) against the reference's stored cash: 6638 differing
+  test 3: first differing equity or cash row at or after the first pulse with two or more postings: TRUE 
+  test 4: positions_value cells differing between the builds: 0 
+  test 4: cells differing from the recomputation, reference: equity 0, running_max 0, drawdown_a 0, drawdown_b 5832, drawdown_c 6223, drawdown_d 6223 
+  test 4: cells differing from the recomputation, candidate: equity 0, running_max 0, drawdown_a 0, drawdown_b 5860, drawdown_c 6223, drawdown_d 6223 
+WORKLOAD w2_minvar 
+  test 1: postings without a twin 0 | without a key rank 0 | blocks equal on both sides TRUE 
+  test 1: rows differing after the reference is re-sequenced by the candidate's key: 0 of 35264 | before: 3241 
+  test 1: candidate blocks in strictly ascending key order: 3316 of 3316 
+  test 2: moved rows 3241 | not a corporate-action cash posting 0 | moved blocks 1068 | with fewer than two postings 0 | moved rows outside any block 0 
+  test 3: cash_delta missing on fills: reference 0 candidate 0 
+  test 3: stored cash differing from the row-by-row replay: reference 6108 | candidate 0 of 7213 
+  test 3: variant, one sum per block: reference 0 | candidate 6201 
+  test 3: the candidate's rows in the reference's order, one sum per block, against the reference's stored cash: 0 differing | the reference's rows in the candidate's order, row by row, against the candidate's stored cash: 0 differing
+  test 3: order alone (candidate's order, one sum per block) against the reference's stored cash: 0 differing | rule alone (reference's order, row by row) against the reference's stored cash: 6108 differing
+  test 3: first differing equity or cash row at or after the first pulse with two or more postings: TRUE 
+  test 4: positions_value cells differing between the builds: 0 
+  test 4: cells differing from the recomputation, reference: equity 0, running_max 0, drawdown_a 0, drawdown_b 5830, drawdown_c 6214, drawdown_d 6214 
+  test 4: cells differing from the recomputation, candidate: equity 0, running_max 0, drawdown_a 0, drawdown_b 5805, drawdown_c 6214, drawdown_d 6214 
+WORKLOAD w3_changing 
+  test 1: postings without a twin 0 | without a key rank 0 | blocks equal on both sides TRUE 
+  test 1: rows differing after the reference is re-sequenced by the candidate's key: 0 of 11957 | before: 173 
+  test 1: candidate blocks in strictly ascending key order: 1030 of 1030 
+  test 2: moved rows 173 | not a corporate-action cash posting 0 | moved blocks 82 | with fewer than two postings 0 | moved rows outside any block 0 
+  test 3: cash_delta missing on fills: reference 0 candidate 0 
+  test 3: stored cash differing from the row-by-row replay: reference 3470 | candidate 0 of 7213 
+  test 3: variant, one sum per block: reference 0 | candidate 3470 
+  test 3: the candidate's rows in the reference's order, one sum per block, against the reference's stored cash: 0 differing | the reference's rows in the candidate's order, row by row, against the candidate's stored cash: 0 differing
+  test 3: order alone (candidate's order, one sum per block) against the reference's stored cash: 0 differing | rule alone (reference's order, row by row) against the reference's stored cash: 3470 differing
+  test 3: first differing equity or cash row at or after the first pulse with two or more postings: TRUE 
+  test 4: positions_value cells differing between the builds: 0 
+  test 4: cells differing from the recomputation, reference: equity 0, running_max 0, drawdown_a 0, drawdown_b 5269, drawdown_c 6732, drawdown_d 6732 
+  test 4: cells differing from the recomputation, candidate: equity 0, running_max 0, drawdown_a 0, drawdown_b 5275, drawdown_c 6732, drawdown_d 6732 
+WORKLOAD w3_full 
+  test 1: postings without a twin 0 | without a key rank 0 | blocks equal on both sides TRUE 
+  test 1: rows differing after the reference is re-sequenced by the candidate's key: 0 of 11205 | before: 38 
+  test 1: candidate blocks in strictly ascending key order: 562 of 562 
+  test 2: moved rows 38 | not a corporate-action cash posting 0 | moved blocks 19 | with fewer than two postings 0 | moved rows outside any block 0 
+  test 3: cash_delta missing on fills: reference 0 candidate 0 
+  test 3: stored cash differing from the row-by-row replay: reference 1869 | candidate 0 of 7213 
+  test 3: variant, one sum per block: reference 0 | candidate 1869 
+  test 3: the candidate's rows in the reference's order, one sum per block, against the reference's stored cash: 0 differing | the reference's rows in the candidate's order, row by row, against the candidate's stored cash: 0 differing
+  test 3: order alone (candidate's order, one sum per block) against the reference's stored cash: 0 differing | rule alone (reference's order, row by row) against the reference's stored cash: 1869 differing
+  test 3: first differing equity or cash row at or after the first pulse with two or more postings: TRUE 
+  test 4: positions_value cells differing between the builds: 0 
+  test 4: cells differing from the recomputation, reference: equity 0, running_max 0, drawdown_a 0, drawdown_b 5469, drawdown_c 6485, drawdown_d 6485 
+  test 4: cells differing from the recomputation, candidate: equity 0, running_max 0, drawdown_a 0, drawdown_b 5455, drawdown_c 6485, drawdown_d 6485 

@@ -1,0 +1,48 @@
+w2_article__equity__cash                             cells  6638 | numeric  6638 | largest relative 6.66e-15 | largest absolute 1.19e-09
+w2_article__equity__drawdown                         cells  2290 | numeric  2290 | largest relative 3.06e-12 | largest absolute 4.44e-16
+w2_article__equity__equity                           cells  5140 | numeric  5140 | largest relative 4.76e-16 | largest absolute 1.86e-09
+w2_article__equity__running_max                      cells  5365 | numeric  5365 | largest relative 4.41e-16 | largest absolute 1.86e-09
+w2_article__ledger__affected_marked_exposure         cells  3261 | no size (not a like-for-like quantity)
+w2_article__ledger__cash_delta                       cells  3259 | no size (not a like-for-like quantity)
+w2_article__ledger__entitled_quantity                cells  3259 | no size (not a like-for-like quantity)
+w2_article__ledger__gross_cash_per_parent_unit       cells  3233 | no size (not a like-for-like quantity)
+w2_article__ledger__instrument_id                    cells  3261 | not numeric
+w2_minvar__equity__cash                              cells  6201 | numeric  6201 | largest relative 6.11e-15 | largest absolute 9.9e-10
+w2_minvar__equity__drawdown                          cells  2255 | numeric  2255 | largest relative 6.28e-12 | largest absolute 2.22e-16
+w2_minvar__equity__equity                            cells  3217 | numeric  3217 | largest relative 4.1e-16 | largest absolute 1.86e-09
+w2_minvar__equity__running_max                       cells  3384 | numeric  3384 | largest relative 2.28e-16 | largest absolute 9.31e-10
+w2_minvar__ledger__affected_marked_exposure          cells  3241 | no size (not a like-for-like quantity)
+w2_minvar__ledger__cash_delta                        cells  3241 | no size (not a like-for-like quantity)
+w2_minvar__ledger__entitled_quantity                 cells  3236 | no size (not a like-for-like quantity)
+w2_minvar__ledger__gross_cash_per_parent_unit        cells  3213 | no size (not a like-for-like quantity)
+w2_minvar__ledger__instrument_id                     cells  3241 | not numeric
+w3_changing__equity__cash                            cells  3470 | numeric  3470 | largest relative 4.56e-15 | largest absolute 1.05e-09
+w3_changing__equity__drawdown                        cells  2039 | numeric  2039 | largest relative 1.49e-12 | largest absolute 2.22e-16
+w3_changing__equity__equity                          cells  2247 | numeric  2247 | largest relative 2.93e-16 | largest absolute 3.73e-09
+w3_changing__equity__running_max                     cells   210 | numeric   210 | largest relative 2.14e-16 | largest absolute 3.73e-09
+w3_changing__ledger__affected_marked_exposure        cells   173 | no size (not a like-for-like quantity)
+w3_changing__ledger__cash_delta                      cells   173 | no size (not a like-for-like quantity)
+w3_changing__ledger__entitled_quantity               cells   173 | no size (not a like-for-like quantity)
+w3_changing__ledger__gross_cash_per_parent_unit      cells   164 | no size (not a like-for-like quantity)
+w3_changing__ledger__instrument_id                   cells   173 | not numeric
+w3_full__equity__cash                                cells  1869 | numeric  1869 | largest relative 2.85e-15 | largest absolute 1.68e-08
+w3_full__equity__drawdown                            cells   681 | numeric   681 | largest relative 7.9e-13 | largest absolute 3.33e-16
+w3_full__equity__equity                              cells  1179 | numeric  1179 | largest relative 2.75e-16 | largest absolute 5.96e-08
+w3_full__equity__running_max                         cells   931 | numeric   931 | largest relative 2.44e-16 | largest absolute 2.98e-08
+w3_full__ledger__affected_marked_exposure            cells    38 | no size (not a like-for-like quantity)
+w3_full__ledger__cash_delta                          cells    38 | no size (not a like-for-like quantity)
+w3_full__ledger__entitled_quantity                   cells    38 | no size (not a like-for-like quantity)
+w3_full__ledger__gross_cash_per_parent_unit          cells    36 | no size (not a like-for-like quantity)
+w3_full__ledger__instrument_id                       cells    38 | not numeric
+w4_sweep__sweep_candidates__execution_seed           cells     4 | no size (not a like-for-like quantity)
+w4_sweep__sweep_candidates__final_equity             cells     2 | numeric     2 | largest relative 2.35e-16 | largest absolute 1.86e-09
+w4_sweep__sweep_candidates__max_drawdown             cells     2 | numeric     2 | largest relative 3.49e-16 | largest absolute 1.11e-16
+w4_sweep__sweep_candidates__sharpe_ratio             cells     4 | numeric     4 | largest relative 1.68e-15 | largest absolute 1.22e-15
+w4_sweep__sweep_candidates__total_return             cells     2 | numeric     2 | largest relative 2.57e-16 | largest absolute 1.78e-15
+w4_sweep__sweep_candidates__volatility               cells     4 | numeric     4 | largest relative 2.65e-16 | largest absolute 2.78e-17
+w4_wf__wf_scores__execution_seed                     cells   702 | no size (not a like-for-like quantity)
+w4_wf__wf_scores__metric_value                       cells    37 | numeric    37 | largest relative 3.65e-15 | largest absolute 2.33e-10
+    by window: test 10, train 27
+    by metric_name: annualized_return 2, final_equity 3, max_drawdown 1, sharpe_ratio 17, total_return 3, volatility 11
+    folds touched: 17
+    key columns in the detail: fold_seq, window, metric_name, grid_row

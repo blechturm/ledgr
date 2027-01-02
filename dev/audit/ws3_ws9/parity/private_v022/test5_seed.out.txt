@@ -1,0 +1,19 @@
+reference | sweep rows whose final equity equals the single run's exactly: 2 | grid row 3,4 
+candidate | sweep rows whose final equity equals the single run's exactly: 2 | grid row 3,4 
+sweep final_equity       differing rows 1,2 | largest relative difference 2.4e-16
+sweep total_return       differing rows 1,2 | largest relative difference 2.6e-16
+sweep annualized_return  differing rows  | largest relative difference 0.0e+00
+sweep volatility         differing rows 1,2,3,4 | largest relative difference 2.7e-16
+sweep sharpe_ratio       differing rows 1,2,3,4 | largest relative difference 1.7e-15
+sweep max_drawdown       differing rows 1,2 | largest relative difference 3.5e-16
+sweep n_trades           differing rows  | largest relative difference 0.0e+00
+sweep win_rate           differing rows  | largest relative difference 0.0e+00
+sweep avg_trade          differing rows  | largest relative difference 0.0e+00
+sweep time_in_market     differing rows  | largest relative difference 0.0e+00
+sweep params equal as text: TRUE | seeds: equal rows 0 of 4 | distinct per side 4 4 
+walk-forward metric values differing: 37 of 702 | largest relative difference 3.7e-15 | by window: test 10, train 27 | metrics involved: annualized_return,final_equity,max_drawdown,sharpe_ratio,total_return,volatility 
+walk-forward seeds: equal rows 0 of 702 | missing on the reference 0 | missing on the candidate 0 
+accepted article strategy | random-number calls: none | helper functions scanned 1 
+tag article strategy      | random-number calls: none | helper functions scanned 1 
+history strategy          | random-number calls: none | helper functions scanned 0 
+walk-forward momentum     | random-number calls: none | helper functions scanned 0 
