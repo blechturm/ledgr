@@ -30,27 +30,27 @@ has listed its tasks; no measured basis for the documentation work exists today.
 
 | Chain | Steps | Needs |
 | --- | --- | --- |
-| **A. Cut 74 tooling** | Finish the certification checks; build the publisher and its check script; independent review; playbook; census | Codex only. Can start as soon as the window closes and does not wait for documentation |
+| **A. Cut 74 tooling** | Publisher and certification checks built and reviewed, last correction running (update 148); then playbook, census and a hosted trial run | Codex only; does not wait for documentation |
 | **A2. Rehearsal target** | Disposable repository, its settings, its public markings | **Maintainer's** separate approval. Useful once A is reviewed |
 | **B1. Worker memory** | Done on 2027-01-02 at the second attempt (update 147) | Nothing |
-| **B2. H1** | Search for the three scripts; then the `run_id` change in the H1 worker; then one window of about 40 minutes | Search result first; the change and the window need the **maintainer** |
-| **B3. Production lake** | One rebuild on the frozen build, then store checks | WS3/WS9 names the command, the duration and what happens to the present lake. Anything that replaces it goes to the **maintainer** first |
+| **B2. H1** | Scripts found, reuse confirmed; shared-mode preparation runs (update 148); then one window | The two-line worker change and the window need the **maintainer** |
+| **B3. Sealed store** | Done on 2027-01-02 on the frozen build (update 148) | Nothing |
 | **B4. PMwR comparison** | Four rows timed on the frozen build and one control run of about 25 minutes | A short quiet slot on the machine; ledgr-bench. Acceptance of the amendment follows its prerequisites |
 | **B5. Remaining records** | Which earlier records hold for the frozen build; v0.2.2 and parity are settled | Reading only |
 | **C. Second machine** | The handoff example on a machine with none of the sender's paths | Step 5; which machine is not settled |
 
-B2, B3 and B4 use the same machine and cannot overlap a window. Chain A and the writing in step 3 can
-run beside B3, not beside B2 or B4.
+B2 and B4 use the same machine and cannot overlap a window. Chain A and the writing in step 3 can
+not run beside a window of B2 or B4.
 
 ## What is known about duration
 
 | Item | Figure | Basis |
 | --- | --- | --- |
 | Certification run on GitHub | 55 to 72 min | Three incomplete runs; a green one has not been timed |
-| H1 window | about 40 min | WS3/WS9's draft sheet, limits 16 and 20 min |
+| H1 window | 45 min, more with a rehearsal before it | WS3/WS9's assessment; final figure to come |
 | Cut 74, remaining agent work | 7 to 11 h | A guess of 2026-12-31 |
 | Rehearsal | one day; 6 starts, 3 approvals, 1 rejection | Approved reassessment of Cut 74 |
-| Documentation, lake rebuild, PMwR slot | not known | To come from WS12, WS3/WS9 and ledgr-bench |
+| Documentation, PMwR slot | not known | To come from WS12 and ledgr-bench |
 
 ## Codex
 
@@ -62,7 +62,7 @@ before step 5 ends.
 ## Risks to the date
 
 1. The documentation cut is larger than one or two days of Codex budget.
-2. The three H1 scripts are lost. Then a replacement has to be priced and reviewed.
+2. The reused H1 scripts fail on the frozen build. Then they need a correction and a new review.
 3. H1 or worker memory finds something that needs a product change. That reopens the freeze.
 4. The first green certification run or the rehearsal shows a GitHub behaviour the plan assumes
    but has not seen (section 9 of the Cut 74 reassessment).

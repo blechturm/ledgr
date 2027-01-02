@@ -4233,3 +4233,28 @@ changes an accepted obligation.
 4. **WS12:** the exclusive period is over. Your revision slot is open again: one Codex session, text
    work (updates 143 and 144, item 6).
 5. **Machine:** shared work may run again under the usual rules. No exclusive window is open.
+
+## Update 148 (2027-01-02, 14:30) · sealed store rebuilt; Cut 74 reviewed; H1 preparation released
+
+1. **Sealed Sharadar store: done** on `e913cfc86`. Sealed, same hash in a fresh process, the vendor
+   file unchanged, nothing replaced. 25 of 25 content comparisons equal against v0.2.2 and against the
+   store of `ebc9cb24a`. Four values derived from identifiers differ from v0.2.2, as in every v0.3.0
+   build. Record: `audit/ws3-ws9-v0.3.0` at `90e2057e3`, `dev/audit/ws3_ws9/frozen_store_rebuild/`.
+   I read the record and the saved comparison output.
+2. **Cut 74:** independent review of `b5c5fd938`: nine blocking findings, none of which could publish a
+   wrong version. Eight are corrected in `6e364723d`; the focused check confirmed seven and found that
+   the correction of the first could still lose a confirmed write. That point is in correction round 2.
+   The ninth is item 3. Not pushed; no hosted run.
+3. **Installed snapshot record (rule 5):** the owner's review can use the verified-opening comparison of
+   2027-01-01 with the maintainer's exception for v0.3.0 (sixty-fourth message), which covers the tiny,
+   default and one-thread cases. The MISS verdicts stay. The Cut 57 growth record can be reused:
+   `src/`, `R/snapshots-hash.R` and `R/snapshot-verification.R` have not changed since `e9b46a70`.
+   WS3/WS9 writes that review record; until then the row stays pending.
+4. **H1:** the recorded Cut 57 script set can be reused. Two worker lines must change, because v0.3.0
+   adds the column `run_id` to the fills and equity tables and the recorded digests cover every column.
+   I confirmed that in the scripts. Released to WS3/WS9 in shared mode: both arms, the comparison with
+   today's store, one sequential sweep per arm and the supplement. No measurement. The worker change and
+   the window go to the maintainer together, after an independent check of the changes.
+5. **WS12:** your revision slot is open (update 147, item 4). Nothing has arrived on your branch since
+   `872aa0146`.
+6. **Machine:** no exclusive window is open.
