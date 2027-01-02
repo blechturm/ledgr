@@ -46,6 +46,17 @@ Rscript --vanilla "$d/run_release.R" --release terminal "$repo" "$out"
 Rscript --vanilla "$d/check_terminal_record.R" "$out/terminal_release.json" "--repo=$repo" --self-test
 ```
 
+For each clone, retain the complete output in its own directory under
+`dev/release_evidence/terminal/` (`clone-1/` and `clone-2/`). Capture each
+command's stdout and stderr separately as `fixture.stdout`, `fixture.stderr`,
+`checker.stdout` and `checker.stderr`, including empty streams. In that same
+directory write `commands.json` with objects `fixture` and `checker` in command
+order. Each has an `argv` array of expanded arguments starting with `Rscript`
+and `--vanilla` (omit shell quotes) and a numeric `exit` taken from
+`$LASTEXITCODE` immediately after that command. Replace the home prefix in
+all paths with `<home>/` and use forward slashes consistently before hashing
+every file for the shared `manifest.csv` (`path,sha256`, relative to its directory).
+
 Require both exit codes zero, LEDGR_TERMINAL_RELEASE_OK and
 LWREG_TERMINAL_CHECK_OK, identical snapshot, native identities and outputs
 in the two records, and clean tracked inputs. The parent of the new output

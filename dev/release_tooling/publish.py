@@ -100,7 +100,9 @@ def check():
             return z.read(names[-1])
         proof = json.loads(latest("-cert-terminal-job/terminal.json"))
         require(proof.get("candidate") == sha and proof.get("evidence") == evidence and proof["transport"]["parent"] == sha and proof.get("checks") == ["success"]*7, "terminal bindings")
-        for key in ("pin_blob","transition_blob"): require(re.fullmatch("[a-f0-9]{40}", proof.get(key,"")), "terminal "+key)
+        base = "dev/bench/v0_2_2_long_window_regression/evidence/terminal_release/"
+        for key, name in [("pin_blob","expected.json"), ("transition_blob","identity_transition.json")]:
+            require(proof.get(key) == git("rev-parse", sha+":"+base+name).decode().strip(), "terminal "+key)
         require(latest("-site/site.sha256").decode().strip() == q["site_sha256"], "G7 site identity")
         for field in ("tarball.sha256","evidence.sha"): require(latest("-cert-build-job/g0/"+field) == g0.read(field), "G10 "+field)
     require(git("rev-parse", evidence+"^@").decode().split() == [sha], "evidence parent")

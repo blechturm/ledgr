@@ -15,8 +15,8 @@ def pack(files, target):
         for name,data in files.items():
             Path(name).write_bytes(data)
             tar.add(name,"./"+name)
-def case(label, reason="", job="check"):
-    result = subprocess.run([sys.executable,"-I",script,"saved",root,job],capture_output=True,text=True)
+def case(label, reason="", job="check", flags=()):
+    result = subprocess.run([sys.executable,"-I",*flags,script,"saved",root,job],capture_output=True,text=True)
     if result.returncode != bool(reason) or result.stderr.strip() != reason:
         raise SystemExit(label+" failed "+result.stderr)
     print(label, reason or "PASS")
@@ -29,7 +29,10 @@ with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
     os.environ.update(GIT_AUTHOR_NAME="fixture",GIT_AUTHOR_EMAIL="fixture@example.invalid",GIT_COMMITTER_NAME="fixture",GIT_COMMITTER_EMAIL="fixture@example.invalid")
     Path(".github/workflows").mkdir(parents=True)
     for name in ("publish","pkgdown"): Path(f".github/workflows/{name}.yaml").write_text("development")
-    git("add",".github")
+    base = Path("dev/bench/v0_2_2_long_window_regression/evidence/terminal_release")
+    base.mkdir(parents=True)
+    for name in ("expected.json","identity_transition.json"): (base/name).write_text(name)
+    git("add",".github","dev")
     git("commit","-qm","candidate")
     c = git("rev-parse","HEAD")
     build = dict(compiler="fixture",outputs={"native":sha(b"x")})
@@ -63,7 +66,9 @@ with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
     rules = sha(json.dumps([[[{"id":9},{k:v for k,v in rule.items() if k!="current_user_can_bypass"}]],rule["rules"],{"enabled":True}],sort_keys=True).encode())
     archive = "ledgr_0.3.0.tar.gz"
     g0 = {"evidence.sha":e+"\n","tarball.sha256":sha(b"x")+"  "+archive+"\n"}
-    proof = dict(candidate=c,evidence=e,pin_blob=c,transition_blob=e,checks=["success"]*7,clones=[build]*2,transport=dict(parent=c,files={n:sha(v.encode()) for n,v in files.items()}))
+    def blob(name): return git("rev-parse",c+":"+(base/name).as_posix())
+    proof = dict(candidate=c,evidence=e,pin_blob=blob("expected.json"),transition_blob=blob("identity_transition.json"),
+                 checks=["success"]*7,clones=[build]*2,transport=dict(parent=c,files={n:sha(v.encode()) for n,v in files.items()}))
     key = "jobs/cert-job-1-cert-terminal-job/terminal.json"
     bundle = {key:json.dumps(proof),"jobs/cert-job-1-site/site.sha256":identity,**{"jobs/cert-job-1-cert-build-job/g0/"+n:v for n,v in g0.items()}}
     zipfile(3,bundle)
@@ -91,6 +96,9 @@ with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
     original = (root/"3.zip").read_bytes()
     zipfile(3,{**bundle,key:json.dumps({k:v for k,v in proof.items() if k!="pin_blob"})})
     case("binding","terminal pin_blob")
+    for field in ("pin_blob","transition_blob"):
+        zipfile(3,{**bundle,key:json.dumps({**proof,field:c})})
+        case(field,"terminal "+field)
     (root/"3.zip").write_bytes(original)
     for field,value,reason in [("updated_at","later","visible rules changed"),("updated_at",None,"ruleset incomplete updated_at"),("current_user_can_bypass","always","ruleset actor bypass")]:
         save("9",{**rule,field:value})
@@ -108,6 +116,13 @@ with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
         case(name,reason,"website")
         save(name,published[name])
     pack({k:v for k,v in site.items() if not k.startswith(".")},"changed.tar")
+    case("pre-write dotfile","Pages package","release",("-c", """
+import runpy, shutil, sys
+copy = shutil.copyfile
+shutil.copyfile = lambda src, dst: copy("changed.tar" if dst.name == "artifact.tar" else src, dst)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0])
+"""))
     zipfile(4,{"artifact.tar":Path("changed.tar").read_bytes()})
     case("dotfile","Pages package","website")
 print("LEDGR_PUBLISH_FIXTURES_OK")

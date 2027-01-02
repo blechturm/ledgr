@@ -22,12 +22,13 @@ for (i in 1:2) {
     checkout = repo, loaded_library = "ledgr.so", loaded_sha256 = hash)), file.path(dir, "terminal_release.json"))
   json(list(commit = candidate, version = version, repo = repo, compiler = "development",
     library = "ledgr.so", outputs = list("src/ledgr.so" = hash)), file.path(dir, "build.json"))
-  json(list(fixture = list(exit = 0, argv = c("Rscript", "run_release.R", "--release", "terminal", repo, out)),
-    checker = list(exit = 0, argv = c("Rscript", "check_terminal_record.R", paste0(out, "/terminal_release.json"),
+  script <- file.path(repo, terminal_dir)
+  json(list(fixture = list(exit = 0, argv = c("Rscript", "--vanilla", file.path(script, "run_release.R"), "--release", "terminal", repo, out)),
+    checker = list(exit = 0, argv = c("Rscript", "--vanilla", file.path(script, "check_terminal_record.R"), paste0(out, "/terminal_release.json"),
       paste0("--repo=", repo), "--self-test"))), file.path(dir, "commands.json"))
   writeLines("LEDGR_TERMINAL_RELEASE_OK", file.path(dir, "fixture.stdout"))
   writeLines("LWREG_TERMINAL_CHECK_OK", file.path(dir, "checker.stdout"))
-  file.create(file.path(dir, c("build.log", "fixture.stderr", "checker.stderr")))
+  file.create(file.path(dir, c("terminal_diagnostic.json", "terminal_diff.csv", "build.log", "fixture.stderr", "checker.stderr")))
 }
 paths <- list.files(tmp, recursive = TRUE)
 manifest <- data.frame(path = paths, sha256 = vapply(file.path(tmp, paths), terminal_sha, "", USE.NAMES = FALSE))
@@ -42,6 +43,25 @@ g9$git_output <- function(cmd, ...) switch(cmd,
 g9$extract_blob <- function(blob, path) as.integer(!file.copy(file.path(tmp, paths[as.integer(blob)]), path))
 proof <- file.path(tmp, "terminal.json")
 g9$main(c(candidate, evidence, proof))
+cat("G9 accepted README commands and complete clones, refused wrong base, missing/extra edit and altered old value\n")
+real_git <- g9$git_output
+g9$git_output <- function(cmd, ...) if (cmd %in% c("rev-parse", "hash-object")) evidence else real_git(cmd, ...)
+stopifnot(inherits(try(g9$verify_pin_and_transition(candidate, globalenv()), silent = TRUE), "try-error"))
+g9$git_output <- real_git
+verify <- function() g9$verify_clone(dir, candidate, version, globalenv(), target)
+commands <- file.path(dir, "commands.json")
+saved <- readBin(commands, "raw", file.size(commands))
+bad <- jsonlite::read_json(commands)
+bad$fixture$argv <- bad$fixture$argv[-2]
+json(bad, commands)
+stopifnot(inherits(try(verify(), silent = TRUE), "try-error"))
+writeBin(saved, commands)
+for (name in c("terminal_diagnostic.json", "terminal_diff.csv")) {
+  path <- file.path(dir, name)
+  stopifnot(file.remove(path), inherits(try(verify(), silent = TRUE), "try-error"), file.create(path))
+}
+invisible(verify())
+cat("G9 refused changed transition, omitted --vanilla and each missing output\n")
 transport <- function(reason) {
   error <- tryCatch(g9$verify_transport(candidate, evidence, tempfile()), error = conditionMessage)
   stopifnot(is.character(error), grepl(reason, error, fixed = TRUE))
@@ -97,6 +117,8 @@ for (status in c("failure", "cancelled", "skipped")) {
   test(paste("Certify / plan", status), bad)
 }
 bad <- jobs
+bad[[1]]$steps[[1]]$conclusion <- "skipped"
+test("Certify / plan / Decide tier missing or unsuccessful", bad)
 bad[[1]]$steps <- list()
 test("Certify / plan / Decide tier missing or unsuccessful", bad)
 test("Missing or invalid archive hash", archive = "")
@@ -104,4 +126,23 @@ test("Missing or invalid site hash", tree = "")
 test("Missing or invalid terminal binding", binding = within(original, pin_blob <- NULL))
 test("Wrong terminal candidate or parent", binding = within(original, candidate <- evidence))
 test("Wrong terminal evidence", binding = within(original, evidence <- candidate))
+for (name in c("clone-1/terminal_diff.csv", "clone-2/terminal_diagnostic.json")) {
+  bad <- original
+  bad$transport$files[[name]] <- NULL
+  test("Missing or invalid terminal binding", binding = bad)
+}
+saved <- Sys.getenv("NEEDS")
+Sys.setenv(NEEDS = "{}")
+test("Unexpected dependency set")
+Sys.setenv(NEEDS = saved, GITHUB_RUN_ATTEMPT = 2)
+retry <- jobs[startsWith(rows[[1]], "Certify / G7 ") | startsWith(rows[[1]], "Certify / G9 ")]
+for (i in 1:2) retry[[i]]$run_attempt <- 2
+test("Missing or invalid site hash", c(jobs, retry))
+test("Missing or invalid terminal binding", c(jobs, retry))
+for (path in c(site, terminal)) {
+  dest <- sub("job-1", "job-2", path)
+  dir.create(dirname(dest), recursive = TRUE)
+  stopifnot(file.copy(path, dest))
+}
+test(legs = c(jobs, retry), tree = "", binding = list())
 cat("CERTIFICATION_DEVELOPMENT_FIXTURES_OK\n")

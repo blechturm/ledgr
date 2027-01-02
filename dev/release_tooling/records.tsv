@@ -1,8 +1,6 @@
 record	owner	path	command	state
-H1	WS3/WS9		reviewed record	pending
-Installed rule 5	WS3/WS9 snapshot	dev/bench/cut57/evidence/installed-observations.csv	Rscript --vanilla dev/bench/cut57/check-pairs.R dev/bench/timing/records/cut57-snapshot/installed/attempt-1 {slots} dev/bench/timing/records/cut57-snapshot/calibration/attempt-1	pending
+H1 revision 3	WS3/WS9		reviewed record	pending
+Installed rule 5	WS3/WS9 snapshot		reviewed record	pending
 Rule 4 golden roots	Release lead and snapshot/causal history	inst/design/ledgr_v0_2_2_spec_packet/causal_facts_history_identity_closeout.md	reviewed record	pending
-Rule 6 platform results	Release lead		reviewed record	pending
-Sharadar continuity	WS3/WS9	dev/bench/v0_2_2_real_data_continuity/evidence/after_ws21_r2/record.csv	Rscript --vanilla dev/bench/v0_2_2_real_data_continuity/check_record.R {path} --expect post --against dev/bench/v0_2_2_real_data_continuity/evidence/pre_cut11_r2/record.csv	complete
-Sharadar reuse and disclosure	WS3/WS9		reviewed record	pending
+Sharadar continuity	WS3/WS9	dev/bench/v0_2_2_real_data_continuity/evidence/after_ws21_r2/record.csv	Rscript --vanilla dev/bench/v0_2_2_real_data_continuity/check_record.R {path} --expect post --against dev/bench/v0_2_2_real_data_continuity/evidence/pre_cut11_r2/record.csv	pending
 Triggered WSL	Affected ticket owner		reviewed record	pending

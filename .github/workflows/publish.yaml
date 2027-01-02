@@ -35,7 +35,7 @@ jobs:
     permissions: {contents: write, actions: read, pages: read}
     runs-on: ubuntu-latest
     outputs:
-      written: ${{ steps.main.outputs.written || steps.tag.outputs.written }}
+      written: ${{ steps.refs.outputs.written }}
       package: ${{ steps.package.outputs.artifact-id }}
     steps:
       - *checkout
@@ -47,19 +47,27 @@ jobs:
         run: |
           if ! grep -Fxq "$GITHUB_SHA" publication/main.sha; then
             gh api -X PATCH "$API/git/refs/heads/main" -f sha="$GITHUB_SHA"
-            echo written=true >> "$GITHUB_OUTPUT"
           fi
       - id: tag
         run: |
           gh api -X POST "$API/git/refs" -f ref=refs/tags/v0.3.0 -f sha="$GITHUB_SHA"
-          echo written=true >> "$GITHUB_OUTPUT"
       - id: release
         run: gh release create v0.3.0 --verify-tag --target "$GITHUB_SHA" --notes-file publication/assets/qualification.md publication/assets/*
       - {id: readback, run: python3 -I dev/release_tooling/publish.py fetch publication readback}
-      - if: always()
+      - id: refs
+        if: always()
         run: |
-          echo "Only success confirms completion. All other writes remain outstanding or require inspection." >> "$GITHUB_STEP_SUMMARY"
-          echo "main ${{ steps.main.outcome }}, tag ${{ steps.tag.outcome }}, Release ${{ steps.release.outcome }}, read-back ${{ steps.readback.outcome }}, website outstanding" >> "$GITHUB_STEP_SUMMARY"
+          main=unconfirmed tag=unconfirmed written=false
+          if [[ "${{ steps.main.outcome }}" != skipped && -s publication/main.sha ]]; then
+            current=$(gh api "$API/git/ref/heads/main" --jq .object.sha) || current=
+            tagged=$(gh api "$API/git/ref/tags/v0.3.0" --jq .object.sha) || tagged=
+            if [[ "$current" == "$GITHUB_SHA" ]]; then
+              if grep -Fxq "$GITHUB_SHA" publication/main.sha; then main=unchanged; else main=promoted written=true; fi
+            fi
+            if [[ "${{ steps.tag.outcome }}" != skipped && "$tagged" == "$GITHUB_SHA" ]]; then tag=created written=true; fi
+          fi
+          echo "written=$written" >> "$GITHUB_OUTPUT"
+          echo "main $main, tag $tag, Release ${{ steps.release.outcome }}, read-back ${{ steps.readback.outcome }}, website outstanding" >> "$GITHUB_STEP_SUMMARY"
   website:
     needs: release
     if: always() && needs.release.outputs.written == 'true'

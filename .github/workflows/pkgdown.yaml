@@ -34,6 +34,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum ledgr_*.tar.gz | cmp tarball.sha256 -
+          cat tarball.sha256
           R CMD INSTALL ledgr_*.tar.gz
       - name: Check documentation freshness
         if: inputs.certify

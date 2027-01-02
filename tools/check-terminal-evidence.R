@@ -56,8 +56,30 @@ verify_pin_and_transition <- function(candidate, suite) {
   pin <- file.path(suite$terminal_dir, suite$terminal_pin)
   record <- file.path(dirname(pin), "identity_transition.json")
   blob <- function(path) git_output("rev-parse", paste0(candidate, ":", path))
-  stopifnot(identical(blob(record), git_output("hash-object", record)))
-  list(target = suite$terminal_transition_target(".", suite$terminal_dir),
+  accepted <- "214850a70021dc397fa1d4a136fc6d2fa79191f5"
+  stopifnot(identical(blob(record), accepted), identical(git_output("hash-object", record), accepted))
+  target <- suite$terminal_transition_target(".", suite$terminal_dir)
+
+  # The constructor resolves its comparison evidence relative to the script directory.
+  tmp <- tempfile("transition-")
+  on.exit(unlink(tmp, recursive = TRUE))
+  script <- file.path(tmp, suite$terminal_dir)
+  copy <- file.path(tmp, record)
+  dir.create(dirname(copy), recursive = TRUE)
+  audit <- "dev/audit/ws134/transition"
+  dir.create(file.path(tmp, audit), recursive = TRUE)
+  original <- jsonlite::read_json(record)
+  stopifnot(all(file.copy(file.path(audit, names(original$evidence_sha256)), file.path(tmp, audit))))
+  refuses <- function(bad, reason) {
+    jsonlite::write_json(bad, copy, auto_unbox = TRUE)
+    error <- tryCatch(suite$terminal_transition_target(".", script), error = conditionMessage)
+    stopifnot(is.character(error), startsWith(error, paste("LDG-3463", reason)))
+  }
+  refuses(within(original, pin$blob <- strrep("0", 40)), "base pin")
+  refuses(within(original, edits <- edits[-1]), "requires exactly 25")
+  refuses(within(original, edits <- c(edits, edits[1])), "requires exactly 25")
+  refuses(within(original, edits[[1]]$old <- "changed"), "old value mismatch")
+  list(target = target,
        pin_blob = blob(pin), transition_blob = blob(record))
 }
 
@@ -76,12 +98,13 @@ verify_clone <- function(out, candidate, version, suite, target) {
   if (length(errors)) stop(paste(errors, collapse = "\n"))
   commands <- read("commands.json")
   argv <- function(command) unlist(commands[[command]]$argv, use.names = FALSE)
-  output <- argv("fixture")[6L]
+  output <- tail(argv("fixture"), 1L)
   checkout <- build$repo
-  stopifnot(file.exists(file.path(out, "build.log")), grepl("^<home>/", checkout),
+  script <- function(name) file.path(checkout, suite$terminal_dir, name)
+  stopifnot(all(file.exists(file.path(out, c("build.log", "terminal_diagnostic.json", "terminal_diff.csv")))), grepl("^<home>/", checkout),
             grepl("^<home>/", output), !startsWith(paste0(output, "/"), paste0(checkout, "/")),
-            identical(argv("fixture"), c("Rscript", "run_release.R", "--release", "terminal", checkout, output)),
-            identical(argv("checker"), c("Rscript", "check_terminal_record.R", paste0(output, "/terminal_release.json"),
+            identical(argv("fixture"), c("Rscript", "--vanilla", script("run_release.R"), "--release", "terminal", checkout, output)),
+            identical(argv("checker"), c("Rscript", "--vanilla", script("check_terminal_record.R"), paste0(output, "/terminal_release.json"),
                                          paste0("--repo=", checkout), "--self-test")))
   markers <- c(fixture = "^LEDGR_TERMINAL_RELEASE_OK( |$)", checker = "^LWREG_TERMINAL_CHECK_OK$")
   for (command in names(markers)) {

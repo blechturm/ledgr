@@ -11,6 +11,8 @@ read_jobs <- function(path, attempt) {
 census <- function(jobs, needs, expected) {
   final <- "Certify / G10 final"
   errors <- paste0("Unexpected job: ", setdiff(names(jobs), c(names(expected), final)), recycle0 = TRUE)
+  dependencies <- c("plan", "cert-build", "lint-format", "R-CMD-check", "R-CMD-check-minimal", "cert-site", "cert-terminal")
+  if (!setequal(names(needs), dependencies)) errors <- c(errors, "Unexpected dependency set")
   for (name in names(needs)) {
     if (!identical(needs[[name]]$result, "success")) errors <- c(errors, paste(name, needs[[name]]$result))
   }
@@ -52,16 +54,20 @@ main <- function() {
   regular <- startsWith(names(required), "Certify / R-CMD-check (")
   required[regular] <- lapply(required[regular], c, common)
   latest <- do.call(c, unname(rev(history)))
-  errors <- census(latest[!duplicated(names(latest))], jsonlite::fromJSON(Sys.getenv("NEEDS"), simplifyVector = FALSE), required)
+  latest <- latest[!duplicated(names(latest))]
+  errors <- census(latest, jsonlite::fromJSON(Sys.getenv("NEEDS"), simplifyVector = FALSE), required)
 
   build <- "bundle/jobs/cert-job-1-cert-build-job/g0/"
-  site <- Sys.glob("bundle/jobs/cert-job-*-site/site.sha256")
-  terminal <- Sys.glob("bundle/jobs/cert-job-*-cert-terminal-job/terminal.json")
+  if ((latest[["Certify / G0 build"]]$run_attempt %or% 1L) != 1L) errors <- c(errors, "Repeated G0 build")
+  artifact <- function(job, suffix) sprintf("bundle/jobs/cert-job-%d-%s",
+    latest[[paste0("Certify / ", job)]]$run_attempt %or% 1L, suffix)
+  site <- artifact("G7 site / Build site", "site/site.sha256")
+  terminal <- artifact("G9 terminal evidence", "cert-terminal-job/terminal.json")
   hash <- function(path) if (file.exists(path)) readLines(path, warn = FALSE) else ""
   evidence <- hash(paste0(build, "evidence.sha"))
   archive <- hash(paste0(build, "tarball.sha256"))
-  site_hash <- hash(if (length(site)) tail(site, 1L) else "")
-  proof <- if (length(terminal)) jsonlite::read_json(tail(terminal, 1L)) else list()
+  site_hash <- hash(site)
+  proof <- if (file.exists(terminal)) jsonlite::read_json(terminal) else list()
   cat(sprintf("Evidence %s\n\nArchive %s\n\nSite SHA-256 %s\n\n", evidence, archive, site_hash))
   valid <- function(value, width) is.character(value) && length(value) == 1L &&
     nchar(value) == width && grepl("^[0-9a-f]+$", value)
@@ -73,10 +79,10 @@ main <- function() {
   hashes <- function(x) length(x) > 0L && all(nzchar(names(x))) && !is.null(names(x)) &&
     !anyDuplicated(names(x)) && all(vapply(x, valid, logical(1L), 64L))
   files <- proof$transport$files
-  required_files <- c("terminal_release.json", "build.json", "build.log", "commands.json",
+  required_files <- c("terminal_diagnostic.json", "terminal_diff.csv", "terminal_release.json", "build.json", "build.log", "commands.json",
                       "fixture.stdout", "fixture.stderr", "checker.stdout", "checker.stderr")
   if (!hashes(files) || !"manifest.csv" %in% names(files) ||
-      !all(file.path(rep(c("clone-1", "clone-2"), each = 8L), required_files) %in% names(files)) ||
+      !all(file.path(rep(c("clone-1", "clone-2"), each = length(required_files)), required_files) %in% names(files)) ||
       !valid(proof$pin_blob, 40L) || !valid(proof$transition_blob, 40L) ||
       !identical(unlist(proof$checks), rep("success", 7L)) || length(proof$clones) != 2L ||
       !all(vapply(proof$clones, function(clone) hashes(clone$outputs) &&
