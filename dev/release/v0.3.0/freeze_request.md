@@ -41,8 +41,10 @@ Gate 638bb49, its last change reviewed SOUND. Record SHA-256 `5e3813c7…6814`; 
   candidate seeds (`b41c7aeea`), which no strategy here uses.
 - **Different, cause likely but not proven:** last digits of metrics in two of the four sweep
   candidates, and 37 of 702 walk-forward metric values. The largest relative difference is
-  3.7e-15. They fit Cut 50. A proof needs new v0.2.2 runs, because the frozen reference holds no
-  cash series for these candidates.
+  3.7e-15. They fit Cut 50. The other two sweep candidates end on exactly the same final equity
+  as a proven single run, on both builds; they were not replayed themselves. A proof needs new
+  v0.2.2 runs, because the frozen reference holds no cash series for these candidates.
+- **Aggregate record:** `dev/audit/ws3_ws9/parity/private_v022/` on the audit branch at `a83a34676`.
 
 ## Limits of the comparisons
 
@@ -62,5 +64,7 @@ Gate 638bb49, its last change reviewed SOUND. Record SHA-256 `5e3813c7…6814`; 
 2. Freeze the product at `e913cfc86` as described.
 3. Close the reconstruction memory item as done.
 4. Document the misleading `ledgr_dsr()` message now and correct it in v0.3.1.
-5. Leave the run ID out of H1's comparison on both builds, and one exclusive H1 window of 40
-   minutes after the freeze.
+
+H1 is not part of this request. Its contract also needs the sweep dispatch check and the read-side
+peak of the decision trace; the scripts that did this for Cuts 52 to 56 have not been found. The
+question on the run ID and the window follows when that is settled.
