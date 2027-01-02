@@ -1,5 +1,11 @@
 # WS12 · Editorial preparation and release lead handoff
 
+## January 2 · NEWS and documentation cut proposal
+
+Floating slot in use from 10:59 CET under updates 131, 135 and 140.
+One session on `c5c2da2b9` for the measured costs and stage E proposal.
+No R, measurements or rendering.
+
 ## January 1 · documentation refresh
 
 **Hand-back to the release lead.** WS12 used the floating slot
