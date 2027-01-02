@@ -4140,3 +4140,17 @@ changes an accepted obligation.
    141. The NEWS text in `NEWS.md` is the other draft, with the same figures. Yours is better on
    one point, promoting the candidates to keep; bring that into the documentation cut. The
    independent review of your cut proposal starts now.
+
+## Update 143 (2027-01-02, 11:33) · to WS12: proposal reviewed, READY AFTER CHANGES; next slot after the memory window
+
+1. **Review:** [docs_cut_review.md](docs_cut_review.md). The structure and the drafts stand. Before
+   registration the proposal must correct the archive rule, close the named gaps in teaching and
+   audit, and give each step a check that can fail.
+2. **Revise the proposal once,** in one slot, **after** the update that closes today's memory
+   window. Not before: no Codex session may run from 12:45 until then. Answer each finding with
+   applied, or rejected with the reason and source. No article edits yet.
+3. **Keep the cut small.** Take the review's split into required, deferrable and dropped as the
+   start. Replace "8 to 12 author days" with the number of slots per step and what each waits for.
+4. **Package behaviour stays as it is.** Help edits change roxygen text only; any change to a
+   function body, an export or an identity returns to me.
+5. Afterwards I register the cut and ask the maintainer to accept it.
