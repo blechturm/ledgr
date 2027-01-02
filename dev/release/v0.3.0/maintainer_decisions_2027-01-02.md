@@ -91,3 +91,54 @@ a whole cell would be counted as that worker; the job peak stays right.
 **What this does not cover.** The freeze, the H1 worker change (`run_id` left out of two
 digests), any H1 window, deletion of leftover store copies, closing the reconstruction item,
 and the `ledgr_dsr()` message.
+
+# Seventy-first message to the release lead: comparison accepted, product frozen, two items settled (2027-01-02, before 12:53)
+
+> I approve all four decisions.
+>
+> **1. Comparison with v0.2.2**
+>
+> I accept the comparison result with all coverage limitations, indirect attributions and unproven numerical differences explicitly retained in the record.
+>
+> The observed differences are sufficiently small, the economic outcomes agree wherever established, and the remaining uncertainty is proportionate to the cost of further investigation.
+>
+> Preserve the original GATE_DIFFERS verdict and distinguish proven, inferred and unresolved causes. No additional v0.2.2 runs are requested.
+>
+> **2. Product freeze**
+>
+> I approve freezing the v0.3.0 product at `e913cfc86`. The hosted GitHub checks have now passed.
+>
+> Record the frozen product identity and communicate the freeze to all agents.
+>
+> Package code, public functions, economics, version, identities and stored formats are frozen. Documentation, help text, examples and Cut 74 remain open under their existing reviews.
+>
+> Any subsequent behavioural change requires my explicit approval and an assessment of affected qualification evidence.
+>
+> Worker memory and H1 remain mandatory before publication.
+>
+> **3. Reconstruction memory**
+>
+> Close the reconstruction memory item as completed on the existing evidence. Preserve the measured peaks, output sizes and limitations. No bounded-workspace claim is authorized.
+>
+> **4. Deflated Sharpe ratio**
+>
+> Document the misleading refusal message in `ledgr_dsr()` now and schedule its correction for v0.3.1. Preserve the existing substantive refusal and record the outstanding wording failure explicitly.
+>
+> **5. H1 scripts**
+>
+> The published Cut 52 evidence identifies the private directory `ledgr-research/experiments/v0_2_2-reference/h1/rev3/`.
+>
+> Please search the surrounding `v0_2_2-reference` experiment, including its Git history, historical worktrees, archived measurement directories and the revision 3 supplementary material for `h1_worker.R`, `parity.R` and `reads.R`.
+>
+> The Cut 52 evidence explicitly records their earlier execution. Establish whether the existing scripts can be recovered before pricing any replacement. Existing private-data restrictions remain in force.
+>
+> **6. Remaining release work**
+>
+> Proceed with the authorized memory window and the remaining independent work. Have WS12 revise its documentation proposal and replace speculative author-day estimates with concrete tasks, dependencies, opportunities for parallel execution and resource requirements.
+>
+> Please provide an updated critical path to publication following the freeze.
+>
+> All remaining qualification requirements, governance, agent responsibilities and resource budgets remain unchanged.
+
+**What this does not cover.** The H1 worker change (`run_id` left out of two digests), any H1
+window, deletion of leftover store copies, and every approval Cut 74 needs.

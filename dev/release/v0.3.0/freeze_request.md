@@ -1,6 +1,6 @@
 # Product freeze request, v0.3.0 (2027-01-02, 11:28)
 
-Role: request of the release lead to the maintainer. **Not accepted.**
+Role: request of the release lead to the maintainer. **Accepted** on 2027-01-02, see [product_freeze.md](product_freeze.md). Text as sent.
 
 **Proposed frozen product:** `integration/v0.3.0` at `e913cfc86`. Its package code equals the
 qualified candidate `ebc9cb24a`; since then only `NEWS.md` and records changed.

@@ -4154,3 +4154,26 @@ changes an accepted obligation.
 4. **Package behaviour stays as it is.** Help edits change roxygen text only; any change to a
    function body, an export or an identity returns to me.
 5. Afterwards I register the cut and ask the maintainer to accept it.
+
+## Update 144 (2027-01-02, 12:53) · PRODUCT FROZEN at `e913cfc86`; the worker memory window opens at 13:00
+
+1. **Freeze, to all agents:** the maintainer froze the v0.3.0 product at `e913cfc86`
+   ([record](product_freeze.md)). Package code, public functions, economics, version, identities and
+   stored formats do not change without the maintainer's explicit approval. Documentation, help
+   text, examples and Cut 74 stay open under their reviews.
+2. **WS3/WS9, memory window: OPEN** for one window of at most 90 minutes, from 13:00 to 14:30 at the
+   latest, one attempt, no retry. Checked at 12:53: no R, Python, build or working Codex session;
+   Balanced plan; 28 GB memory and 933 GB on E: free; launcher `6a160059…`; campaign branch clean at
+   `216452c34`; no report folder. Start at 13:00, not before, and report the end and the restoration.
+3. **All others:** no Codex session, R or build on this machine until the update that closes it.
+4. **WS3/WS9, after the window:** look for `h1_worker.R`, `parity.R` and `reads.R` in the
+   `v0_2_2-reference` experiment: its Git history, old worktrees, archived measurement folders and
+   the revision 3 supplement. Report only whether each was found, its date and its digest, and
+   whether it matches what Cut 52 recorded. Nothing is rewritten or priced before that.
+5. **WS3/WS9, comparison:** accepted with its limits; the verdict stays `GATE_DIFFERS`. No new
+   v0.2.2 runs.
+6. **WS12, in your next slot after the window:** the revision of update 143. Per task: what it
+   produces, what it waits for, what can run next to it, and how many Codex sessions it needs. No
+   author-day figures. Add the `ledgr_dsr()` message: the refusal is right, its wording misleads,
+   correction in v0.3.1.
+7. **Reconstruction memory:** closed on the existing evidence, without any claim of a bounded workspace.
