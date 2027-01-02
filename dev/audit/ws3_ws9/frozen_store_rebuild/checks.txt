@@ -1,0 +1,35 @@
+Console of the driver and the checks, 2027-01-02. Fixed labels and booleans only.
+
+--- driver (rebuild_frozen.R)
+START 2027-01-02 14:18:33
+BUILD_START 2027-01-02 14:18:33
+BUILD_END 2027-01-02 14:19:50 | driver exit 0 | completion label TRUE
+EXIT 0 END 14:19:50
+
+--- installs
+INSTALLED e913cfc8 | version 0.3.0
+INSTALLED ledgr.universe 0.0.0.9000
+INSTALLED ledgr.sharadar 0.0.0.9000
+ledgr used: 0.3.0 from lib-e913cfc8
+
+--- check.R, v0.2.2 reference content file against the rebuilt store
+identifier-derived values: 4  of which differing: 4 (reported, not judged)
+content keys compared: 25  differing: 0
+CONTENT_EQUAL
+
+--- check.R, store built by ebc9cb24 against the rebuilt store
+identifier-derived values: 4  of which differing: 0 (reported, not judged)
+content keys compared: 25  differing: 0
+CONTENT_EQUAL
+
+--- state_compare.R, H1-arm store built by ebc9cb24 against the rebuilt store
+snapshot_hash equal between the arms: TRUE
+snapshot_id equal between the arms: FALSE
+universe_id equal between the arms: TRUE
+stores are different files: TRUE
+
+--- state_compare.R, parity store built by ebc9cb24 against the rebuilt store
+snapshot_hash equal between the arms: TRUE
+snapshot_id equal between the arms: FALSE
+universe_id equal between the arms: TRUE
+stores are different files: TRUE
