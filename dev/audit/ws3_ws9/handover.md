@@ -5,7 +5,72 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 08:40, 2027-01-02 (newest of all): two comparisons finished, private gate and observer in review rounds
+## State at 11:06, 2027-01-02 (newest of all): waiting for the maintainer on four points; H1 arms ready
+
+Nothing of mine is running. No window is open. **Do not issue `rm` from the
+shell: it waits for a permission prompt and stalls the session (this cost
+about eight hours today); no deletion through another tool either.**
+
+Waiting for the maintainer (through the coordinator), do not act before:
+1. **Gate, walk-forward tables.** The reviewed gate (`f8829e4`, private
+   adapter worktree) refuses `wf_folds` and `wf_scores`
+   (`candidate_key_not_stable`): candidate keys are per fold on both builds
+   (the key contains the execution seed). Proposed third change: two lines in
+   `grid_rows()` (key and row one-to-one within a fold; selected key among
+   that fold's train keys), one demo case, a short check by the same
+   reviewer (Codex `01a2d52f-3700-72e3-88ab-9244f0d0eccc`), then the gate run
+   again with a new detail folder. The other 13 tables stand as the reviewed
+   record (`E:/ledgr-tmp/private-worker-port/gate-run-2.out.txt`).
+2. **Worker-memory window.** Sheet `night/memory_window_3x6.csv` (three
+   rounds of six cells, 18 launches, estimate 18 and limit 28 per round) on
+   `prep/worker-memory-observer` `8c543892a`, accepted by the coordinator
+   (its own tokenizer check, digest `e4fcc4ee...`). Launcher prepared and not
+   to be edited after its digest:
+   `E:/ledgr-tmp/night-prep/campaign-launch/memory-window-launch.ps1` (end
+   at start plus 88 minutes; refuses unless python is
+   `<home>/miniconda3/python.exe` 3.13.2 from PowerShell and from R). On the
+   maintainer's yes: merge the branch into `audit/ws3-ws9-campaign` (it
+   carries the one change to the frozen `measure_private/common.R`,
+   `84f8ef344`), take the launcher's digest, dry run through the scheduler
+   (`task-dry.ps1`; read the mode marker; compare the python lines), report;
+   the coordinator then opens the window by a numbered update. Start with
+   `window-start.ps1` as for window C (`-Head` = the merge commit). The
+   window is one launched task; the runner restores the host itself.
+3. **Observer limit.** Worker identity is by count, ancestry and presence
+   (README "Limits"); named to the maintainer, not yet accepted.
+4. **H1 checker.** The registered checker compares digests of whole fills
+   and equity tables between arms; the candidate has a `run_id` column the
+   baseline `e9b46a70` lacks, so it would refuse although every shared cell
+   is equal (smoke: 8,798 fills rows, 7,213 equity rows, 0 differing cells).
+   Options sent: digest without `run_id` in the worker (recommended), drop
+   the digests from the checker's tuple, or another baseline.
+
+Trials behind the sheet (trial figures only): final-form round through the
+runner's own tokenizer and process start, 26 of 26 commands exit 0, 21.6 min
+on a busy machine (`E:/ledgr-tmp/worker-memory/trial-6`); kill test with the
+runner's own guard PASS (`kill-test-1.console.txt`; script
+`observe/guard_kill_test.R`). Lesson: the runner starts only the fixed
+Rscript with an existing script; a sheet command must be tried through the
+runner's own path, a dry run does not show it.
+
+H1 preparation so far (all shared mode): libraries
+`<home>/ledgr-wt/ws3-ws9-env/lib-e9b46a70` and `lib-research-e9b46a70`
+(baseline), `lib-ebc9cb24` and `lib-research-ebc9cb24` (candidate); stores
+and state files `E:/ledgr-data/sharadar/ledgr-adapter/ledgr-v0.3.0-long-{e9b46a70,ebc9cb24}-h1-1/h1-state.json`
+(content equal to the v0.2.2 reference; equal snapshot root); worker smoke
+on both arms and stages passed (`E:/ledgr-tmp/h1-prep-2/h1-smoke.ps1`,
+outputs under `E:/ledgr-data/reference/v0.3.0-h1-smoke/smoke-1`). Owed:
+sustained controls and native qualification (need a slot), dispatch, reader
+and heap controls, draft registration, night row, twelve-job loop smoke on
+the synthetic fixture. Run sheet: `E:/ledgr-tmp/h1-prep/h1_report.md`.
+
+Leftovers, not deleted, listed to the coordinator for one request to the
+maintainer: store copies of the observer trials (about 7.2 GiB per private
+round: `trial-2`, `trial-5`, `trial-6` under `E:/ledgr-tmp/worker-memory`),
+the parity long-window store (0.58 GiB), H1 smoke outputs, and the stale
+untracked `night/memory_window_rounds.csv` in the observer worktree.
+
+## State at 08:40, 2027-01-02 (superseded where the section above differs): two comparisons finished, private gate and observer in review rounds
 
 Read updates 139 and 140 on the plan branch. No window is open (the
 maintainer's approval covered the morning; the coordinator asks about the
