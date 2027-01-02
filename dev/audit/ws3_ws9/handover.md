@@ -5,7 +5,7 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 14:10, 2027-01-02 (newest of all): worker memory window done, product frozen
+## State at 14:04, 2027-01-02 (newest of all): worker memory window done, product frozen
 
 1. **Worker memory window: DONE, passed.** Record:
    [worker_memory_window/README.md](worker_memory_window/README.md). Second attempt 13:09:42 to
