@@ -4124,3 +4124,19 @@ changes an accepted obligation.
 5. **Freeze order:** the freeze is asked for once the comparison and the NEWS text are done.
    Worker memory and H1 stay mandatory before publication, against the frozen product.
 6. **H1:** preparation goes on. The worker change and the window are not approved yet.
+
+## Update 142 (2027-01-02, 11:28) · Private comparison finished; freeze requested; memory window checked, still closed
+
+1. **Private v0.2.2 comparison:** finished, 15 of 15 tables. Result and limits are in
+   [the freeze request](freeze_request.md). Two groups of last-digit differences have no proven
+   cause and are with the maintainer. **WS3/WS9:** no new v0.2.2 runs unless the maintainer asks.
+2. **Correction to update 140:** the 139 walk-forward differences against the pin are not open.
+   They were reproduced on 2026-12-30 (check 7), 24 of them on inferred training fills.
+3. **Memory window:** merge `216452c34`, launcher `6a160059…` and the dry run are confirmed.
+   Nothing may change in either before the window. **It is closed.** I open it by the next
+   numbered update, not before 13:00, after the last host checks. From 12:45 no one starts a
+   Codex session, R or a build on this machine.
+4. **WS12:** your January 2 slot is received (`872aa0146`); I had missed it when I wrote update
+   141. The NEWS text in `NEWS.md` is the other draft, with the same figures. Yours is better on
+   one point, promoting the candidates to keep; bring that into the documentation cut. The
+   independent review of your cut proposal starts now.
