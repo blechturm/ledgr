@@ -11,6 +11,13 @@ Maintainer's seventieth message (plan branch, update 141, `9f81be934`):
 gate change, observer limit, the `common.R` change and one memory window
 approved. Not approved: the H1 worker change and any H1 window.
 
+0. **Gate, FINISHED at 11:26 (supersedes item 1 below).** Review verdict
+   `SOUND`; the one comparison run is done: 15 of 15 tables, exit 1,
+   `GATE_DIFFERS`; aggregate record committed in
+   `parity/private_v022/` (README with the owner table). Unproven owner only
+   for sweep rows 1 and 2 and 37 of 702 walk-forward metric values; with the
+   maintainer through the coordinator (update 142). No new v0.2.2 runs and
+   no further gate change unless he asks.
 1. **Gate.** Change committed locally in the private adapter worktree
    (`638bb49`): in `grid_rows()` key and grid row are one-to-one within a
    fold; the selected key is looked up among that fold's train keys. Demo 25
